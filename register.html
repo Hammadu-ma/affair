@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+
+<title>JUMJ Social Affairs | Member Registration</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+    --primary:#6d5dfc;
+    --primary-light:#8b7cff;
+    --secondary:#00d4ff;
+    --success:#22c55e;
+    --danger:#ef4444;
+
+    --text:#ffffff;
+    --text-muted:#94a3b8;
+}
+
+html,
+body{
+    width:100%;
+    min-height:100%;
+}
+
+body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+
+    background:
+    radial-gradient(circle at top left,#20114d 0%,#090611 35%),
+    radial-gradient(circle at bottom right,#072f42 0%,#05030a 35%),
+    #05030a;
+
+    color:var(--text);
+
+    overflow-x:hidden;
+    overflow-y:auto;
+}
+
+/* =========================
+   BACKGROUND ORBS
+========================= */
+
+.bg-orb{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    z-index:0;
+}
+
+.orb{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(110px);
+    opacity:.25;
+    animation:floatOrb 16s infinite alternate ease-in-out;
+}
+
+.orb-1{
+    width:450px;
+    height:450px;
+    background:#6d5dfc;
+    top:-120px;
+    left:-120px;
+}
+
+.orb-2{
+    width:500px;
+    height:500px;
+    background:#00d4ff;
+    bottom:-160px;
+    right:-120px;
+    animation-duration:20s;
+}
+
+.orb-3{
+    width:300px;
+    height:300px;
+    background:#a855f7;
+    top:45%;
+    left:65%;
+    animation-duration:14s;
+}
+
+@keyframes floatOrb{
+    from{
+        transform:translate(0,0) scale(1);
+    }
+    to{
+        transform:translate(40px,60px) scale(1.12);
+    }
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.register-content{
+    position:relative;
+    z-index:10;
+
+    width:100%;
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:0;
+}
+
+/* =========================
+   GLASS CARD
+========================= */
+
+.glass-card{
+
+    width:100%;
+    min-height:100vh;
+    max-width:100%;
+
+    border-radius:0;
+
+    padding:50px 24px;
+
+    background:rgba(15,18,35,.93);
+
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+/* Desktop Center Card */
+
+@media(min-width:900px){
+
+    .register-content{
+        padding:40px;
+    }
+
+    .glass-card{
+        max-width:580px;
+        min-height:auto;
+
+        border-radius:50px;
+
+        padding:48px 40px;
+
+        border:1px solid rgba(255,255,255,.08);
+
+        box-shadow:
+        0 25px 50px rgba(0,0,0,.4),
+        inset 0 0 0 .5px rgba(255,255,255,.05);
+    }
+}
+
+/* =========================
+   BRAND
+========================= */
+
+.brand{
+    text-align:center;
+    margin-bottom:34px;
+}
+
+.brand-icon{
+    width:84px;
+    height:84px;
+
+    margin:0 auto 18px;
+
+    border-radius:28px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(135deg,#6d5dfc,#00d4ff);
+
+    font-size:36px;
+
+    box-shadow:0 0 40px rgba(109,93,252,.5);
+}
+
+.brand h1{
+    font-size:2rem;
+    font-weight:800;
+
+    background:linear-gradient(135deg,#f5f3ff,#c4b5fd);
+
+    -webkit-background-clip:text;
+    background-clip:text;
+
+    color:transparent;
+}
+
+.brand p{
+    margin-top:10px;
+
+    color:var(--text-muted);
+
+    font-size:.88rem;
+}
+
+/* =========================
+   FORM GROUP
+========================= */
+
+.form-group{
+    position:relative;
+    width:100%;
+    margin-bottom:18px;
+}
+
+.form-group i:not(.toggle-password i){
+    position:absolute;
+
+    left:18px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    color:#94a3b8;
+
+    font-size:1rem;
+
+    z-index:5;
+}
+
+.form-group input,
+.form-group select{
+
+    width:100%;
+    height:58px;
+
+    padding-left:48px;
+    padding-right:58px;
+
+    border:none;
+    outline:none;
+
+    border-radius:30px;
+
+    background:rgba(255,255,255,.05);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    color:white;
+
+    font-size:.95rem;
+
+    transition:.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus{
+    border-color:#6d5dfc;
+
+    box-shadow:0 0 0 4px rgba(109,93,252,.18);
+}
+
+.form-group select{
+    appearance:none;
+
+    cursor:pointer;
+
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+
+    background-repeat:no-repeat;
+
+    background-position:right 18px center;
+
+    background-size:20px;
+}
+
+.form-group select option{
+    background:#101426;
+}
+
+/* =========================
+   PASSWORD TOGGLE
+========================= */
+
+.toggle-password{
+
+    position:absolute;
+
+    right:12px;
+    top:50%;
+
+    transform:translateY(-50%);
+
+    width:36px;
+    height:36px;
+
+    border:none;
+    outline:none;
+
+    border-radius:50%;
+
+    background:transparent;
+
+    color:#94a3b8;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    cursor:pointer;
+
+    z-index:50;
+
+    transition:.2s;
+}
+
+.toggle-password:hover{
+    background:rgba(255,255,255,.06);
+    color:white;
+}
+
+.toggle-password i{
+    font-size:1rem;
+    pointer-events:none;
+}
+
+/* =========================
+   ERROR
+========================= */
+
+.form-group.error input,
+.form-group.error select{
+    border-color:var(--danger);
+}
+
+.error-msg{
+    display:none;
+
+    margin-top:7px;
+    margin-left:14px;
+
+    font-size:.76rem;
+
+    color:#f87171;
+
+    align-items:center;
+    gap:6px;
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+.btn-submit{
+
+    width:100%;
+    height:58px;
+
+    border:none;
+    outline:none;
+
+    margin-top:10px;
+
+    border-radius:35px;
+
+    background:linear-gradient(135deg,#6d5dfc,#00d4ff);
+
+    color:white;
+
+    font-size:1rem;
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+}
+
+.btn-submit:hover{
+    transform:translateY(-2px);
+
+    box-shadow:0 15px 30px rgba(109,93,252,.35);
+}
+
+.btn-submit:disabled{
+    opacity:.7;
+    cursor:not-allowed;
+}
+
+/* =========================
+   SPINNER
+========================= */
+
+.spinner{
+    width:18px;
+    height:18px;
+
+    border:2px solid rgba(255,255,255,.3);
+    border-top-color:white;
+
+    border-radius:50%;
+
+    animation:spin .7s linear infinite;
+}
+
+@keyframes spin{
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+/* =========================
+   LOGIN LINK
+========================= */
+
+.login-link{
+    text-align:center;
+
+    margin-top:24px;
+
+    font-size:.9rem;
+
+    color:#94a3b8;
+}
+
+.login-link a{
+    color:#a78bfa;
+
+    text-decoration:none;
+
+    font-weight:700;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast-container{
+    position:fixed;
+
+    top:20px;
+    left:20px;
+    right:20px;
+
+    z-index:9999;
+
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.toast{
+    margin-left:auto;
+
+    padding:14px 18px;
+
+    border-radius:30px;
+
+    background:#111827;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    font-size:.85rem;
+
+    animation:slideIn .3s ease;
+}
+
+@keyframes slideIn{
+    from{
+        opacity:0;
+        transform:translateX(100%);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+/* =========================
+   SUCCESS OVERLAY
+========================= */
+
+.success-overlay{
+    position:fixed;
+    inset:0;
+
+    background:rgba(5,8,20,.96);
+
+    backdrop-filter:blur(20px);
+
+    z-index:10000;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    visibility:hidden;
+    opacity:0;
+
+    transition:.3s;
+}
+
+.success-overlay.active{
+    visibility:visible;
+    opacity:1;
+}
+
+.success-card{
+
+    width:90%;
+    max-width:380px;
+
+    background:#0f172a;
+
+    border-radius:40px;
+
+    padding:42px 28px;
+
+    text-align:center;
+
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.check-icon{
+    width:90px;
+    height:90px;
+
+    margin:0 auto 20px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(135deg,#22c55e,#059669);
+
+    font-size:2.5rem;
+}
+
+.success-card h2{
+    margin-bottom:10px;
+}
+
+.success-card p{
+    color:#94a3b8;
+}
+
+.continue-btn{
+    width:100%;
+    height:54px;
+
+    margin-top:20px;
+
+    border:none;
+
+    border-radius:30px;
+
+    background:linear-gradient(135deg,#6d5dfc,#00d4ff);
+
+    color:white;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:480px){
+
+    .glass-card{
+        padding:34px 16px;
+    }
+
+    .brand-icon{
+        width:72px;
+        height:72px;
+        font-size:30px;
+    }
+
+    .brand h1{
+        font-size:1.6rem;
+    }
+
+    .form-group input,
+    .form-group select{
+        height:54px;
+        font-size:.9rem;
+    }
+
+    .btn-submit{
+        height:54px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg-orb">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="register-content">
+
+<div class="glass-card">
+
+<div class="brand">
+    <div class="brand-icon">
+        <i class="fa fa-hand-holding-heart"></i>
+    </div>
+
+    <h1>JUMJ Social</h1>
+
+    <p>Join the community · 50 ETB / month</p>
+</div>
+
+<form id="registerForm">
+
+    <div class="form-group" id="group-fullname">
+        <i class="fa fa-user"></i>
+        <input type="text" id="fullName" placeholder="Full Name">
+        <div class="error-msg" id="error-fullname"></div>
+    </div>
+
+    <div class="form-group" id="group-phone">
+        <i class="fa fa-phone"></i>
+        <input type="tel" id="phone" placeholder="Phone Number (e.g., 0912345678)">
+        <div class="error-msg" id="error-phone"></div>
+    </div>
+
+    <div class="form-group" id="group-telegram">
+        <i class="fab fa-telegram-plane"></i>
+        <input type="text" id="telegram" placeholder="@telegram username">
+        <div class="error-msg" id="error-telegram"></div>
+    </div>
+
+    <div class="form-group" id="group-dept">
+        <i class="fa fa-building"></i>
+        <select id="department">
+            <option value="" disabled selected>Select Department</option>
+            <option>Medicine</option>
+            <option>Pharmacy</option>
+            <option>Engineering</option>
+            <option>Computer Science</option>
+            <option>Law</option>
+            <option>Nursing</option>
+            <option>Accounting</option>
+            <option>Business</option>
+        </select>
+        <div class="error-msg" id="error-dept"></div>
+    </div>
+
+    <div class="form-group" id="group-batch">
+        <i class="fa fa-calendar"></i>
+        <select id="batchYear">
+            <option value="" disabled selected>Batch Year</option>
+            <option>Year 1</option>
+            <option>Year 2</option>
+            <option>Year 3</option>
+            <option>Year 4</option>
+            <option>Year 5</option>
+            <option>Graduate</option>
+        </select>
+        <div class="error-msg" id="error-batch"></div>
+    </div>
+
+    <div class="form-group" id="group-email">
+        <i class="fa fa-envelope"></i>
+        <input type="email" id="email" placeholder="Email Address">
+        <div class="error-msg" id="error-email"></div>
+    </div>
+
+    <div class="form-group" id="group-password">
+        <i class="fa fa-lock"></i>
+        <input type="password" id="password" placeholder="Password (min 6 chars)">
+        <button type="button" class="toggle-password" data-target="password">
+            <i class="far fa-eye-slash"></i>
+        </button>
+        <div class="error-msg" id="error-password"></div>
+    </div>
+
+    <div class="form-group" id="group-confirm">
+        <i class="fa fa-check-circle"></i>
+        <input type="password" id="confirmPassword" placeholder="Confirm Password">
+        <button type="button" class="toggle-password" data-target="confirmPassword">
+            <i class="far fa-eye-slash"></i>
+        </button>
+        <div class="error-msg" id="error-confirm"></div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="registerBtn">
+        <span id="btn-text">Create Account</span>
+        <span id="btn-spinner" style="display:none;">
+            <div class="spinner"></div>
+        </span>
+    </button>
+
+</form>
+
+<div class="login-link">
+    Already have an account?
+    <a href="index">Sign In</a>
+</div>
+
+</div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-card">
+        <div class="check-icon">
+            <i class="fa fa-check"></i>
+        </div>
+        <h2>Welcome to JUMJ!</h2>
+        <p>You are now part of the community.</p>
+        <button class="continue-btn" id="continueBtn">
+            Continue →
+        </button>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        }
+    }
+</script>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, createUserWithEmailAndPassword } from "firebase/auth";
+import { getFirestore, doc, setDoc, collection, query, where, getDocs, Timestamp } from "firebase/firestore";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCWquYbzfwt1oEqvXEuQOMUyhIoSS-V4FE",
+    authDomain: "schoolhub-ada40.firebaseapp.com",
+    projectId: "schoolhub-ada40",
+    storageBucket: "schoolhub-ada40.firebasestorage.app",
+    messagingSenderId: "1004768478486",
+    appId: "1:1004768478486:web:910f3d3ed06885d68dfc37"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// DOM Elements
+const form = document.getElementById("registerForm");
+const fullNameInput = document.getElementById("fullName");
+const phoneInput = document.getElementById("phone");
+const telegramInput = document.getElementById("telegram");
+const departmentSelect = document.getElementById("department");
+const batchSelect = document.getElementById("batchYear");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const confirmInput = document.getElementById("confirmPassword");
+const registerBtn = document.getElementById("registerBtn");
+const btnTextSpan = document.getElementById("btn-text");
+const btnSpinner = document.getElementById("btn-spinner");
+const toastContainer = document.getElementById("toastContainer");
+const successOverlay = document.getElementById("successOverlay");
+const continueBtn = document.getElementById("continueBtn");
+
+// Toast Function
+function showToast(message, isError = false) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="color: ${isError ? '#ef4444' : '#22c55e'}"></i> ${message}`;
+    toastContainer.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+// Clear/Set Field Error
+function clearFieldError(fieldId) {
+    const group = document.getElementById(`group-${fieldId}`);
+    if (group) group.classList.remove("error");
+    const errDiv = document.getElementById(`error-${fieldId}`);
+    if (errDiv) { errDiv.style.display = "none"; errDiv.innerHTML = ""; }
+}
+
+function setFieldError(fieldId, message) {
+    const group = document.getElementById(`group-${fieldId}`);
+    if (group) group.classList.add("error");
+    const errDiv = document.getElementById(`error-${fieldId}`);
+    if (errDiv) {
+        errDiv.style.display = "flex";
+        errDiv.innerHTML = `<i class="fa fa-exclamation-triangle"></i> ${message}`;
+    }
+}
+
+// Validations
+function validateFullName() {
+    const val = fullNameInput.value.trim();
+    if (!val) { setFieldError("fullname", "Full name required"); return false; }
+    if (val.length < 3) { setFieldError("fullname", "At least 3 characters"); return false; }
+    clearFieldError("fullname");
+    return true;
+}
+
+function validatePhone() {
+    const phone = phoneInput.value.trim();
+    const phoneRegex = /^(\+251|0)?[789]\d{8}$/;
+    if (!phone) { setFieldError("phone", "Phone number required"); return false; }
+    if (!phoneRegex.test(phone) && !phone.match(/^[0-9+\s]{9,15}$/)) {
+        setFieldError("phone", "Enter valid Ethiopian phone (e.g., 0912345678)");
+        return false;
+    }
+    clearFieldError("phone");
+    return true;
+}
+
+function validateTelegram() {
+    const tg = telegramInput.value.trim();
+    if (!tg) { setFieldError("telegram", "Telegram handle required"); return false; }
+    if (!tg.match(/^@?[\w_]{4,32}$/)) {
+        setFieldError("telegram", "Valid @username or ID (4-32 chars)");
+        return false;
+    }
+    clearFieldError("telegram");
+    return true;
+}
+
+function validateDept() {
+    if (!departmentSelect.value) { setFieldError("dept", "Select department"); return false; }
+    clearFieldError("dept");
+    return true;
+}
+
+function validateBatch() {
+    if (!batchSelect.value) { setFieldError("batch", "Select batch year"); return false; }
+    clearFieldError("batch");
+    return true;
+}
+
+function validateEmail() {
+    const email = emailInput.value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) { setFieldError("email", "Email required"); return false; }
+    if (!emailRegex.test(email)) { setFieldError("email", "Enter valid email address"); return false; }
+    clearFieldError("email");
+    return true;
+}
+
+function validatePassword() {
+    const pwd = passwordInput.value;
+    if (pwd.length < 6) { setFieldError("password", "Minimum 6 characters"); return false; }
+    clearFieldError("password");
+    return true;
+}
+
+function validateConfirm() {
+    if (confirmInput.value !== passwordInput.value) {
+        setFieldError("confirm", "Passwords do not match");
+        return false;
+    }
+    clearFieldError("confirm");
+    return true;
+}
+
+// Attach blur events
+fullNameInput.addEventListener("blur", validateFullName);
+phoneInput.addEventListener("blur", validatePhone);
+telegramInput.addEventListener("blur", validateTelegram);
+departmentSelect.addEventListener("change", validateDept);
+batchSelect.addEventListener("change", validateBatch);
+emailInput.addEventListener("blur", validateEmail);
+passwordInput.addEventListener("input", () => { validatePassword(); if (confirmInput.value) validateConfirm(); });
+confirmInput.addEventListener("input", validateConfirm);
+
+// Password Toggle Buttons
+const toggleButtons = document.querySelectorAll(".toggle-password");
+toggleButtons.forEach(button => {
+    button.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetId = button.getAttribute("data-target");
+        const input = document.getElementById(targetId);
+        const icon = button.querySelector("i");
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        }
+    });
+});
+
+// Check duplicate phone
+async function isPhoneDuplicate(phone) {
+    const membersRef = collection(db, "members");
+    const q = query(membersRef, where("phone", "==", phone));
+    const snapshot = await getDocs(q);
+    return !snapshot.empty;
+}
+
+// Check duplicate email
+async function isEmailDuplicate(email) {
+    const membersRef = collection(db, "members");
+    const q = query(membersRef, where("email", "==", email));
+    const snapshot = await getDocs(q);
+    return !snapshot.empty;
+}
+
+// Form Submit
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const isNameValid = validateFullName();
+    const isPhoneValid = validatePhone();
+    const isTeleValid = validateTelegram();
+    const isDeptValid = validateDept();
+    const isBatchValid = validateBatch();
+    const isEmailValid = validateEmail();
+    const isPwdValid = validatePassword();
+    const isConfirmValid = validateConfirm();
+
+    if (!isNameValid || !isPhoneValid || !isTeleValid || !isDeptValid || !isBatchValid || !isEmailValid || !isPwdValid || !isConfirmValid) {
+        showToast("Please fix form errors", true);
+        return;
+    }
+
+    const phone = phoneInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    registerBtn.disabled = true;
+    btnTextSpan.innerText = "Creating Account";
+    btnSpinner.style.display = "inline-flex";
+
+    try {
+        const phoneExists = await isPhoneDuplicate(phone);
+        if (phoneExists) {
+            showToast("Phone number already registered. Please login.", true);
+            registerBtn.disabled = false;
+            btnTextSpan.innerText = "Create Account";
+            btnSpinner.style.display = "none";
+            return;
+        }
+
+        const emailExists = await isEmailDuplicate(email);
+        if (emailExists) {
+            showToast("Email already registered. Please use another email.", true);
+            registerBtn.disabled = false;
+            btnTextSpan.innerText = "Create Account";
+            btnSpinner.style.display = "none";
+            return;
+        }
+
+        const userCred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = userCred.user.uid;
+
+        const memberData = {
+            uid: uid,
+            fullName: fullNameInput.value.trim(),
+            phone: phone,
+            telegram: telegramInput.value.trim(),
+            department: departmentSelect.value,
+            batchYear: batchSelect.value,
+            email: email,
+            role: "member",
+            createdAt: Timestamp.now(),
+            createdAtDate: new Date().toISOString()
+        };
+        
+        await setDoc(doc(db, "members", uid), memberData);
+
+        successOverlay.classList.add("active");
+
+    } catch (error) {
+        console.error(error);
+        let msg = error.message;
+        if (msg.includes('auth/email-already-in-use')) msg = "Email already in use. Try logging in.";
+        else if (msg.includes('auth/weak-password')) msg = "Password too weak, use at least 6 characters.";
+        else if (msg.includes('auth/invalid-email')) msg = "Invalid email format.";
+        showToast(msg, true);
+        registerBtn.disabled = false;
+        btnTextSpan.innerText = "Create Account";
+        btnSpinner.style.display = "none";
+    }
+});
+
+// Continue button redirect
+continueBtn.addEventListener("click", () => {
+    window.location.href = "index";
+});
+
+// Auto redirect if already logged in
+import { onAuthStateChanged } from "firebase/auth";
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        const memberRef = doc(db, "members", user.uid);
+        const snap = await getDoc(memberRef);
+        if (snap.exists()) {
+            window.location.href = "index.html";
+        }
+    }
+});
+</script>
+</body>
+</html>
