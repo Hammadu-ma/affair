@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+<title>JUMJ Social Affairs | Login</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --primary: #6d5dfc;
+    --primary-light: #8b7cff;
+    --primary-dark: #5a4ae0;
+    --secondary: #00d4ff;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #ffffff;
+    --text-muted: #94a3b8;
+    --glass-bg: rgba(18, 22, 45, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5);
+    --input-radius: 32px;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* Full Width Background */
+.bg-full {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at 30% 20%, #0f0c29, #05030a);
+    z-index: 0;
+}
+
+/* Floating Orbs */
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.3;
+    animation: floatOrb 16s infinite alternate ease-in-out;
+}
+
+.orb-1 {
+    width: 450px;
+    height: 450px;
+    background: #6d5dfc;
+    top: -150px;
+    left: -100px;
+}
+
+.orb-2 {
+    width: 500px;
+    height: 500px;
+    background: #00d4ff;
+    bottom: -150px;
+    right: -120px;
+    animation-duration: 20s;
+}
+
+.orb-3 {
+    width: 300px;
+    height: 300px;
+    background: #a855f7;
+    top: 45%;
+    left: 65%;
+    animation-duration: 14s;
+    opacity: 0.2;
+}
+
+.orb-4 {
+    width: 250px;
+    height: 250px;
+    background: #22c55e;
+    bottom: 30%;
+    left: -50px;
+    animation-duration: 18s;
+    opacity: 0.15;
+}
+
+@keyframes floatOrb {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(40px, 60px) scale(1.15);
+    }
+}
+
+/* Main Content - 100% Fluid Width */
+.login-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* Glass Card */
+.glass-card {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    background: rgba(18, 22, 45, 0.82);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 56px;
+    padding: 48px 40px;
+    box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(109, 93, 252, 0.15) inset;
+    animation: floatIn 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+@keyframes floatIn {
+    from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Brand Section */
+.brand {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.brand-icon {
+    width: 85px;
+    height: 85px;
+    background: linear-gradient(135deg, #6d5dfc, #00d4ff);
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    font-size: 38px;
+    box-shadow: 0 0 35px rgba(109, 93, 252, 0.5);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(109, 93, 252, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 45px rgba(109, 93, 252, 0.7);
+    }
+}
+
+.brand h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #e9d5ff, #c4b5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.brand p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 10px;
+}
+
+/* Form Groups */
+.form-group {
+    position: relative;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.form-group i {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 2;
+    transition: 0.2s;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 16px 50px 16px 48px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--input-radius);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(109, 93, 252, 0.25);
+}
+
+.form-group.error input {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.error-msg {
+    font-size: 0.7rem;
+    color: #f87171;
+    margin-top: 6px;
+    margin-left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Login Type Toggle */
+.login-type {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 4px;
+    border-radius: 60px;
+}
+
+.type-option {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.type-option.active {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    box-shadow: 0 2px 12px rgba(109, 93, 252, 0.3);
+}
+
+/* Password Toggle */
+.toggle-password {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    transition: 0.2s;
+}
+
+.toggle-password:hover {
+    color: var(--primary-light);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Submit Button */
+.btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #6d5dfc, #00d4ff);
+    border: none;
+    border-radius: 44px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-submit::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    transform: translate(-50%, -50%);
+    transition: width 0.5s, height 0.5s;
+}
+
+.btn-submit:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(109, 93, 252, 0.4);
+}
+
+.btn-submit:disabled {
+    opacity: 0.7;
+    transform: none;
+    cursor: not-allowed;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Register Link */
+.register-link {
+    text-align: center;
+    margin-top: 28px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.register-link a {
+    color: #a78bfa;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.register-link a:hover {
+    color: #c4b5fd;
+    text-decoration: underline;
+}
+
+/* Forgot Password */
+.forgot-link {
+    text-align: right;
+    margin-top: -12px;
+    margin-bottom: 16px;
+}
+
+.forgot-link a {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    text-decoration: none;
+}
+
+.forgot-link a:hover {
+    color: #a78bfa;
+}
+
+/* Toast Notifications */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    left: 20px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    padding: 14px 20px;
+    border-radius: 60px;
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    animation: slideIn 0.3s ease;
+    font-size: 0.85rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 400px;
+    margin-left: auto;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .login-wrapper {
+        padding: 16px;
+    }
+    
+    .glass-card {
+        padding: 32px 24px;
+        border-radius: 44px;
+    }
+    
+    .brand-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 32px;
+        border-radius: 26px;
+    }
+    
+    .brand h1 {
+        font-size: 1.6rem;
+    }
+    
+    .form-group input {
+        padding: 14px 46px 14px 44px;
+        font-size: 0.9rem;
+    }
+    
+    .toggle-password {
+        right: 12px;
+        width: 32px;
+        height: 32px;
+    }
+    
+    .type-option {
+        padding: 8px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-wrapper {
+        padding: 12px;
+    }
+    
+    .glass-card {
+        padding: 24px 20px;
+        border-radius: 36px;
+    }
+    
+    .brand {
+        margin-bottom: 24px;
+    }
+    
+    .brand-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 28px;
+        margin-bottom: 12px;
+    }
+    
+    .brand h1 {
+        font-size: 1.4rem;
+    }
+    
+    .brand p {
+        font-size: 0.75rem;
+    }
+    
+    .form-group {
+        margin-bottom: 16px;
+    }
+    
+    .form-group input {
+        padding: 12px 42px 12px 40px;
+        font-size: 0.85rem;
+    }
+    
+    .form-group i {
+        left: 14px;
+        font-size: 0.9rem;
+    }
+    
+    .toggle-password {
+        right: 10px;
+        width: 28px;
+        height: 28px;
+        font-size: 0.9rem;
+    }
+    
+    .type-option {
+        padding: 6px;
+        font-size: 0.75rem;
+    }
+    
+    .btn-submit {
+        padding: 12px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Landscape Mode */
+@media (max-height: 600px) and (orientation: landscape) {
+    .login-wrapper {
+        padding: 12px;
+    }
+    
+    .glass-card {
+        padding: 20px 24px;
+    }
+    
+    .brand {
+        margin-bottom: 16px;
+    }
+    
+    .brand-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+        margin-bottom: 8px;
+    }
+    
+    .brand h1 {
+        font-size: 1.2rem;
+    }
+    
+    .brand p {
+        font-size: 0.7rem;
+        margin-top: 4px;
+    }
+    
+    .form-group {
+        margin-bottom: 12px;
+    }
+    
+    .form-group input {
+        padding: 10px 40px 10px 38px;
+        font-size: 0.8rem;
+    }
+    
+    .toggle-password {
+        right: 8px;
+        width: 28px;
+        height: 28px;
+    }
+    
+    .btn-submit {
+        padding: 10px;
+        margin-top: 8px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Full Width Background -->
+<div class="bg-full">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Main Content -->
+<div class="login-wrapper">
+    <div class="glass-card">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa fa-hand-holding-heart"></i>
+            </div>
+            <h1>Welcome Back</h1>
+            <p>Sign in to your JUMJ account</p>
+        </div>
+
+        <!-- Login Type Toggle -->
+        <div class="login-type" id="loginTypeToggle">
+            <div class="type-option active" data-type="phone">
+                <i class="fa fa-phone-alt"></i> Phone
+            </div>
+            <div class="type-option" data-type="email">
+                <i class="fa fa-envelope"></i> Email
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" novalidate>
+            <div class="form-group" id="group-identifier">
+                <i class="fa fa-phone-alt" id="identifierIcon"></i>
+                <input type="text" id="identifier" placeholder="Phone Number (e.g., 0912345678)" autocomplete="off">
+                <div class="error-msg" id="error-identifier" style="display: none;"></div>
+            </div>
+
+            <div class="form-group" id="group-password">
+                <i class="fa fa-lock"></i>
+                <input type="password" id="password" placeholder="Password">
+                <button type="button" class="toggle-password" data-target="password">
+                    <i class="far fa-eye-slash"></i>
+                </button>
+                <div class="error-msg" id="error-password" style="display: none;"></div>
+            </div>
+
+            <div class="forgot-link">
+                <a href="#" id="forgotPasswordLink">Forgot password?</a>
+            </div>
+
+            <button type="submit" id="loginBtn" class="btn-submit">
+                <span id="btn-text">Sign In</span>
+                <span id="btn-spinner" style="display: none;"><div class="spinner"></div></span>
+            </button>
+        </form>
+
+        <div class="register-link">
+            Don't have an account? <a href="register">Create Account</a>
+        </div>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        }
+    }
+</script>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "firebase/auth";
+import { getFirestore, collection, query, where, getDocs } from "firebase/firestore";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCWquYbzfwt1oEqvXEuQOMUyhIoSS-V4FE",
+    authDomain: "schoolhub-ada40.firebaseapp.com",
+    projectId: "schoolhub-ada40",
+    storageBucket: "schoolhub-ada40.firebasestorage.app",
+    messagingSenderId: "1004768478486",
+    appId: "1:1004768478486:web:910f3d3ed06885d68dfc37"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// DOM Elements
+const loginTypeToggle = document.getElementById("loginTypeToggle");
+const typeOptions = document.querySelectorAll(".type-option");
+const identifierIcon = document.getElementById("identifierIcon");
+const identifierInput = document.getElementById("identifier");
+const passwordInput = document.getElementById("password");
+const loginBtn = document.getElementById("loginBtn");
+const btnTextSpan = document.getElementById("btn-text");
+const btnSpinner = document.getElementById("btn-spinner");
+const toastContainer = document.getElementById("toastContainer");
+const forgotPasswordLink = document.getElementById("forgotPasswordLink");
+
+let loginType = "phone"; // 'phone' or 'email'
+
+// Toast Function
+function showToast(message, isError = false) {
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="color: ${isError ? '#ef4444' : '#22c55e'}"></i> ${message}`;
+    toastContainer.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+// Clear/Set Field Error
+function clearFieldError(fieldId) {
+    const group = document.getElementById(`group-${fieldId}`);
+    if (group) group.classList.remove("error");
+    const errDiv = document.getElementById(`error-${fieldId}`);
+    if (errDiv) { errDiv.style.display = "none"; errDiv.innerHTML = ""; }
+}
+
+function setFieldError(fieldId, message) {
+    const group = document.getElementById(`group-${fieldId}`);
+    if (group) group.classList.add("error");
+    const errDiv = document.getElementById(`error-${fieldId}`);
+    if (errDiv) {
+        errDiv.innerHTML = `<i class="fa fa-exclamation-triangle"></i> ${message}`;
+        errDiv.style.display = "flex";
+    }
+}
+
+// Toggle login type
+typeOptions.forEach(option => {
+    option.addEventListener("click", () => {
+        typeOptions.forEach(opt => opt.classList.remove("active"));
+        option.classList.add("active");
+        loginType = option.dataset.type;
+        
+        if (loginType === "phone") {
+            identifierIcon.className = "fa fa-phone-alt";
+            identifierInput.placeholder = "Phone Number (e.g., 0912345678)";
+        } else {
+            identifierIcon.className = "fa fa-envelope";
+            identifierInput.placeholder = "Email Address";
+        }
+        
+        clearFieldError("identifier");
+    });
+});
+
+// Get user by phone number
+async function getUserByPhone(phone) {
+    const membersRef = collection(db, "members");
+    const q = query(membersRef, where("phone", "==", phone));
+    const snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+        return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+    }
+    return null;
+}
+
+// Get user by email
+async function getUserByEmail(email) {
+    const membersRef = collection(db, "members");
+    const q = query(membersRef, where("email", "==", email));
+    const snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+        return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+    }
+    return null;
+}
+
+// Password Toggle
+document.querySelectorAll(".toggle-password").forEach(btn => {
+    btn.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetId = this.getAttribute("data-target");
+        const input = document.getElementById(targetId);
+        const icon = this.querySelector("i");
+        
+        if (input && icon) {
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            }
+        }
+    });
+});
+
+// Validate identifier
+function validateIdentifier() {
+    const value = identifierInput.value.trim();
+    if (!value) {
+        setFieldError("identifier", loginType === "phone" ? "Phone number required" : "Email required");
+        return false;
+    }
+    
+    if (loginType === "phone") {
+        const phoneRegex = /^(\+251|0)?[789]\d{8}$/;
+        if (!phoneRegex.test(value) && !value.match(/^[0-9+\s]{9,15}$/)) {
+            setFieldError("identifier", "Enter valid Ethiopian phone (e.g., 0912345678)");
+            return false;
+        }
+    } else {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+            setFieldError("identifier", "Enter valid email address");
+            return false;
+        }
+    }
+    
+    clearFieldError("identifier");
+    return true;
+}
+
+function validatePassword() {
+    const pwd = passwordInput.value;
+    if (!pwd) {
+        setFieldError("password", "Password required");
+        return false;
+    }
+    clearFieldError("password");
+    return true;
+}
+
+identifierInput.addEventListener("blur", validateIdentifier);
+passwordInput.addEventListener("input", validatePassword);
+
+// Forgot Password
+forgotPasswordLink.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const identifier = identifierInput.value.trim();
+    
+    if (!identifier) {
+        showToast("Please enter your phone number or email first", true);
+        return;
+    }
+    
+    let email = null;
+    
+    if (loginType === "phone") {
+        const user = await getUserByPhone(identifier);
+        if (user && user.email) {
+            email = user.email;
+        } else {
+            showToast("No account found with this phone number", true);
+            return;
+        }
+    } else {
+        email = identifier;
+    }
+    
+    if (email) {
+        try {
+            await sendPasswordResetEmail(auth, email);
+            showToast("Password reset email sent! Check your inbox.");
+        } catch (error) {
+            console.error(error);
+            showToast("Failed to send reset email. Please try again.", true);
+        }
+    }
+});
+
+// Login Form Submit
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const isIdentifierValid = validateIdentifier();
+    const isPasswordValid = validatePassword();
+    
+    if (!isIdentifierValid || !isPasswordValid) {
+        showToast("Please fill in all fields correctly", true);
+        return;
+    }
+    
+    const identifier = identifierInput.value.trim();
+    const password = passwordInput.value;
+    
+    loginBtn.disabled = true;
+    btnTextSpan.innerText = "Signing In";
+    btnSpinner.style.display = "inline-flex";
+    
+    try {
+        let email = null;
+        let userData = null;
+        
+        if (loginType === "phone") {
+            userData = await getUserByPhone(identifier);
+            if (!userData) {
+                showToast("No account found with this phone number", true);
+                throw new Error("User not found");
+            }
+            email = userData.email;
+        } else {
+            userData = await getUserByEmail(identifier);
+            if (!userData) {
+                showToast("No account found with this email", true);
+                throw new Error("User not found");
+            }
+            email = identifier;
+        }
+        
+        if (!email) {
+            showToast("Account email not found. Please contact support.", true);
+            throw new Error("No email");
+        }
+        
+        // Sign in with email and password
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast("Login successful! Redirecting...");
+        
+        // Redirect based on role
+        setTimeout(() => {
+            if (userData && userData.role === "admin") {
+                window.location.href = "admin";
+            } else {
+                window.location.href = "index";
+            }
+        }, 1500);
+        
+    } catch (error) {
+        console.error(error);
+        let message = "Login failed. Invalid credentials.";
+        if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password") {
+            message = "Invalid phone/email or password";
+        } else if (error.code === "auth/user-not-found") {
+            message = "Account not found";
+        }
+        showToast(message, true);
+        loginBtn.disabled = false;
+        btnTextSpan.innerText = "Sign In";
+        btnSpinner.style.display = "none";
+    }
+});
+
+// Auto redirect if already logged in
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        const membersRef = collection(db, "members");
+        const q = query(membersRef, where("uid", "==", user.uid));
+        const snapshot = await getDocs(q);
+        if (!snapshot.empty) {
+            const userData = snapshot.docs[0].data();
+            if (userData.role === "admin") {
+                window.location.href = "admin";
+            } else {
+                window.location.href = "index";
+            }
+        }
+    }
+});
+</script>
+</body>
+</html>
