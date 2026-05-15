@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+<title>JUMJ Admin | Authentication Portal</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --primary: #7c3aed;
+    --primary-light: #a78bfa;
+    --secondary: #06b6d4;
+    --success: #10b981;
+    --danger: #ef4444;
+    --bg-dark: #0a0c15;
+    --bg-card: rgba(18, 22, 35, 0.85);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at 20% 30%, #0f111a, #04060c);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Floating Orbs */
+.bg {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.25;
+    animation: float 12s infinite alternate ease-in-out;
+}
+
+.glow.one { width: 400px; height: 400px; background: #7c3aed; top: -120px; left: -100px; }
+.glow.two { width: 450px; height: 450px; background: #06b6d4; bottom: -120px; right: -100px; animation-duration: 15s; }
+.glow.three { width: 280px; height: 280px; background: #10b981; top: 50%; left: 50%; animation-duration: 18s; opacity: 0.15; }
+
+@keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(30px, 40px) scale(1.1); }
+}
+
+/* Glass Container */
+.glass-container {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 48px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    animation: slideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Tabs */
+.auth-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 20px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    position: relative;
+}
+
+.tab-btn.active {
+    color: var(--primary-light);
+}
+
+.tab-btn.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+/* Forms */
+.form-container {
+    padding: 32px 28px;
+}
+
+.form-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #c4b5fd, #a78bfa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.form-subtitle {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-bottom: 28px;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.input-group i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+    z-index: 2;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 16px 18px 16px 48px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: 0.2s;
+}
+
+.input-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+}
+
+.toggle-password {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    z-index: 2;
+}
+
+.btn-gradient {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    border-radius: 40px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 10px;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+}
+
+.btn-gradient:disabled {
+    opacity: 0.6;
+    transform: none;
+    cursor: not-allowed;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Toast */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    padding: 14px 20px;
+    border-radius: 20px;
+    background: #1e293b;
+    border: 1px solid var(--glass-border);
+    animation: slideIn 0.3s ease;
+    font-size: 0.85rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(100%); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Demo Credentials */
+.demo-credentials {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+}
+
+.demo-credentials p {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    margin-bottom: 8px;
+}
+
+.demo-credentials code {
+    display: block;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: #a78bfa;
+}
+
+/* Hide class */
+.hidden {
+    display: none;
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+    .glass-container {
+        border-radius: 32px;
+    }
+    .form-container {
+        padding: 24px 20px;
+    }
+    .tab-btn {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="bg">
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+    <div class="glow three"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="glass-container">
+    <!-- Tabs -->
+    <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Login</button>
+        <button class="tab-btn" data-tab="register">Admin Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="form-container">
+        <h2 class="form-title">Welcome Back</h2>
+        <p class="form-subtitle">Sign in to your admin account</p>
+        
+        <div class="input-group">
+            <i class="fa fa-phone-alt"></i>
+            <input type="tel" id="loginPhone" placeholder="Phone Number" autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button type="button" class="toggle-password" data-target="loginPassword">
+                <i class="far fa-eye-slash"></i>
+            </button>
+        </div>
+        
+        <button class="btn-gradient" id="loginBtn">
+            <span id="loginBtnText">Login</span>
+            <span id="loginSpinner" style="display: none;"><div class="spinner"></div></span>
+        </button>
+        
+        <div class="demo-credentials">
+            <p><i class="fa fa-info-circle"></i> Demo Admin Credentials</p>
+            <code>Phone: +251911111111<br>Password: admin123</code>
+        </div>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" class="form-container hidden">
+        <h2 class="form-title">Create Admin Account</h2>
+        <p class="form-subtitle">Register as JUMJ Administrator</p>
+        
+        <div class="input-group">
+            <i class="fa fa-user"></i>
+            <input type="text" id="regFullName" placeholder="Full Name" autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <i class="fa fa-phone-alt"></i>
+            <input type="tel" id="regPhone" placeholder="Phone Number" autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <i class="fab fa-telegram-plane"></i>
+            <input type="text" id="regTelegram" placeholder="Telegram Username (optional)">
+        </div>
+        
+        <div class="input-group">
+            <i class="fa fa-envelope"></i>
+            <input type="email" id="regEmail" placeholder="Email Address" autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <i class="fa fa-lock"></i>
+            <input type="password" id="regPassword" placeholder="Password (min 6 chars)">
+            <button type="button" class="toggle-password" data-target="regPassword">
+                <i class="far fa-eye-slash"></i>
+            </button>
+        </div>
+        
+        <div class="input-group">
+            <i class="fa fa-check-circle"></i>
+            <input type="password" id="regConfirmPassword" placeholder="Confirm Password">
+            <button type="button" class="toggle-password" data-target="regConfirmPassword">
+                <i class="far fa-eye-slash"></i>
+            </button>
+        </div>
+        
+        <button class="btn-gradient" id="registerBtn">
+            <span id="registerBtnText">Register Admin</span>
+            <span id="registerSpinner" style="display: none;"><div class="spinner"></div></span>
+        </button>
+        
+        <div class="demo-credentials">
+            <p><i class="fa fa-shield-alt"></i> First admin must be created in Firestore manually with role="admin"</p>
+            <code>After registration, you'll be redirected to admin dashboard</code>
+        </div>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        }
+    }
+</script>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, fetchSignInMethodsForEmail } from "firebase/auth";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, serverTimestamp } from "firebase/firestore";
+
+// Firebase Configuration
+const firebaseConfig = {
+    apiKey: "AIzaSyCWquYbzfwt1oEqvXEuQOMUyhIoSS-V4FE",
+    authDomain: "schoolhub-ada40.firebaseapp.com",
+    projectId: "schoolhub-ada40",
+    storageBucket: "schoolhub-ada40.firebasestorage.app",
+    messagingSenderId: "1004768478486",
+    appId: "1:1004768478486:web:910f3d3ed06885d68dfc37"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// DOM Elements
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const tabBtns = document.querySelectorAll(".tab-btn");
+const loginBtn = document.getElementById("loginBtn");
+const registerBtn = document.getElementById("registerBtn");
+const loginPhone = document.getElementById("loginPhone");
+const loginPassword = document.getElementById("loginPassword");
+const regFullName = document.getElementById("regFullName");
+const regPhone = document.getElementById("regPhone");
+const regTelegram = document.getElementById("regTelegram");
+const regEmail = document.getElementById("regEmail");
+const regPassword = document.getElementById("regPassword");
+const regConfirmPassword = document.getElementById("regConfirmPassword");
+
+// Toast Function
+function showToast(message, isError = false) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="margin-right:10px;color:${isError ? '#ef4444' : '#10b981'}"></i>${message}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+// Toggle Password Visibility
+document.querySelectorAll(".toggle-password").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const targetId = this.dataset.target;
+        const input = document.getElementById(targetId);
+        const icon = this.querySelector("i");
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        }
+    });
+});
+
+// Tab Switching
+tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        tabBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        
+        if (tab === "login") {
+            loginForm.classList.remove("hidden");
+            registerForm.classList.add("hidden");
+        } else {
+            loginForm.classList.add("hidden");
+            registerForm.classList.remove("hidden");
+        }
+    });
+});
+
+// Helper: Check if phone exists in Firestore
+async function isPhoneRegistered(phone) {
+    const membersRef = collection(db, "members");
+    const q = query(membersRef, where("phone", "==", phone));
+    const snapshot = await getDocs(q);
+    return !snapshot.empty;
+}
+
+// Helper: Get user by phone
+async function getUserByPhone(phone) {
+    const membersRef = collection(db, "members");
+    const q = query(membersRef, where("phone", "==", phone));
+    const snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+        return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+    }
+    return null;
+}
+
+// =====================================================
+// LOGIN with Phone + Password (via email lookup)
+// =====================================================
+loginBtn.addEventListener("click", async () => {
+    const phone = loginPhone.value.trim();
+    const password = loginPassword.value;
+    
+    if (!phone) {
+        showToast("Please enter phone number", true);
+        return;
+    }
+    if (!password) {
+        showToast("Please enter password", true);
+        return;
+    }
+    
+    loginBtn.disabled = true;
+    document.getElementById("loginBtnText").style.display = "none";
+    document.getElementById("loginSpinner").style.display = "inline-flex";
+    
+    try {
+        // Find user by phone number
+        const userData = await getUserByPhone(phone);
+        if (!userData) {
+            showToast("No account found with this phone number", true);
+            throw new Error("User not found");
+        }
+        
+        // Check if user has admin role
+        if (userData.role !== "admin") {
+            showToast("Access denied. Admin only.", true);
+            throw new Error("Not admin");
+        }
+        
+        // Get email from user data
+        const email = userData.email;
+        if (!email) {
+            showToast("Account email not found. Please contact support.", true);
+            throw new Error("No email");
+        }
+        
+        // Sign in with email and password
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast("Login successful! Redirecting...");
+        
+        setTimeout(() => {
+            window.location.href = "admin.html";
+        }, 1500);
+        
+    } catch (error) {
+        console.error(error);
+        let message = "Login failed. Invalid credentials.";
+        if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password") {
+            message = "Invalid phone number or password";
+        } else if (error.code === "auth/user-not-found") {
+            message = "Account not found";
+        }
+        showToast(message, true);
+    } finally {
+        loginBtn.disabled = false;
+        document.getElementById("loginBtnText").style.display = "inline";
+        document.getElementById("loginSpinner").style.display = "none";
+    }
+});
+
+// =====================================================
+// REGISTER Admin
+// =====================================================
+registerBtn.addEventListener("click", async () => {
+    const fullName = regFullName.value.trim();
+    const phone = regPhone.value.trim();
+    const telegram = regTelegram.value.trim();
+    const email = regEmail.value.trim();
+    const password = regPassword.value;
+    const confirmPassword = regConfirmPassword.value;
+    
+    // Validation
+    if (!fullName) {
+        showToast("Full name is required", true);
+        return;
+    }
+    if (!phone) {
+        showToast("Phone number is required", true);
+        return;
+    }
+    if (!email) {
+        showToast("Email is required", true);
+        return;
+    }
+    if (!password) {
+        showToast("Password is required", true);
+        return;
+    }
+    if (password.length < 6) {
+        showToast("Password must be at least 6 characters", true);
+        return;
+    }
+    if (password !== confirmPassword) {
+        showToast("Passwords do not match", true);
+        return;
+    }
+    
+    // Validate phone format
+    const phoneRegex = /^(\+251|0)?[789]\d{8}$/;
+    if (!phoneRegex.test(phone) && !phone.match(/^[0-9+\s]{9,15}$/)) {
+        showToast("Enter valid Ethiopian phone number (e.g., 0912345678)", true);
+        return;
+    }
+    
+    // Validate email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        showToast("Enter valid email address", true);
+        return;
+    }
+    
+    registerBtn.disabled = true;
+    document.getElementById("registerBtnText").style.display = "none";
+    document.getElementById("registerSpinner").style.display = "inline-flex";
+    
+    try {
+        // Check if phone already registered
+        const phoneExists = await isPhoneRegistered(phone);
+        if (phoneExists) {
+            showToast("Phone number already registered", true);
+            throw new Error("Phone exists");
+        }
+        
+        // Check if email already in use
+        const signInMethods = await fetchSignInMethodsForEmail(auth, email);
+        if (signInMethods.length > 0) {
+            showToast("Email already in use", true);
+            throw new Error("Email exists");
+        }
+        
+        // Create Firebase Auth user
+        const userCred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = userCred.user.uid;
+        
+        // Store admin data in Firestore with role="admin"
+        const adminData = {
+            uid: uid,
+            fullName: fullName,
+            phone: phone,
+            telegram: telegram || "",
+            email: email,
+            department: "Administration",
+            batchYear: "Staff",
+            role: "admin",
+            createdAt: serverTimestamp(),
+            createdBy: "self-registration"
+        };
+        
+        await setDoc(doc(db, "members", uid), adminData);
+        
+        showToast("Admin account created successfully! Redirecting...");
+        
+        setTimeout(() => {
+            window.location.href = "admin.html";
+        }, 1500);
+        
+    } catch (error) {
+        console.error(error);
+        let message = "Registration failed. Please try again.";
+        if (error.code === "auth/email-already-in-use") {
+            message = "Email already in use";
+        } else if (error.code === "auth/weak-password") {
+            message = "Password is too weak";
+        } else if (error.message === "Phone exists") {
+            message = "Phone number already registered";
+        }
+        showToast(message, true);
+    } finally {
+        registerBtn.disabled = false;
+        document.getElementById("registerBtnText").style.display = "inline";
+        document.getElementById("registerSpinner").style.display = "none";
+    }
+});
+
+// Enter key support
+const inputs = document.querySelectorAll("input");
+inputs.forEach(input => {
+    input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            const activeTab = document.querySelector(".tab-btn.active").dataset.tab;
+            if (activeTab === "login") {
+                loginBtn.click();
+            } else {
+                registerBtn.click();
+            }
+        }
+    });
+});
+
+// Check if already logged in and redirect to admin
+onAuthStateChanged(auth, async (user) => {
+    if (user) {
+        const memberRef = doc(db, "members", user.uid);
+        const snap = await getDoc(memberRef);
+        if (snap.exists() && snap.data().role === "admin") {
+            window.location.href = "admin.html";
+        }
+    }
+});
+</script>
+</body>
+</html>
