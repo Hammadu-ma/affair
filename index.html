@@ -1226,11 +1226,11 @@ paymentForm.addEventListener("submit", async (e) => {
 });
 
 window.closeSuccess = () => document.getElementById("successScreen").style.display = "none";
-document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.href = "register.html"; });
+document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.href = "register"; });
 
 // Auth State
 onAuthStateChanged(auth, async (user) => {
-    if (!user) { window.location.href = "register.html"; return; }
+    if (!user) { window.location.href = "register"; return; }
     currentUser = user;
     await loadMemberData(user.uid);
 });
