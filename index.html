@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-<title>JUMJ Social Affairs | Smart Payment Dashboard</title>
+<title>JUMJ Social Affairs | Premium Member Dashboard</title>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
@@ -356,36 +356,9 @@ body{
     display:block;
 }
 
-/* Smart Month Selector */
 .month-selector{
     display:none;
     margin-top:20px;
-    background:rgba(0,0,0,0.3);
-    border-radius:24px;
-    padding:16px;
-}
-
-.selection-type{
-    display:flex;
-    gap:12px;
-    margin-bottom:16px;
-}
-
-.selection-option{
-    flex:1;
-    padding:12px;
-    border-radius:20px;
-    background:rgba(255,255,255,.05);
-    text-align:center;
-    cursor:pointer;
-    transition:.3s;
-    border:1px solid transparent;
-}
-
-.selection-option.active{
-    background:rgba(109,93,252,.3);
-    border-color:#6d5dfc;
-    color:#c4b5fd;
 }
 
 .month-grid{
@@ -410,11 +383,6 @@ body{
     background:rgba(109,93,252,.25);
     border-color:#8b5cf6;
     color:#c4b5fd;
-}
-
-.month-item.disabled{
-    opacity:0.4;
-    cursor:not-allowed;
 }
 
 .submit-btn{
@@ -750,7 +718,7 @@ body{
                 <div class="stats">
                     <div class="stat-box"><small>Current Status</small><strong id="statusText" class="status-unpaid">Unpaid</strong></div>
                     <div class="stat-box"><small>Total Contribution</small><strong id="totalContribution">0 ETB</strong></div>
-                    <div class="stat-box"><small>Monthly Amount</small><strong id="monthlyAmount">50 ETB</strong></div>
+                    <div class="stat-box"><small>Months Covered</small><strong id="coveredMonths">0 Months</strong></div>
                 </div>
             </div>
         </div>
@@ -764,8 +732,8 @@ body{
                 </div>
                 <div class="form-group">
                     <i class="fa fa-money-bill form-icon"></i>
-                    <input type="number" class="input" id="amount" placeholder="Amount (minimum 50 ETB)" required />
-                    <div class="error-text" id="amountError">Minimum amount is 50 ETB</div>
+                    <input type="number" class="input" id="amount" placeholder=" " required />
+                    <div class="error-text" id="amountError">Amount must be multiple of 50 ETB</div>
                 </div>
                 <div class="upload-area" id="uploadArea">
                     <input type="file" accept="image/*" hidden id="receiptInput" />
@@ -773,25 +741,20 @@ body{
                     <p style="margin-top:8px;color:#94a3b8">Tap to upload receipt screenshot</p>
                 </div>
                 <div class="preview" id="preview"><img id="previewImg" /></div>
-                
-                <!-- Smart Month Selector -->
                 <div class="month-selector" id="monthSelector">
-                    <div class="selection-type" id="selectionType">
-                        <div class="selection-option" data-type="current">➕ Add to Current Month</div>
-                        <div class="selection-option" data-type="next">📅 Pay for Next Month</div>
-                    </div>
-                    <div id="monthOptionsContainer"></div>
+                    <h3 style="margin-bottom:8px;font-size:14px">Select Months</h3>
+                    <p style="color:#94a3b8;font-size:12px" id="monthInfo"></p>
+                    <div class="month-grid" id="monthGrid"></div>
                 </div>
-                
                 <button class="submit-btn" id="submitBtn">Submit Payment</button>
             </form>
         </div>
     </div>
 
-    <!-- HISTORY, MESSAGES, PROFILE SCREENS -->
+    <!-- HISTORY SCREEN -->
     <div id="historyScreen" class="screen">
         <div class="header glass">
-            <div class="topbar"><div><small>Payment Records</small><h3>Transaction History</h3></div><div class="profile">📜</div></div>
+            <div class="topbar"><div><small style="color:#cbd5e1">Payment Records</small><h3>Transaction History</h3></div><div class="profile">📜</div></div>
             <div class="greeting"><h1>Payment History</h1><p>All your contributions at a glance</p></div>
         </div>
         <div class="card glass">
@@ -800,36 +763,67 @@ body{
         </div>
     </div>
 
+    <!-- MESSAGES SCREEN -->
     <div id="messagesScreen" class="screen">
         <div class="header glass">
-            <div class="topbar"><div><small>Contact Admin</small><h3>Messages</h3></div><div class="profile">💬</div></div>
+            <div class="topbar"><div><small style="color:#cbd5e1">Contact Admin</small><h3>Messages</h3></div><div class="profile">💬</div></div>
             <div class="greeting"><h1>Send a Message</h1><p>Reach out to JUMJ administrators</p></div>
         </div>
+        
         <div class="card glass">
             <div class="card-title"><h2><i class="fa fa-paper-plane"></i> New Message</h2></div>
             <form id="messageForm">
-                <div class="form-group"><i class="fa fa-tag form-icon"></i><input type="text" class="input" id="messageSubject" placeholder=" " required /></div>
-                <div class="form-group"><textarea class="textarea" id="messageContent" placeholder="Write your message here..." rows="4" required style="padding-left:18px;"></textarea></div>
-                <div class="form-group"><div class="upload-area" id="messageUploadArea" style="padding:16px;"><input type="file" accept="image/*" hidden id="messageFileInput" /><i class="fa fa-image"></i><p style="margin-top:4px;font-size:12px">Attach screenshot (optional)</p></div><div class="preview" id="messagePreview"><img id="messagePreviewImg" /></div></div>
+                <div class="form-group">
+                    <i class="fa fa-tag form-icon"></i>
+                    <input type="text" class="input" id="messageSubject" placeholder=" " required />
+                </div>
+                <div class="form-group">
+                    <textarea class="textarea" id="messageContent" placeholder="Write your message here..." rows="4" required style="padding-left:18px;"></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="upload-area" id="messageUploadArea" style="padding:16px;">
+                        <input type="file" accept="image/*" hidden id="messageFileInput" />
+                        <i class="fa fa-image"></i>
+                        <p style="margin-top:4px;font-size:12px">Attach screenshot (optional)</p>
+                    </div>
+                    <div class="preview" id="messagePreview"><img id="messagePreviewImg" /></div>
+                </div>
                 <button class="submit-btn" id="sendMessageBtn"><i class="fa fa-telegram"></i> Send Message to Admin</button>
             </form>
         </div>
-        <div class="card glass"><div class="card-title"><h2><i class="fa fa-history"></i> Recent Messages</h2></div><div id="messageHistoryList" class="history-list"><div class="empty-state"><i class="fa fa-comments" style="font-size:40px"></i><p>No messages yet</p></div></div></div>
+        
+        <div class="card glass">
+            <div class="card-title"><h2><i class="fa fa-history"></i> Recent Messages</h2></div>
+            <div id="messageHistoryList" class="history-list">
+                <div class="empty-state"><i class="fa fa-comments" style="font-size:40px"></i><p style="margin-top:12px">No messages yet</p></div>
+            </div>
+        </div>
     </div>
 
+    <!-- PROFILE SCREEN -->
     <div id="profileScreen" class="screen">
-        <div class="header glass"><div class="topbar"><div><small>Account Settings</small><h3>My Profile</h3></div><div class="profile">👤</div></div><div class="greeting"><h1>Profile Details</h1><p>Manage your account information</p></div></div>
-        <div class="card glass"><div class="member-grid">
-            <div class="info-item"><span>Full Name</span><strong id="profileFullName">-</strong></div>
-            <div class="info-item"><span>Phone Number</span><strong id="profilePhone">-</strong></div>
-            <div class="info-item"><span>Telegram</span><strong id="profileTelegram">-</strong></div>
-            <div class="info-item"><span>Department</span><strong id="profileDept">-</strong></div>
-            <div class="info-item"><span>Batch Year</span><strong id="profileBatch">-</strong></div>
-            <div class="info-item"><span>Member Since</span><strong id="profileSince">-</strong></div>
-        </div><button class="submit-btn" id="logoutBtn" style="margin-top:20px;background:linear-gradient(135deg,#ef4444,#dc2626)"><i class="fa fa-sign-out-alt"></i> Logout</button></div>
+        <div class="header glass">
+            <div class="topbar"><div><small style="color:#cbd5e1">Account Settings</small><h3>My Profile</h3></div><div class="profile">👤</div></div>
+            <div class="greeting"><h1>Profile Details</h1><p>Manage your account information</p></div>
+        </div>
+        <div class="card glass">
+            <div class="member-grid">
+                <div class="info-item"><span>Full Name</span><strong id="profileFullName">-</strong></div>
+                <div class="info-item"><span>Phone Number</span><strong id="profilePhone">-</strong></div>
+                <div class="info-item"><span>Telegram</span><strong id="profileTelegram">-</strong></div>
+                <div class="info-item"><span>Department</span><strong id="profileDept">-</strong></div>
+                <div class="info-item"><span>Batch Year</span><strong id="profileBatch">-</strong></div>
+                <div class="info-item"><span>Member Since</span><strong id="profileSince">-</strong></div>
+            </div>
+            <button class="submit-btn" id="logoutBtn" style="margin-top:20px;background:linear-gradient(135deg,#ef4444,#dc2626)">
+                <i class="fa fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
     </div>
+
 </div>
 
+<!-- BOTTOM NAVIGATION -->
 <div class="bottom-nav glass">
     <div class="nav-item active" data-screen="home"><div class="nav-icon"><i class="fa fa-house"></i></div><span>Home</span></div>
     <div class="nav-item" data-screen="history"><div class="nav-icon"><i class="fa fa-clock-rotate-left"></i></div><span>History</span></div>
@@ -837,10 +831,31 @@ body{
     <div class="nav-item" data-screen="profile"><div class="nav-icon"><i class="fa fa-user"></i></div><span>Profile</span></div>
 </div>
 
-<div class="success-screen" id="successScreen"><div class="success-card glass"><div class="checkmark"><i class="fa fa-check"></i></div><h1 style="margin-top:20px">Payment Submitted</h1><p style="margin-top:8px;color:#94a3b8">Thank you for supporting JUMJ Social Affairs</p><div class="receipt-details"><div class="receipt-item"><span>Member</span><strong id="receiptName"></strong></div><div class="receipt-item"><span>Amount</span><strong id="receiptAmount"></strong></div><div class="receipt-item"><span>Months</span><strong id="receiptMonths"></strong></div><div class="receipt-item"><span>Transaction ID</span><strong id="receiptId"></strong></div><div class="receipt-item"><span>Date</span><strong id="receiptDate"></strong></div></div><button class="submit-btn" onclick="closeSuccess()">Done</button></div></div>
+<!-- SUCCESS SCREEN -->
+<div class="success-screen" id="successScreen">
+    <div class="success-card glass">
+        <div class="checkmark"><i class="fa fa-check"></i></div>
+        <h1 style="margin-top:20px">Payment Submitted</h1>
+        <p style="margin-top:8px;color:#94a3b8">Thank you for supporting JUMJ Social Affairs</p>
+        <div class="receipt-details">
+            <div class="receipt-item"><span>Member</span><strong id="receiptName"></strong></div>
+            <div class="receipt-item"><span>Amount</span><strong id="receiptAmount"></strong></div>
+            <div class="receipt-item"><span>Months</span><strong id="receiptMonths"></strong></div>
+            <div class="receipt-item"><span>Transaction ID</span><strong id="receiptId"></strong></div>
+            <div class="receipt-item"><span>Date</span><strong id="receiptDate"></strong></div>
+        </div>
+        <button class="submit-btn" onclick="closeSuccess()">Done</button>
+    </div>
+</div>
 
 <script type="importmap">
-    {"imports":{"firebase/app":"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js","firebase/auth":"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js","firebase/firestore":"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"}}
+    {
+        "imports": {
+            "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+            "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+            "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        }
+    }
 </script>
 
 <script type="module">
@@ -861,21 +876,79 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// Telegram Config
 const TELEGRAM_BOT_TOKEN = "8406451940:AAEkPwXPFITX-IX1zozJctrWoZr4d7rHd5g";
 const TELEGRAM_ADMIN_CHAT_ID = "7897840965";
 
-let currentUser = null, userMemberData = null, selectedMonths = [], receiptFile = null, messageAttachmentFile = null, paymentsUnsubscribe = null;
-let monthlyAmount = 50;
+let currentUser = null;
+let userMemberData = null;
+let selectedMonths = [];
+let receiptFile = null;
+let messageAttachmentFile = null;
+let paymentsUnsubscribe = null;
 
-// Helper to determine current month status based on approved/pending payments
-function getCurrentMonthStatus(payments, currentLabel) {
-    const approvedForCurrent = payments.some(p => p.status === "approved" && p.monthsPaid?.includes(currentLabel));
-    const pendingForCurrent = payments.some(p => p.status === "pending" && p.monthsPaid?.includes(currentLabel));
-    if (approvedForCurrent) return { text: "Paid ✓", class: "status-paid" };
-    if (pendingForCurrent) return { text: "Pending", class: "status-pending" };
-    return { text: "Unpaid", class: "status-unpaid" };
+// DOM Elements
+const amountInput = document.getElementById("amount");
+const uploadArea = document.getElementById("uploadArea");
+const receiptInput = document.getElementById("receiptInput");
+const preview = document.getElementById("preview");
+const previewImg = document.getElementById("previewImg");
+const monthSelector = document.getElementById("monthSelector");
+const monthGrid = document.getElementById("monthGrid");
+const monthInfo = document.getElementById("monthInfo");
+const submitBtn = document.getElementById("submitBtn");
+const paymentForm = document.getElementById("paymentForm");
+
+// Navigation
+const navItems = document.querySelectorAll(".nav-item");
+navItems.forEach(item => {
+    item.addEventListener("click", () => {
+        const screen = item.dataset.screen;
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(`${screen}Screen`).classList.add("active");
+        navItems.forEach(nav => nav.classList.remove("active"));
+        item.classList.add("active");
+        
+        if (screen === "history") loadHistory(currentUser?.uid);
+        if (screen === "profile" && currentUser) loadProfile();
+        if (screen === "messages") loadMessageHistory();
+    });
+});
+
+function showToast(message, isError = false) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="margin-right:10px;color:${isError ? '#ef4444' : '#22c55e'}"></i>${message}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
 }
 
+// Calculate current month status based on approved payments
+function calculateCurrentMonthStatus(approvedPayments) {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+    
+    // Check if there's an approved payment covering current month
+    const hasCurrentMonthPaid = approvedPayments.some(payment => {
+        if (!payment.monthsPaid || !Array.isArray(payment.monthsPaid)) return false;
+        return payment.monthsPaid.some(monthStr => {
+            // Parse month string like "Jan 2024" or just "Jan"
+            const monthMap = { "Jan":0, "Feb":1, "Mar":2, "Apr":3, "May":4, "Jun":5, "Jul":6, "Aug":7, "Sep":8, "Oct":9, "Nov":10, "Dec":11 };
+            const monthAbbr = monthStr.slice(0, 3);
+            const monthIndex = monthMap[monthAbbr];
+            // Check if year is mentioned
+            const yearMatch = monthStr.match(/\d{4}/);
+            const year = yearMatch ? parseInt(yearMatch[0]) : currentYear;
+            return monthIndex === currentMonth && year === currentYear;
+        });
+    });
+    
+    return hasCurrentMonthPaid;
+}
+
+// Load Member Data and setup real-time payment listener
 async function loadMemberData(uid) {
     const memberRef = doc(db, "members", uid);
     const snap = await getDoc(memberRef);
@@ -888,242 +961,58 @@ async function loadMemberData(uid) {
         document.getElementById("currentMonth").innerText = new Date().toLocaleString("default", { month: "long", year: "numeric" });
         document.getElementById("departmentCard").innerText = userMemberData.department || "-";
         document.getElementById("batchCard").innerText = userMemberData.batchYear || "-";
-        document.getElementById("monthlyAmount").innerText = `${monthlyAmount} ETB`;
     }
     
+    // Set up real-time listener for payments
     if (paymentsUnsubscribe) paymentsUnsubscribe();
     const paymentsQuery = query(collection(db, "payments"), where("uid", "==", uid), orderBy("submittedAt", "desc"));
     paymentsUnsubscribe = onSnapshot(paymentsQuery, async (snapshot) => {
         const payments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        updateDashboardStats(payments);
+        await updateDashboardStats(payments);
         await loadHistory(uid);
     });
 }
 
-function updateDashboardStats(payments) {
-    const approved = payments.filter(p => p.status === "approved");
-    const totalAmount = approved.reduce((sum, p) => sum + (p.amount || 0), 0);
-    const totalMonths = approved.reduce((sum, p) => sum + (p.paymentMonthCount || 0), 0);
+async function updateDashboardStats(payments) {
+    const approvedPayments = payments.filter(p => p.status === "approved");
+    const pendingPayments = payments.filter(p => p.status === "pending");
+    const totalAmount = approvedPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const totalMonths = approvedPayments.reduce((sum, p) => sum + (p.paymentMonthCount || 0), 0);
     
     document.getElementById("totalContribution").innerText = `${totalAmount} ETB`;
+    document.getElementById("coveredMonths").innerText = `${totalMonths} Months`;
     document.getElementById("monthsPaidDisplay").innerText = totalMonths;
+    
     const percent = totalMonths > 0 ? Math.min(100, Math.floor((totalMonths / 12) * 100)) : 0;
     document.getElementById("progressPercent").innerText = `${percent}%`;
     document.querySelector(".progress-ring").style.background = `conic-gradient(var(--success) 0% ${percent}%, rgba(255,255,255,.08) ${percent}%)`;
     
-    const now = new Date();
-    const currentLabel = `${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
-    const status = getCurrentMonthStatus(payments, currentLabel);
+    // Determine current month status: Paid, Pending, or Unpaid
+    const currentMonthPaid = calculateCurrentMonthStatus(approvedPayments);
+    const hasPendingForCurrentMonth = pendingPayments.some(p => {
+        if (!p.monthsPaid || !Array.isArray(p.monthsPaid)) return false;
+        const now = new Date();
+        return p.monthsPaid.some(monthStr => {
+            const monthMap = { "Jan":0, "Feb":1, "Mar":2, "Apr":3, "May":4, "Jun":5, "Jul":6, "Aug":7, "Sep":8, "Oct":9, "Nov":10, "Dec":11 };
+            const monthAbbr = monthStr.slice(0, 3);
+            return monthMap[monthAbbr] === now.getMonth();
+        });
+    });
+    
     const statusEl = document.getElementById("statusText");
-    statusEl.innerText = status.text;
-    statusEl.className = status.class;
-}
-
-async function loadHistory(uid) {
-    const historyDiv = document.getElementById("historyList");
-    historyDiv.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
-    try {
-        const q = query(collection(db, "payments"), where("uid", "==", uid), orderBy("submittedAt", "desc"));
-        const snapshot = await getDocs(q);
-        historyDiv.innerHTML = "";
-        if (snapshot.empty) {
-            historyDiv.innerHTML = '<div class="empty-state"><i class="fa fa-wallet" style="font-size:40px"></i><p>No payment history found</p></div>';
-            return;
-        }
-        snapshot.forEach(docSnap => {
-            const data = docSnap.data();
-            const card = document.createElement("div");
-            card.className = "history-card";
-            let statusClass = data.status === "approved" ? "approved" : (data.status === "pending" ? "pending" : "rejected");
-            let statusText = data.status === "approved" ? "Approved" : (data.status === "pending" ? "Pending" : "Rejected");
-            card.innerHTML = `<div class="history-top"><strong>${data.amount} ETB</strong><div class="status-pill ${statusClass}">${statusText}</div></div>
-                <small style="color:#94a3b8">Covered: ${data.monthsPaid?.join(", ") || `${data.paymentMonthCount || 0} month(s)`}</small>
-                <p style="margin-top:10px;color:#cbd5e1">${data.submittedAt ? new Date(data.submittedAt.seconds * 1000).toLocaleDateString() : "Pending"}</p>`;
-            historyDiv.appendChild(card);
-        });
-    } catch (err) { console.error(err); }
-}
-
-async function getPaidMonths(uid) {
-    const q = query(collection(db, "payments"), where("uid", "==", uid), where("status", "==", "approved"));
-    const snapshot = await getDocs(q);
-    const paidMonths = new Set();
-    snapshot.forEach(doc => {
-        const data = doc.data();
-        if (data.monthsPaid && Array.isArray(data.monthsPaid)) {
-            data.monthsPaid.forEach(m => paidMonths.add(m));
-        }
-    });
-    return paidMonths;
-}
-
-// UI Element references
-const amountInput = document.getElementById("amount");
-const uploadArea = document.getElementById("uploadArea");
-const receiptInput = document.getElementById("receiptInput");
-const preview = document.getElementById("preview");
-const previewImg = document.getElementById("previewImg");
-const monthSelector = document.getElementById("monthSelector");
-const selectionTypeDiv = document.getElementById("selectionType");
-const monthOptionsContainer = document.getElementById("monthOptionsContainer");
-const submitBtn = document.getElementById("submitBtn");
-const paymentForm = document.getElementById("paymentForm");
-
-uploadArea.addEventListener("click", () => receiptInput.click());
-receiptInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    receiptFile = file;
-    const reader = new FileReader();
-    reader.onload = () => { preview.style.display = "block"; previewImg.src = reader.result; };
-    reader.readAsDataURL(file);
-});
-
-amountInput.addEventListener("input", async () => {
-    const amount = Number(amountInput.value);
-    const errorDiv = document.getElementById("amountError");
-    if (amount < monthlyAmount) {
-        errorDiv.style.display = "block";
-        monthSelector.style.display = "none";
-        return;
+    if (currentMonthPaid) {
+        statusEl.innerText = "Paid ✓";
+        statusEl.className = "status-paid";
+    } else if (hasPendingForCurrentMonth) {
+        statusEl.innerText = "Pending";
+        statusEl.className = "status-pending";
     } else {
-        errorDiv.style.display = "none";
-    }
-    const monthCount = Math.floor(amount / monthlyAmount);
-    const extraAmount = amount % monthlyAmount;
-    if (extraAmount > 0) {
-        monthSelector.style.display = "none";
-        showToast(`Only full ${monthlyAmount} ETB increments can select specific months.`, true);
-        return;
-    }
-    if (monthCount === 1) {
-        monthSelector.style.display = "none";
-        const now = new Date();
-        selectedMonths = [`${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`];
-        return;
-    }
-    monthSelector.style.display = "block";
-    const paidMonths = await getPaidMonths(currentUser?.uid);
-    const now = new Date();
-    const currentMonthLabel = `${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
-    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const nextMonthLabel = `${nextMonth.toLocaleString("default", { month: "short" })} ${nextMonth.getFullYear()}`;
-    const isCurrentPaid = paidMonths.has(currentMonthLabel);
-    const isNextPaid = paidMonths.has(nextMonthLabel);
-    const currentOption = document.querySelector(".selection-option[data-type='current']");
-    const nextOption = document.querySelector(".selection-option[data-type='next']");
-    if (currentOption) currentOption.style.display = (!isCurrentPaid) ? "block" : "none";
-    if (nextOption) nextOption.style.display = (!isNextPaid) ? "block" : "none";
-    if (isCurrentPaid && isNextPaid) {
-        monthSelector.style.display = "none";
-        showToast("You're already paid for current and next month!", true);
-        return;
-    }
-    document.querySelectorAll(".selection-option").forEach(opt => {
-        opt.onclick = () => {
-            document.querySelectorAll(".selection-option").forEach(o => o.classList.remove("active"));
-            opt.classList.add("active");
-            const type = opt.dataset.type;
-            generateMonthOptions(monthCount, type === "next");
-        };
-    });
-    const firstAvailable = document.querySelector(".selection-option:not([style*='display: none'])");
-    if (firstAvailable) firstAvailable.click();
-});
-
-function generateMonthOptions(count, forNextMonth) {
-    monthOptionsContainer.innerHTML = "";
-    selectedMonths = [];
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const now = new Date();
-    const startMonth = forNextMonth ? now.getMonth() + 1 : now.getMonth();
-    const startYear = forNextMonth && startMonth > 11 ? now.getFullYear() + 1 : now.getFullYear();
-    const actualStartMonth = forNextMonth ? startMonth % 12 : startMonth;
-    for (let i = 0; i < count; i++) {
-        const monthIndex = (actualStartMonth + i) % 12;
-        const year = startYear + Math.floor((actualStartMonth + i) / 12);
-        const label = `${monthNames[monthIndex]} ${year}`;
-        const div = document.createElement("div");
-        div.className = "month-item";
-        div.innerText = label;
-        div.onclick = () => {
-            if (div.classList.contains("selected")) {
-                div.classList.remove("selected");
-                selectedMonths = selectedMonths.filter(m => m !== label);
-            } else if (selectedMonths.length < count) {
-                div.classList.add("selected");
-                selectedMonths.push(label);
-            } else {
-                showToast(`You can only select ${count} months`, true);
-            }
-        };
-        monthOptionsContainer.appendChild(div);
+        statusEl.innerText = "Unpaid";
+        statusEl.className = "status-unpaid";
     }
 }
 
-paymentForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const amount = Number(amountInput.value);
-    const memberName = document.getElementById("memberName").value;
-    if (amount < monthlyAmount) { showToast(`Minimum amount is ${monthlyAmount} ETB`, true); return; }
-    if (!receiptFile) { showToast("Please upload receipt", true); return; }
-    const monthCount = Math.floor(amount / monthlyAmount);
-    const extraAmount = amount % monthlyAmount;
-    let monthsToCover = [];
-    if (monthCount === 1) {
-        const now = new Date();
-        monthsToCover = [`${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`];
-    } else if (extraAmount === 0 && selectedMonths.length === monthCount) {
-        monthsToCover = selectedMonths;
-    } else {
-        showToast(`Please select ${monthCount} months to cover`, true);
-        return;
-    }
-    submitBtn.classList.add("loading");
-    submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
-    try {
-        const formData = new FormData();
-        formData.append("chat_id", TELEGRAM_ADMIN_CHAT_ID);
-        formData.append("photo", receiptFile);
-        formData.append("caption", `JUMJ Payment\nMember: ${memberName}\nAmount: ${amount} ETB\nMonths: ${monthCount}\nCovered: ${monthsToCover.join(", ")}`);
-        const tgRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: formData });
-        if (!tgRes.ok) throw new Error("Telegram upload failed");
-        const docRef = await addDoc(collection(db, "payments"), {
-            uid: currentUser.uid, memberName, amount, paymentMonthCount: monthCount,
-            monthsPaid: monthsToCover, status: "pending", submittedAt: serverTimestamp()
-        });
-        document.getElementById("receiptName").innerText = memberName;
-        document.getElementById("receiptAmount").innerText = `${amount} ETB`;
-        document.getElementById("receiptMonths").innerText = monthsToCover.join(", ");
-        document.getElementById("receiptId").innerText = docRef.id.slice(0, 8).toUpperCase();
-        document.getElementById("receiptDate").innerText = new Date().toLocaleString();
-        document.getElementById("successScreen").style.display = "flex";
-        paymentForm.reset();
-        preview.style.display = "none";
-        monthSelector.style.display = "none";
-        receiptFile = null;
-        showToast("Payment submitted! Status: Pending approval");
-    } catch (err) { showToast("Submission failed: " + err.message, true); }
-    finally { submitBtn.classList.remove("loading"); submitBtn.innerHTML = "Submit Payment"; }
-});
-
-window.closeSuccess = () => document.getElementById("successScreen").style.display = "none";
-
-// Navigation and other handlers (simplified but functional)
-document.querySelectorAll(".nav-item").forEach(item => {
-    item.addEventListener("click", () => {
-        const screen = item.dataset.screen;
-        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-        document.getElementById(`${screen}Screen`).classList.add("active");
-        document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
-        item.classList.add("active");
-        if (screen === "history") loadHistory(currentUser?.uid);
-        if (screen === "profile" && userMemberData) loadProfile();
-        if (screen === "messages") loadMessageHistory();
-    });
-});
-
-function loadProfile() {
+async function loadProfile() {
     if (!userMemberData) return;
     document.getElementById("profileFullName").innerText = userMemberData.fullName || "-";
     document.getElementById("profilePhone").innerText = userMemberData.phone || "-";
@@ -1134,13 +1023,70 @@ function loadProfile() {
     document.getElementById("profileSince").innerText = date.toLocaleDateString();
 }
 
+async function loadHistory(uid) {
+    const historyDiv = document.getElementById("historyList");
+    historyDiv.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+    try {
+        const q = query(collection(db, "payments"), where("uid", "==", uid), orderBy("submittedAt", "desc"));
+        const snapshot = await getDocs(q);
+        historyDiv.innerHTML = "";
+        if (snapshot.empty) {
+            historyDiv.innerHTML = '<div class="empty-state"><i class="fa fa-wallet" style="font-size:40px"></i><p style="margin-top:12px">No payment history found</p></div>';
+            return;
+        }
+        snapshot.forEach(docSnap => {
+            const data = docSnap.data();
+            const card = document.createElement("div");
+            card.className = "history-card";
+            const monthsDisplay = data.monthsPaid?.join(", ") || `${data.paymentMonthCount || 0} month(s)`;
+            const statusClass = data.status === "approved" ? "approved" : (data.status === "pending" ? "pending" : "rejected");
+            const statusText = data.status === "approved" ? "Approved" : (data.status === "pending" ? "Pending" : "Rejected");
+            card.innerHTML = `
+                <div class="history-top"><strong>${data.amount} ETB</strong><div class="status-pill ${statusClass}">${statusText}</div></div>
+                <small style="color:#94a3b8">Covered: ${monthsDisplay}</small>
+                <p style="margin-top:10px;color:#cbd5e1">${data.submittedAt ? new Date(data.submittedAt.seconds * 1000).toLocaleDateString() : "Pending"}</p>
+            `;
+            historyDiv.appendChild(card);
+        });
+    } catch (err) { console.error(err); }
+}
+
 function loadMessageHistory() {
     const messages = JSON.parse(localStorage.getItem("jumj_messages") || "[]");
     const container = document.getElementById("messageHistoryList");
-    if (messages.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fa fa-comments" style="font-size:40px"></i><p>No messages yet</p></div>'; return; }
-    container.innerHTML = messages.slice().reverse().map(msg => `<div class="message-card"><div class="message-header"><span><i class="fa fa-tag"></i> ${msg.subject}</span><span>${msg.date}</span></div><div class="message-text">${msg.content}</div>${msg.hasAttachment ? '<p style="margin-top:8px;font-size:11px;color:#6d5dfc"><i class="fa fa-paperclip"></i> Attachment sent</p>' : ''}</div>`).join('');
+    if (messages.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fa fa-comments" style="font-size:40px"></i><p style="margin-top:12px">No messages sent yet</p></div>';
+        return;
+    }
+    container.innerHTML = messages.slice().reverse().map(msg => `
+        <div class="message-card">
+            <div class="message-header"><span><i class="fa fa-tag"></i> ${msg.subject}</span><span>${msg.date}</span></div>
+            <div class="message-text">${msg.content}</div>
+            ${msg.hasAttachment ? '<p style="margin-top:8px;font-size:11px;color:#6d5dfc"><i class="fa fa-paperclip"></i> Attachment sent</p>' : ''}
+        </div>
+    `).join('');
 }
 
+async function sendMessageToAdmin(subject, content, file = null) {
+    let caption = `📨 NEW MESSAGE FROM MEMBER\n\n👤 Member: ${userMemberData?.fullName || "Unknown"}\n📱 Phone: ${userMemberData?.phone || "N/A"}\n📧 Telegram: ${userMemberData?.telegram || "N/A"}\n🏷️ Subject: ${subject}\n━━━━━━━━━━━━━━━━\n💬 Message:\n${content}\n━━━━━━━━━━━━━━━━\n🕐 Sent: ${new Date().toLocaleString()}`;
+    
+    if (file) {
+        const formData = new FormData();
+        formData.append("chat_id", TELEGRAM_ADMIN_CHAT_ID);
+        formData.append("photo", file);
+        formData.append("caption", caption);
+        const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: formData });
+        return response.ok;
+    } else {
+        const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: TELEGRAM_ADMIN_CHAT_ID, text: caption })
+        });
+        return response.ok;
+    }
+}
+
+// Message Attachment
 document.getElementById("messageUploadArea")?.addEventListener("click", () => document.getElementById("messageFileInput").click());
 document.getElementById("messageFileInput")?.addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -1150,44 +1096,141 @@ document.getElementById("messageFileInput")?.addEventListener("change", (e) => {
     reader.onload = () => { document.getElementById("messagePreview").style.display = "block"; document.getElementById("messagePreviewImg").src = reader.result; };
     reader.readAsDataURL(file);
 });
+
 document.getElementById("messageForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const subject = document.getElementById("messageSubject").value.trim();
     const content = document.getElementById("messageContent").value.trim();
     if (!subject || !content) { showToast("Please fill subject and message", true); return; }
+    
     const btn = document.getElementById("sendMessageBtn");
-    btn.classList.add("loading"); btn.innerHTML = '<span class="spinner"></span> Sending...';
+    btn.classList.add("loading");
+    btn.innerHTML = '<span class="spinner"></span> Sending...';
+    
     try {
-        let caption = `📨 NEW MESSAGE\n👤 ${userMemberData?.fullName}\n📱 ${userMemberData?.phone}\n🏷️ ${subject}\n💬 ${content}`;
-        if (messageAttachmentFile) {
-            const fd = new FormData(); fd.append("chat_id", TELEGRAM_ADMIN_CHAT_ID); fd.append("photo", messageAttachmentFile); fd.append("caption", caption);
-            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: fd });
-        } else {
-            await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TELEGRAM_ADMIN_CHAT_ID, text: caption }) });
-        }
-        const msgs = JSON.parse(localStorage.getItem("jumj_messages") || "[]");
-        msgs.push({ subject, content, date: new Date().toLocaleString(), hasAttachment: !!messageAttachmentFile });
-        localStorage.setItem("jumj_messages", JSON.stringify(msgs.slice(-20)));
-        showToast("Message sent!");
-        document.getElementById("messageSubject").value = ""; document.getElementById("messageContent").value = ""; document.getElementById("messagePreview").style.display = "none"; messageAttachmentFile = null;
-        loadMessageHistory();
-    } catch (err) { showToast("Failed to send", true); }
-    finally { btn.classList.remove("loading"); btn.innerHTML = '<i class="fa fa-telegram"></i> Send Message to Admin'; }
+        const success = await sendMessageToAdmin(subject, content, messageAttachmentFile);
+        if (success) {
+            const messages = JSON.parse(localStorage.getItem("jumj_messages") || "[]");
+            messages.push({ subject, content, date: new Date().toLocaleString(), hasAttachment: !!messageAttachmentFile });
+            localStorage.setItem("jumj_messages", JSON.stringify(messages.slice(-20)));
+            showToast("Message sent to admin successfully!");
+            document.getElementById("messageSubject").value = "";
+            document.getElementById("messageContent").value = "";
+            document.getElementById("messagePreview").style.display = "none";
+            messageAttachmentFile = null;
+            document.getElementById("messageFileInput").value = "";
+            loadMessageHistory();
+        } else { showToast("Failed to send message", true); }
+    } catch (err) { showToast("Error: " + err.message, true); }
+    finally {
+        btn.classList.remove("loading");
+        btn.innerHTML = '<i class="fa fa-telegram"></i> Send Message to Admin';
+    }
 });
 
-document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.href = "register.html"; });
+// Month Selector Logic
+amountInput.addEventListener("input", () => {
+    const amount = Number(amountInput.value);
+    const errorDiv = document.getElementById("amountError");
+    if (amount < 50 || amount % 50 !== 0) errorDiv.style.display = "block";
+    else errorDiv.style.display = "none";
+    
+    if (amount >= 100) {
+        monthSelector.style.display = "block";
+        const count = amount / 50;
+        monthInfo.innerText = `Select ${count} months to cover`;
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const currentDate = new Date();
+        monthGrid.innerHTML = "";
+        selectedMonths = [];
+        for (let i = 0; i < count; i++) {
+            const future = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
+            const label = `${monthNames[future.getMonth()]} ${future.getFullYear()}`;
+            const div = document.createElement("div");
+            div.className = "month-item";
+            div.innerText = label;
+            div.onclick = () => {
+                div.classList.toggle("active");
+                if (selectedMonths.includes(label)) selectedMonths = selectedMonths.filter(x => x !== label);
+                else if (selectedMonths.length < count) selectedMonths.push(label);
+                else showToast(`Only ${count} months allowed`, true);
+            };
+            monthGrid.appendChild(div);
+        }
+    } else {
+        monthSelector.style.display = "none";
+        const now = new Date();
+        selectedMonths = [`${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`];
+    }
+});
 
-function showToast(message, isError = false) {
-    const container = document.getElementById("toastContainer");
-    const toast = document.createElement("div");
-    toast.className = "toast";
-    toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="margin-right:10px;color:${isError ? '#ef4444' : '#22c55e'}"></i>${message}`;
-    container.appendChild(toast);
-    setTimeout(() => toast.remove(), 3500);
-}
+// Upload
+uploadArea.addEventListener("click", () => receiptInput.click());
+receiptInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    receiptFile = file;
+    const reader = new FileReader();
+    reader.onload = () => { preview.style.display = "block"; previewImg.src = reader.result; };
+    reader.readAsDataURL(file);
+});
 
+// Submit Payment
+paymentForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amount = Number(amountInput.value);
+    const memberName = document.getElementById("memberName").value;
+    if (amount < 50 || amount % 50 !== 0) { showToast("Invalid amount (must be multiple of 50)", true); return; }
+    if (!receiptFile) { showToast("Please upload receipt", true); return; }
+    const requiredMonths = amount / 50;
+    if (amount >= 100 && selectedMonths.length !== requiredMonths) { showToast(`Select exactly ${requiredMonths} months`, true); return; }
+    
+    submitBtn.classList.add("loading");
+    submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
+    
+    try {
+        const formData = new FormData();
+        formData.append("chat_id", TELEGRAM_ADMIN_CHAT_ID);
+        formData.append("photo", receiptFile);
+        formData.append("caption", `JUMJ Payment\nMember: ${memberName}\nAmount: ${amount} ETB\nMonths: ${requiredMonths}\nCovered: ${selectedMonths.join(", ")}`);
+        const tgRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: formData });
+        if (!tgRes.ok) throw new Error("Telegram upload failed");
+        
+        const docRef = await addDoc(collection(db, "payments"), {
+            uid: currentUser.uid,
+            memberName,
+            amount,
+            paymentMonthCount: requiredMonths,
+            monthsPaid: selectedMonths,
+            status: "pending",
+            submittedAt: serverTimestamp()
+        });
+        
+        document.getElementById("receiptName").innerText = memberName;
+        document.getElementById("receiptAmount").innerText = `${amount} ETB`;
+        document.getElementById("receiptMonths").innerText = selectedMonths.join(", ");
+        document.getElementById("receiptId").innerText = docRef.id.slice(0, 8).toUpperCase();
+        document.getElementById("receiptDate").innerText = new Date().toLocaleString();
+        document.getElementById("successScreen").style.display = "flex";
+        
+        paymentForm.reset();
+        preview.style.display = "none";
+        monthSelector.style.display = "none";
+        receiptFile = null;
+        showToast("Payment submitted successfully!");
+    } catch (err) { showToast("Submission failed: " + err.message, true); }
+    finally {
+        submitBtn.classList.remove("loading");
+        submitBtn.innerHTML = "Submit Payment";
+    }
+});
+
+window.closeSuccess = () => document.getElementById("successScreen").style.display = "none";
+document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.href = "register"; });
+
+// Auth State
 onAuthStateChanged(auth, async (user) => {
-    if (!user) { window.location.href = "register.html"; return; }
+    if (!user) { window.location.href = "register"; return; }
     currentUser = user;
     await loadMemberData(user.uid);
 });
