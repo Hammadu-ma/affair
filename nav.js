@@ -1,6 +1,7 @@
 // nav.js - Unified Navigation for JUMJ Admin Dashboard
 // Sidebar appears ONLY on desktop (width > 768px)
 // Bottom navigation appears ONLY on mobile (width ≤ 768px)
+// FIXED: Bottom nav no longer hides modals and content
 
 // Navigation configuration
 const NAV_CONFIG = {
@@ -39,9 +40,81 @@ const NAV_CONFIG = {
         this.setupEventListeners();
         this.updatePageTitle();
         this.handleResize();
+        this.addGlobalPadding();
         
         // Listen for window resize
         window.addEventListener('resize', () => this.handleResize());
+        
+        // Listen for modal open/close to adjust z-index
+        this.setupModalObservers();
+    },
+    
+    // Add global padding to body to prevent content from hiding under bottom nav
+    addGlobalPadding() {
+        if (!document.getElementById('bottomNavPaddingStyles')) {
+            const styles = document.createElement('style');
+            styles.id = 'bottomNavPaddingStyles';
+            styles.textContent = `
+                /* Global padding for bottom navigation on mobile */
+                @media (max-width: 768px) {
+                    body {
+                        padding-bottom: 80px !important;
+                    }
+                    
+                    /* Make sure modals appear ABOVE bottom navigation */
+                    .modal-overlay,
+                    .modal-overlay-modern,
+                    .success-screen,
+                    [class*="modal"],
+                    [id*="Modal"] {
+                        z-index: 10000 !important;
+                    }
+                    
+                    /* Ensure bottom nav doesn't cover modal content */
+                    .bottom-nav-modern {
+                        z-index: 999;
+                    }
+                    
+                    /* Add extra padding to scrollable containers */
+                    .modal-body,
+                    .history-list,
+                    .members-grid {
+                        padding-bottom: 20px;
+                    }
+                }
+            `;
+            document.head.appendChild(styles);
+        }
+    },
+    
+    // Setup observers to adjust z-index when modals open/close
+    setupModalObservers() {
+        // Watch for dynamically added modals
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.addedNodes.forEach((node) => {
+                    if (node.nodeType === 1) {
+                        // Check if added node is a modal or contains modal
+                        if (node.classList && (
+                            node.classList.contains('modal-overlay') ||
+                            node.classList.contains('modal-overlay-modern') ||
+                            node.classList.contains('success-screen') ||
+                            node.id === 'editModal' ||
+                            node.id === 'historyModal'
+                        )) {
+                            // Ensure modal has high z-index
+                            node.style.zIndex = '10001';
+                            
+                            // Also ensure bottom nav is lower
+                            const bottomNav = document.getElementById('bottomNavModern');
+                            if (bottomNav) bottomNav.style.zIndex = '999';
+                        }
+                    }
+                });
+            });
+        });
+        
+        observer.observe(document.body, { childList: true, subtree: true });
     },
     
     handleResize() {
@@ -56,10 +129,14 @@ const NAV_CONFIG = {
                 sidebar.classList.add('mobile-mode');
                 sidebar.classList.remove('collapsed');
             }
-            if (bottomNav) bottomNav.style.display = 'flex';
+            if (bottomNav) {
+                bottomNav.style.display = 'flex';
+                bottomNav.style.zIndex = '999';
+            }
             if (mobileToggle) mobileToggle.style.display = 'flex';
             document.body.classList.remove('sidebar-collapsed');
             document.body.style.paddingLeft = '0';
+            document.body.style.paddingBottom = '80px';
         } else {
             // Desktop mode: show sidebar, hide bottom nav
             if (sidebar) {
@@ -68,6 +145,7 @@ const NAV_CONFIG = {
             }
             if (bottomNav) bottomNav.style.display = 'none';
             if (mobileToggle) mobileToggle.style.display = 'none';
+            document.body.style.paddingBottom = '0';
             
             // Restore sidebar collapsed state from localStorage
             const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
@@ -423,7 +501,7 @@ const NAV_CONFIG = {
                 border-color: #ef4444;
             }
             
-            /* Bottom Navigation (MOBILE ONLY) */
+            /* Bottom Navigation (MOBILE ONLY) - FIXED Z-INDEX */
             .bottom-nav-modern {
                 position: fixed;
                 bottom: 0;
@@ -434,7 +512,16 @@ const NAV_CONFIG = {
                 justify-content: space-around;
                 padding: 12px 16px 20px;
                 border-top: 1px solid #e2e8f0;
-                z-index: 1000;
+                z-index: 999;
+            }
+            
+            /* Make sure bottom nav doesn't overlap modals */
+            .modal-overlay,
+            .modal-overlay-modern,
+            .success-screen,
+            [id$="Modal"],
+            [class*="modal"] {
+                z-index: 10000 !important;
             }
             
             @media (min-width: 769px) {
@@ -446,10 +533,6 @@ const NAV_CONFIG = {
             @media (max-width: 768px) {
                 .bottom-nav-modern {
                     display: flex;
-                }
-                
-                .app-container {
-                    padding-bottom: 80px;
                 }
             }
             
