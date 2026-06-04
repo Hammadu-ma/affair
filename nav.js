@@ -1,5 +1,6 @@
 // nav.js - Unified Navigation for JUMJ Admin Dashboard
-// Connect this to all pages: Payments, Members, Unpaid
+// Sidebar appears ONLY on desktop (width > 768px)
+// Bottom navigation appears ONLY on mobile (width ≤ 768px)
 
 // Navigation configuration
 const NAV_CONFIG = {
@@ -27,6 +28,7 @@ const NAV_CONFIG = {
     
     // Current active page (set from window location)
     currentPage: null,
+    isMobile: window.innerWidth <= 768,
     
     // Initialize navigation
     init() {
@@ -36,6 +38,51 @@ const NAV_CONFIG = {
         this.createMobileMenuToggle();
         this.setupEventListeners();
         this.updatePageTitle();
+        this.handleResize();
+        
+        // Listen for window resize
+        window.addEventListener('resize', () => this.handleResize());
+    },
+    
+    handleResize() {
+        this.isMobile = window.innerWidth <= 768;
+        const sidebar = document.getElementById('modernSidebar');
+        const bottomNav = document.getElementById('bottomNavModern');
+        const mobileToggle = document.getElementById('mobileMenuToggle');
+        
+        if (this.isMobile) {
+            // Mobile mode: hide sidebar by default, show bottom nav
+            if (sidebar) {
+                sidebar.classList.add('mobile-mode');
+                sidebar.classList.remove('collapsed');
+            }
+            if (bottomNav) bottomNav.style.display = 'flex';
+            if (mobileToggle) mobileToggle.style.display = 'flex';
+            document.body.classList.remove('sidebar-collapsed');
+            document.body.style.paddingLeft = '0';
+        } else {
+            // Desktop mode: show sidebar, hide bottom nav
+            if (sidebar) {
+                sidebar.classList.remove('mobile-mode');
+                sidebar.classList.remove('mobile-open');
+            }
+            if (bottomNav) bottomNav.style.display = 'none';
+            if (mobileToggle) mobileToggle.style.display = 'none';
+            
+            // Restore sidebar collapsed state from localStorage
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                sidebar?.classList.add('collapsed');
+                document.body.classList.add('sidebar-collapsed');
+                document.body.style.paddingLeft = '80px';
+            } else {
+                document.body.style.paddingLeft = '280px';
+            }
+            
+            // Remove overlay
+            const overlay = document.getElementById('sidebarOverlay');
+            if (overlay) overlay.classList.remove('show');
+        }
     },
     
     // Detect which page we're on
@@ -50,12 +97,11 @@ const NAV_CONFIG = {
         } else if (fileName.includes('unpaid')) {
             this.currentPage = 'unpaid';
         } else {
-            // Default to payments
             this.currentPage = 'payments';
         }
     },
     
-    // Create sidebar navigation (for desktop)
+    // Create sidebar navigation (DESKTOP ONLY)
     createSidebar() {
         // Check if sidebar already exists
         if (document.getElementById('modernSidebar')) return;
@@ -122,7 +168,7 @@ const NAV_CONFIG = {
         const styles = document.createElement('style');
         styles.id = 'sidebarStyles';
         styles.textContent = `
-            /* Modern Sidebar Styles */
+            /* Modern Sidebar Styles - DESKTOP ONLY */
             #modernSidebar {
                 position: fixed;
                 left: 0;
@@ -138,34 +184,68 @@ const NAV_CONFIG = {
                 box-shadow: 4px 0 20px rgba(0,0,0,0.1);
             }
             
-            #modernSidebar.collapsed {
-                width: 80px;
+            /* Desktop styles */
+            @media (min-width: 769px) {
+                #modernSidebar {
+                    display: flex;
+                }
+                
+                #modernSidebar.collapsed {
+                    width: 80px;
+                }
+                
+                #modernSidebar.collapsed .logo-text,
+                #modernSidebar.collapsed .nav-link span,
+                #modernSidebar.collapsed .admin-details,
+                #modernSidebar.collapsed .logout-btn span,
+                #modernSidebar.collapsed .nav-badge {
+                    display: none;
+                }
+                
+                #modernSidebar.collapsed .nav-link {
+                    justify-content: center;
+                    padding: 12px;
+                }
+                
+                #modernSidebar.collapsed .nav-link i {
+                    margin: 0;
+                    font-size: 1.3rem;
+                }
+                
+                #modernSidebar.collapsed .sidebar-header {
+                    justify-content: center;
+                }
+                
+                #modernSidebar.collapsed .sidebar-toggle i {
+                    transform: rotate(180deg);
+                }
+                
+                body {
+                    padding-left: 280px;
+                    transition: padding-left 0.3s;
+                }
+                
+                body.sidebar-collapsed {
+                    padding-left: 80px;
+                }
             }
             
-            #modernSidebar.collapsed .logo-text,
-            #modernSidebar.collapsed .nav-link span,
-            #modernSidebar.collapsed .admin-details,
-            #modernSidebar.collapsed .logout-btn span,
-            #modernSidebar.collapsed .nav-badge {
-                display: none;
-            }
-            
-            #modernSidebar.collapsed .nav-link {
-                justify-content: center;
-                padding: 12px;
-            }
-            
-            #modernSidebar.collapsed .nav-link i {
-                margin: 0;
-                font-size: 1.3rem;
-            }
-            
-            #modernSidebar.collapsed .sidebar-header {
-                justify-content: center;
-            }
-            
-            #modernSidebar.collapsed .sidebar-toggle i {
-                transform: rotate(180deg);
+            /* Mobile styles - sidebar hidden by default */
+            @media (max-width: 768px) {
+                #modernSidebar {
+                    transform: translateX(-100%);
+                    width: 280px;
+                    display: flex;
+                    z-index: 1001;
+                }
+                
+                #modernSidebar.mobile-open {
+                    transform: translateX(0);
+                }
+                
+                body {
+                    padding-left: 0 !important;
+                }
             }
             
             .sidebar-header {
@@ -343,7 +423,7 @@ const NAV_CONFIG = {
                 border-color: #ef4444;
             }
             
-            /* Bottom Navigation (Mobile) */
+            /* Bottom Navigation (MOBILE ONLY) */
             .bottom-nav-modern {
                 position: fixed;
                 bottom: 0;
@@ -351,11 +431,26 @@ const NAV_CONFIG = {
                 right: 0;
                 background: rgba(255,255,255,0.95);
                 backdrop-filter: blur(20px);
-                display: none;
                 justify-content: space-around;
                 padding: 12px 16px 20px;
                 border-top: 1px solid #e2e8f0;
                 z-index: 1000;
+            }
+            
+            @media (min-width: 769px) {
+                .bottom-nav-modern {
+                    display: none !important;
+                }
+            }
+            
+            @media (max-width: 768px) {
+                .bottom-nav-modern {
+                    display: flex;
+                }
+                
+                .app-container {
+                    padding-bottom: 80px;
+                }
             }
             
             .bottom-nav-item {
@@ -380,44 +475,7 @@ const NAV_CONFIG = {
                 color: white;
             }
             
-            /* Adjust main content for sidebar */
-            body {
-                padding-left: 280px;
-                transition: padding-left 0.3s;
-            }
-            
-            body.sidebar-collapsed {
-                padding-left: 80px;
-            }
-            
-            /* Mobile Responsive */
-            @media (max-width: 768px) {
-                #modernSidebar {
-                    transform: translateX(-100%);
-                    width: 280px;
-                }
-                
-                #modernSidebar.mobile-open {
-                    transform: translateX(0);
-                }
-                
-                body {
-                    padding-left: 0 !important;
-                }
-                
-                .bottom-nav-modern {
-                    display: flex;
-                }
-                
-                .app-container {
-                    padding-bottom: 80px;
-                }
-                
-                .mobile-menu-toggle {
-                    display: flex !important;
-                }
-            }
-            
+            /* Mobile Menu Toggle Button */
             .mobile-menu-toggle {
                 position: fixed;
                 top: 16px;
@@ -427,13 +485,23 @@ const NAV_CONFIG = {
                 width: 44px;
                 height: 44px;
                 border-radius: 12px;
-                display: none;
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
                 z-index: 1001;
                 box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-                display: none;
+            }
+            
+            @media (min-width: 769px) {
+                .mobile-menu-toggle {
+                    display: none !important;
+                }
+            }
+            
+            @media (max-width: 768px) {
+                .mobile-menu-toggle {
+                    display: flex;
+                }
             }
             
             /* Overlay for mobile */
@@ -441,19 +509,25 @@ const NAV_CONFIG = {
                 position: fixed;
                 inset: 0;
                 background: rgba(0,0,0,0.5);
-                z-index: 999;
+                z-index: 1000;
                 display: none;
             }
             
             .sidebar-overlay.show {
                 display: block;
             }
+            
+            @media (min-width: 769px) {
+                .sidebar-overlay {
+                    display: none !important;
+                }
+            }
         `;
         
         document.head.appendChild(styles);
     },
     
-    // Create bottom navigation (for mobile)
+    // Create bottom navigation (MOBILE ONLY)
     createBottomNav() {
         if (document.getElementById('bottomNavModern')) return;
         
@@ -478,7 +552,7 @@ const NAV_CONFIG = {
         document.body.appendChild(bottomNav);
     },
     
-    // Create mobile menu toggle button
+    // Create mobile menu toggle button (visible only on mobile)
     createMobileMenuToggle() {
         if (document.getElementById('mobileMenuToggle')) return;
         
@@ -503,6 +577,7 @@ const NAV_CONFIG = {
         const overlay = document.getElementById('sidebarOverlay');
         sidebar.classList.toggle('mobile-open');
         overlay.classList.toggle('show');
+        document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
     },
     
     closeMobileSidebar() {
@@ -510,47 +585,40 @@ const NAV_CONFIG = {
         const overlay = document.getElementById('sidebarOverlay');
         sidebar.classList.remove('mobile-open');
         overlay.classList.remove('show');
+        document.body.style.overflow = '';
     },
     
     // Setup event listeners
     setupEventListeners() {
-        // Sidebar toggle
+        // Sidebar toggle (desktop only)
         const toggleBtn = document.getElementById('sidebarToggle');
         if (toggleBtn) {
             toggleBtn.onclick = () => {
-                const sidebar = document.getElementById('modernSidebar');
-                sidebar.classList.toggle('collapsed');
-                document.body.classList.toggle('sidebar-collapsed');
-                localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                if (window.innerWidth > 768) {
+                    const sidebar = document.getElementById('modernSidebar');
+                    sidebar.classList.toggle('collapsed');
+                    document.body.classList.toggle('sidebar-collapsed');
+                    localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                    
+                    if (sidebar.classList.contains('collapsed')) {
+                        document.body.style.paddingLeft = '80px';
+                    } else {
+                        document.body.style.paddingLeft = '280px';
+                    }
+                }
             };
-        }
-        
-        // Restore sidebar state
-        const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
-        if (isCollapsed) {
-            const sidebar = document.getElementById('modernSidebar');
-            if (sidebar) sidebar.classList.add('collapsed');
-            document.body.classList.add('sidebar-collapsed');
         }
         
         // Logout button
         const logoutBtn = document.getElementById('sidebarLogoutBtn');
         if (logoutBtn) {
             logoutBtn.onclick = async () => {
-                // Import Firebase dynamically
                 const { getAuth, signOut } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
                 const auth = getAuth();
                 await signOut(auth);
                 window.location.href = 'login.html';
             };
         }
-        
-        // Close mobile sidebar on window resize
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > 768) {
-                this.closeMobileSidebar();
-            }
-        });
     },
     
     // Update page title with current section
@@ -564,7 +632,6 @@ const NAV_CONFIG = {
     // Update badges (pending payments, unpaid members)
     async updateBadges() {
         try {
-            // Import Firebase
             const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
             const { getFirestore, collection, getDocs, query, where } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
             
@@ -591,7 +658,6 @@ const NAV_CONFIG = {
             const allMembers = membersSnap.docs.map(d => ({ id: d.id }));
             const allPayments = paymentsAllSnap.docs.map(d => ({ id: d.id, ...d.data() }));
             
-            // Calculate unpaid count (simplified)
             const currentMonth = new Date().toLocaleString('default', { month: 'short' });
             const approvedPayments = allPayments.filter(p => p.status === "approved");
             const paidMemberIds = new Set();
@@ -606,7 +672,6 @@ const NAV_CONFIG = {
             
             const unpaidCount = allMembers.filter(m => !paidMemberIds.has(m.id)).length;
             
-            // Update badges
             const pendingBadge = document.querySelector('#pendingBadge');
             const unpaidBadge = document.querySelector('#unpaidBadge');
             
