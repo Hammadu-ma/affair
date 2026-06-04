@@ -788,7 +788,7 @@ body{
         </div>
     </div>
 
-    <!-- HISTORY, MESSAGES, PROFILE SCREENS (simplified for brevity) -->
+    <!-- HISTORY, MESSAGES, PROFILE SCREENS -->
     <div id="historyScreen" class="screen">
         <div class="header glass">
             <div class="topbar"><div><small>Payment Records</small><h3>Transaction History</h3></div><div class="profile">📜</div></div>
@@ -865,167 +865,17 @@ const TELEGRAM_BOT_TOKEN = "8406451940:AAEkPwXPFITX-IX1zozJctrWoZr4d7rHd5g";
 const TELEGRAM_ADMIN_CHAT_ID = "7897840965";
 
 let currentUser = null, userMemberData = null, selectedMonths = [], receiptFile = null, messageAttachmentFile = null, paymentsUnsubscribe = null;
-let monthlyAmount = 50; // Can be changed by admin, stored in settings
+let monthlyAmount = 50;
 
-const amountInput = document.getElementById("amount");
-const uploadArea = document.getElementById("uploadArea");
-const receiptInput = document.getElementById("receiptInput");
-const preview = document.getElementById("preview");
-const previewImg = document.getElementById("previewImg");
-const monthSelector = document.getElementById("monthSelector");
-const selectionTypeDiv = document.getElementById("selectionType");
-const monthOptionsContainer = document.getElementById("monthOptionsContainer");
-const submitBtn = document.getElementById("submitBtn");
-const paymentForm = document.getElementById("paymentForm");
-
-// Navigation
-document.querySelectorAll(".nav-item").forEach(item => {
-    item.addEventListener("click", () => {
-        const screen = item.dataset.screen;
-        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-        document.getElementById(`${screen}Screen`).classList.add("active");
-        document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
-        item.classList.add("active");
-        if (screen === "history") loadHistory(currentUser?.uid);
-        if (screen === "profile" && currentUser) loadProfile();
-        if (screen === "messages") loadMessageHistory();
-    });
-});
-
-function showToast(message, isError = false) {
-    const container = document.getElementById("toastContainer");
-    const toast = document.createElement("div");
-    toast.className = "toast";
-    toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="margin-right:10px;color:${isError ? '#ef4444' : '#22c55e'}"></i>${message}`;
-    container.appendChild(toast);
-    setTimeout(() => toast.remove(), 3500);
+// Helper to determine current month status based on approved/pending payments
+function getCurrentMonthStatus(payments, currentLabel) {
+    const approvedForCurrent = payments.some(p => p.status === "approved" && p.monthsPaid?.includes(currentLabel));
+    const pendingForCurrent = payments.some(p => p.status === "pending" && p.monthsPaid?.includes(currentLabel));
+    if (approvedForCurrent) return { text: "Paid ✓", class: "status-paid" };
+    if (pendingForCurrent) return { text: "Pending", class: "status-pending" };
+    return { text: "Unpaid", class: "status-unpaid" };
 }
 
-// Get already paid months
-async function getPaidMonths(uid) {
-    const q = query(collection(db, "payments"), where("uid", "==", uid), where("status", "==", "approved"));
-    const snapshot = await getDocs(q);
-    const paidMonths = new Set();
-    snapshot.forEach(doc => {
-        const data = doc.data();
-        if (data.monthsPaid && Array.isArray(data.monthsPaid)) {
-            data.monthsPaid.forEach(m => paidMonths.add(m));
-        }
-    });
-    return paidMonths;
-}
-
-// Smart month selection logic
-amountInput.addEventListener("input", async () => {
-    const amount = Number(amountInput.value);
-    const errorDiv = document.getElementById("amountError");
-    
-    if (amount < monthlyAmount) {
-        errorDiv.style.display = "block";
-        errorDiv.innerText = `Minimum amount is ${monthlyAmount} ETB`;
-        monthSelector.style.display = "none";
-        return;
-    } else {
-        errorDiv.style.display = "none";
-    }
-    
-    const monthCount = Math.floor(amount / monthlyAmount);
-    const extraAmount = amount % monthlyAmount;
-    
-    if (extraAmount > 0) {
-        // Allow payment of any amount, but only full multiples can select months
-        monthSelector.style.display = "none";
-        showToast(`You're paying ${amount} ETB. Only full ${monthlyAmount} ETB increments can select specific months.`, true);
-        return;
-    }
-    
-    if (monthCount === 1) {
-        // Single month payment - no need for month selection UI
-        monthSelector.style.display = "none";
-        const now = new Date();
-        selectedMonths = [`${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`];
-        return;
-    }
-    
-    // For multiple months, show smart selection UI
-    monthSelector.style.display = "block";
-    
-    const paidMonths = await getPaidMonths(currentUser?.uid);
-    const now = new Date();
-    const currentMonthLabel = `${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
-    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const nextMonthLabel = `${nextMonth.toLocaleString("default", { month: "short" })} ${nextMonth.getFullYear()}`;
-    
-    const isCurrentPaid = paidMonths.has(currentMonthLabel);
-    const isNextPaid = paidMonths.has(nextMonthLabel);
-    
-    // Determine available selection types
-    const currentOption = document.querySelector(".selection-option[data-type='current']");
-    const nextOption = document.querySelector(".selection-option[data-type='next']");
-    
-    if (!isCurrentPaid && !isNextPaid) {
-        currentOption.style.display = "block";
-        nextOption.style.display = "block";
-    } else if (!isCurrentPaid && isNextPaid) {
-        currentOption.style.display = "block";
-        nextOption.style.display = "none";
-    } else if (isCurrentPaid && !isNextPaid) {
-        currentOption.style.display = "none";
-        nextOption.style.display = "block";
-    } else {
-        currentOption.style.display = "none";
-        nextOption.style.display = "none";
-        monthSelector.style.display = "none";
-        showToast("You're already paid for current and next month!", true);
-    }
-    
-    // Handle selection type click
-    document.querySelectorAll(".selection-option").forEach(opt => {
-        opt.onclick = () => {
-            document.querySelectorAll(".selection-option").forEach(o => o.classList.remove("active"));
-            opt.classList.add("active");
-            const type = opt.dataset.type;
-            generateMonthOptions(monthCount, type === "next");
-        };
-    });
-    
-    // Auto-select first available option
-    const firstAvailable = document.querySelector(".selection-option:not([style*='display: none'])");
-    if (firstAvailable) firstAvailable.click();
-});
-
-function generateMonthOptions(count, forNextMonth) {
-    monthOptionsContainer.innerHTML = "";
-    selectedMonths = [];
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const now = new Date();
-    const startMonth = forNextMonth ? now.getMonth() + 1 : now.getMonth();
-    const startYear = forNextMonth && startMonth > 11 ? now.getFullYear() + 1 : now.getFullYear();
-    const actualStartMonth = forNextMonth ? startMonth % 12 : startMonth;
-    
-    for (let i = 0; i < count; i++) {
-        const monthIndex = (actualStartMonth + i) % 12;
-        const year = startYear + Math.floor((actualStartMonth + i) / 12);
-        const label = `${monthNames[monthIndex]} ${year}`;
-        const div = document.createElement("div");
-        div.className = "month-item";
-        div.innerText = label;
-        div.onclick = () => {
-            if (div.classList.contains("selected")) {
-                div.classList.remove("selected");
-                selectedMonths = selectedMonths.filter(m => m !== label);
-            } else if (selectedMonths.length < count) {
-                div.classList.add("selected");
-                selectedMonths.push(label);
-            } else {
-                showToast(`You can only select ${count} months for this amount`, true);
-            }
-        };
-        monthOptionsContainer.appendChild(div);
-    }
-}
-
-// Load Member Data
 async function loadMemberData(uid) {
     const memberRef = doc(db, "members", uid);
     const snap = await getDoc(memberRef);
@@ -1045,41 +895,28 @@ async function loadMemberData(uid) {
     const paymentsQuery = query(collection(db, "payments"), where("uid", "==", uid), orderBy("submittedAt", "desc"));
     paymentsUnsubscribe = onSnapshot(paymentsQuery, async (snapshot) => {
         const payments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        await updateDashboardStats(payments);
+        updateDashboardStats(payments);
         await loadHistory(uid);
     });
 }
 
-async function updateDashboardStats(payments) {
+function updateDashboardStats(payments) {
     const approved = payments.filter(p => p.status === "approved");
-    const pending = payments.filter(p => p.status === "pending");
     const totalAmount = approved.reduce((sum, p) => sum + (p.amount || 0), 0);
     const totalMonths = approved.reduce((sum, p) => sum + (p.paymentMonthCount || 0), 0);
     
     document.getElementById("totalContribution").innerText = `${totalAmount} ETB`;
-    document.getElementById("coveredMonths").innerText = `${totalMonths} Months`;
     document.getElementById("monthsPaidDisplay").innerText = totalMonths;
-    
     const percent = totalMonths > 0 ? Math.min(100, Math.floor((totalMonths / 12) * 100)) : 0;
     document.getElementById("progressPercent").innerText = `${percent}%`;
     document.querySelector(".progress-ring").style.background = `conic-gradient(var(--success) 0% ${percent}%, rgba(255,255,255,.08) ${percent}%)`;
     
     const now = new Date();
     const currentLabel = `${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
-    const hasCurrentPaid = approved.some(p => p.monthsPaid?.includes(currentLabel));
-    const hasCurrentPending = pending.some(p => p.monthsPaid?.includes(currentLabel));
-    
+    const status = getCurrentMonthStatus(payments, currentLabel);
     const statusEl = document.getElementById("statusText");
-    if (hasCurrentPaid) {
-        statusEl.innerText = "Paid ✓";
-        statusEl.className = "status-paid";
-    } else if (hasCurrentPending) {
-        statusEl.innerText = "Pending";
-        statusEl.className = "status-pending";
-    } else {
-        statusEl.innerText = "Unpaid";
-        statusEl.className = "status-unpaid";
-    }
+    statusEl.innerText = status.text;
+    statusEl.className = status.class;
 }
 
 async function loadHistory(uid) {
@@ -1097,7 +934,9 @@ async function loadHistory(uid) {
             const data = docSnap.data();
             const card = document.createElement("div");
             card.className = "history-card";
-            card.innerHTML = `<div class="history-top"><strong>${data.amount} ETB</strong><div class="status-pill ${data.status}">${data.status === "approved" ? "Approved" : (data.status === "pending" ? "Pending" : "Rejected")}</div></div>
+            let statusClass = data.status === "approved" ? "approved" : (data.status === "pending" ? "pending" : "rejected");
+            let statusText = data.status === "approved" ? "Approved" : (data.status === "pending" ? "Pending" : "Rejected");
+            card.innerHTML = `<div class="history-top"><strong>${data.amount} ETB</strong><div class="status-pill ${statusClass}">${statusText}</div></div>
                 <small style="color:#94a3b8">Covered: ${data.monthsPaid?.join(", ") || `${data.paymentMonthCount || 0} month(s)`}</small>
                 <p style="margin-top:10px;color:#cbd5e1">${data.submittedAt ? new Date(data.submittedAt.seconds * 1000).toLocaleDateString() : "Pending"}</p>`;
             historyDiv.appendChild(card);
@@ -1105,7 +944,186 @@ async function loadHistory(uid) {
     } catch (err) { console.error(err); }
 }
 
-async function loadProfile() {
+async function getPaidMonths(uid) {
+    const q = query(collection(db, "payments"), where("uid", "==", uid), where("status", "==", "approved"));
+    const snapshot = await getDocs(q);
+    const paidMonths = new Set();
+    snapshot.forEach(doc => {
+        const data = doc.data();
+        if (data.monthsPaid && Array.isArray(data.monthsPaid)) {
+            data.monthsPaid.forEach(m => paidMonths.add(m));
+        }
+    });
+    return paidMonths;
+}
+
+// UI Element references
+const amountInput = document.getElementById("amount");
+const uploadArea = document.getElementById("uploadArea");
+const receiptInput = document.getElementById("receiptInput");
+const preview = document.getElementById("preview");
+const previewImg = document.getElementById("previewImg");
+const monthSelector = document.getElementById("monthSelector");
+const selectionTypeDiv = document.getElementById("selectionType");
+const monthOptionsContainer = document.getElementById("monthOptionsContainer");
+const submitBtn = document.getElementById("submitBtn");
+const paymentForm = document.getElementById("paymentForm");
+
+uploadArea.addEventListener("click", () => receiptInput.click());
+receiptInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    receiptFile = file;
+    const reader = new FileReader();
+    reader.onload = () => { preview.style.display = "block"; previewImg.src = reader.result; };
+    reader.readAsDataURL(file);
+});
+
+amountInput.addEventListener("input", async () => {
+    const amount = Number(amountInput.value);
+    const errorDiv = document.getElementById("amountError");
+    if (amount < monthlyAmount) {
+        errorDiv.style.display = "block";
+        monthSelector.style.display = "none";
+        return;
+    } else {
+        errorDiv.style.display = "none";
+    }
+    const monthCount = Math.floor(amount / monthlyAmount);
+    const extraAmount = amount % monthlyAmount;
+    if (extraAmount > 0) {
+        monthSelector.style.display = "none";
+        showToast(`Only full ${monthlyAmount} ETB increments can select specific months.`, true);
+        return;
+    }
+    if (monthCount === 1) {
+        monthSelector.style.display = "none";
+        const now = new Date();
+        selectedMonths = [`${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`];
+        return;
+    }
+    monthSelector.style.display = "block";
+    const paidMonths = await getPaidMonths(currentUser?.uid);
+    const now = new Date();
+    const currentMonthLabel = `${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const nextMonthLabel = `${nextMonth.toLocaleString("default", { month: "short" })} ${nextMonth.getFullYear()}`;
+    const isCurrentPaid = paidMonths.has(currentMonthLabel);
+    const isNextPaid = paidMonths.has(nextMonthLabel);
+    const currentOption = document.querySelector(".selection-option[data-type='current']");
+    const nextOption = document.querySelector(".selection-option[data-type='next']");
+    if (currentOption) currentOption.style.display = (!isCurrentPaid) ? "block" : "none";
+    if (nextOption) nextOption.style.display = (!isNextPaid) ? "block" : "none";
+    if (isCurrentPaid && isNextPaid) {
+        monthSelector.style.display = "none";
+        showToast("You're already paid for current and next month!", true);
+        return;
+    }
+    document.querySelectorAll(".selection-option").forEach(opt => {
+        opt.onclick = () => {
+            document.querySelectorAll(".selection-option").forEach(o => o.classList.remove("active"));
+            opt.classList.add("active");
+            const type = opt.dataset.type;
+            generateMonthOptions(monthCount, type === "next");
+        };
+    });
+    const firstAvailable = document.querySelector(".selection-option:not([style*='display: none'])");
+    if (firstAvailable) firstAvailable.click();
+});
+
+function generateMonthOptions(count, forNextMonth) {
+    monthOptionsContainer.innerHTML = "";
+    selectedMonths = [];
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const now = new Date();
+    const startMonth = forNextMonth ? now.getMonth() + 1 : now.getMonth();
+    const startYear = forNextMonth && startMonth > 11 ? now.getFullYear() + 1 : now.getFullYear();
+    const actualStartMonth = forNextMonth ? startMonth % 12 : startMonth;
+    for (let i = 0; i < count; i++) {
+        const monthIndex = (actualStartMonth + i) % 12;
+        const year = startYear + Math.floor((actualStartMonth + i) / 12);
+        const label = `${monthNames[monthIndex]} ${year}`;
+        const div = document.createElement("div");
+        div.className = "month-item";
+        div.innerText = label;
+        div.onclick = () => {
+            if (div.classList.contains("selected")) {
+                div.classList.remove("selected");
+                selectedMonths = selectedMonths.filter(m => m !== label);
+            } else if (selectedMonths.length < count) {
+                div.classList.add("selected");
+                selectedMonths.push(label);
+            } else {
+                showToast(`You can only select ${count} months`, true);
+            }
+        };
+        monthOptionsContainer.appendChild(div);
+    }
+}
+
+paymentForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amount = Number(amountInput.value);
+    const memberName = document.getElementById("memberName").value;
+    if (amount < monthlyAmount) { showToast(`Minimum amount is ${monthlyAmount} ETB`, true); return; }
+    if (!receiptFile) { showToast("Please upload receipt", true); return; }
+    const monthCount = Math.floor(amount / monthlyAmount);
+    const extraAmount = amount % monthlyAmount;
+    let monthsToCover = [];
+    if (monthCount === 1) {
+        const now = new Date();
+        monthsToCover = [`${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`];
+    } else if (extraAmount === 0 && selectedMonths.length === monthCount) {
+        monthsToCover = selectedMonths;
+    } else {
+        showToast(`Please select ${monthCount} months to cover`, true);
+        return;
+    }
+    submitBtn.classList.add("loading");
+    submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
+    try {
+        const formData = new FormData();
+        formData.append("chat_id", TELEGRAM_ADMIN_CHAT_ID);
+        formData.append("photo", receiptFile);
+        formData.append("caption", `JUMJ Payment\nMember: ${memberName}\nAmount: ${amount} ETB\nMonths: ${monthCount}\nCovered: ${monthsToCover.join(", ")}`);
+        const tgRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: formData });
+        if (!tgRes.ok) throw new Error("Telegram upload failed");
+        const docRef = await addDoc(collection(db, "payments"), {
+            uid: currentUser.uid, memberName, amount, paymentMonthCount: monthCount,
+            monthsPaid: monthsToCover, status: "pending", submittedAt: serverTimestamp()
+        });
+        document.getElementById("receiptName").innerText = memberName;
+        document.getElementById("receiptAmount").innerText = `${amount} ETB`;
+        document.getElementById("receiptMonths").innerText = monthsToCover.join(", ");
+        document.getElementById("receiptId").innerText = docRef.id.slice(0, 8).toUpperCase();
+        document.getElementById("receiptDate").innerText = new Date().toLocaleString();
+        document.getElementById("successScreen").style.display = "flex";
+        paymentForm.reset();
+        preview.style.display = "none";
+        monthSelector.style.display = "none";
+        receiptFile = null;
+        showToast("Payment submitted! Status: Pending approval");
+    } catch (err) { showToast("Submission failed: " + err.message, true); }
+    finally { submitBtn.classList.remove("loading"); submitBtn.innerHTML = "Submit Payment"; }
+});
+
+window.closeSuccess = () => document.getElementById("successScreen").style.display = "none";
+
+// Navigation and other handlers (simplified but functional)
+document.querySelectorAll(".nav-item").forEach(item => {
+    item.addEventListener("click", () => {
+        const screen = item.dataset.screen;
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(`${screen}Screen`).classList.add("active");
+        document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+        item.classList.add("active");
+        if (screen === "history") loadHistory(currentUser?.uid);
+        if (screen === "profile" && userMemberData) loadProfile();
+        if (screen === "messages") loadMessageHistory();
+    });
+});
+
+function loadProfile() {
     if (!userMemberData) return;
     document.getElementById("profileFullName").innerText = userMemberData.fullName || "-";
     document.getElementById("profilePhone").innerText = userMemberData.phone || "-";
@@ -1123,76 +1141,6 @@ function loadMessageHistory() {
     container.innerHTML = messages.slice().reverse().map(msg => `<div class="message-card"><div class="message-header"><span><i class="fa fa-tag"></i> ${msg.subject}</span><span>${msg.date}</span></div><div class="message-text">${msg.content}</div>${msg.hasAttachment ? '<p style="margin-top:8px;font-size:11px;color:#6d5dfc"><i class="fa fa-paperclip"></i> Attachment sent</p>' : ''}</div>`).join('');
 }
 
-// Upload
-uploadArea.addEventListener("click", () => receiptInput.click());
-receiptInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    receiptFile = file;
-    const reader = new FileReader();
-    reader.onload = () => { preview.style.display = "block"; previewImg.src = reader.result; };
-    reader.readAsDataURL(file);
-});
-
-// Submit Payment
-paymentForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const amount = Number(amountInput.value);
-    const memberName = document.getElementById("memberName").value;
-    
-    if (amount < monthlyAmount) { showToast(`Minimum amount is ${monthlyAmount} ETB`, true); return; }
-    if (!receiptFile) { showToast("Please upload receipt", true); return; }
-    
-    const monthCount = Math.floor(amount / monthlyAmount);
-    const extraAmount = amount % monthlyAmount;
-    
-    let monthsToCover = [];
-    if (monthCount === 1) {
-        const now = new Date();
-        monthsToCover = [`${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`];
-    } else if (extraAmount === 0 && selectedMonths.length === monthCount) {
-        monthsToCover = selectedMonths;
-    } else {
-        showToast(`Please select ${monthCount} months to cover`, true);
-        return;
-    }
-    
-    submitBtn.classList.add("loading");
-    submitBtn.innerHTML = '<span class="spinner"></span> Processing...';
-    
-    try {
-        const formData = new FormData();
-        formData.append("chat_id", TELEGRAM_ADMIN_CHAT_ID);
-        formData.append("photo", receiptFile);
-        formData.append("caption", `JUMJ Payment\nMember: ${memberName}\nAmount: ${amount} ETB\nMonths: ${monthCount}\nCovered: ${monthsToCover.join(", ")}`);
-        const tgRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: formData });
-        if (!tgRes.ok) throw new Error("Telegram upload failed");
-        
-        const docRef = await addDoc(collection(db, "payments"), {
-            uid: currentUser.uid, memberName, amount, paymentMonthCount: monthCount,
-            monthsPaid: monthsToCover, status: "pending", submittedAt: serverTimestamp()
-        });
-        
-        document.getElementById("receiptName").innerText = memberName;
-        document.getElementById("receiptAmount").innerText = `${amount} ETB`;
-        document.getElementById("receiptMonths").innerText = monthsToCover.join(", ");
-        document.getElementById("receiptId").innerText = docRef.id.slice(0, 8).toUpperCase();
-        document.getElementById("receiptDate").innerText = new Date().toLocaleString();
-        document.getElementById("successScreen").style.display = "flex";
-        
-        paymentForm.reset();
-        preview.style.display = "none";
-        monthSelector.style.display = "none";
-        receiptFile = null;
-        showToast("Payment submitted successfully!");
-    } catch (err) { showToast("Submission failed: " + err.message, true); }
-    finally { submitBtn.classList.remove("loading"); submitBtn.innerHTML = "Submit Payment"; }
-});
-
-window.closeSuccess = () => document.getElementById("successScreen").style.display = "none";
-document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.href = "register.html"; });
-
-// Message handlers (simplified)
 document.getElementById("messageUploadArea")?.addEventListener("click", () => document.getElementById("messageFileInput").click());
 document.getElementById("messageFileInput")?.addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -1226,6 +1174,17 @@ document.getElementById("messageForm")?.addEventListener("submit", async (e) => 
     } catch (err) { showToast("Failed to send", true); }
     finally { btn.classList.remove("loading"); btn.innerHTML = '<i class="fa fa-telegram"></i> Send Message to Admin'; }
 });
+
+document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.href = "register.html"; });
+
+function showToast(message, isError = false) {
+    const container = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="margin-right:10px;color:${isError ? '#ef4444' : '#22c55e'}"></i>${message}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+}
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "register.html"; return; }
