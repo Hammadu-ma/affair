@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
-    <title>JUMJ | Payments Management</title>
+    <title>JUMJ | Premium Admin Suite</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -17,12 +18,13 @@
             background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
             color: #1e293b;
             min-height: 100vh;
+            padding-bottom: 80px;
         }
 
-        /* Modern Scrollbar */
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+            width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
             background: #e2e8f0;
@@ -32,132 +34,98 @@
             background: #94a3b8;
             border-radius: 10px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
 
-        /* App Container */
         .app-container {
-            max-width: 1600px;
+            max-width: 1400px;
             margin: 0 auto;
             padding: 20px 24px 40px;
         }
 
-        /* Header Section */
-        .payments-header {
+        /* Header */
+        .page-header {
             margin-bottom: 32px;
         }
-        .header-title h1 {
+        .page-header h1 {
             font-size: 28px;
             font-weight: 700;
             background: linear-gradient(135deg, #0f172a, #3b82f6);
             background-clip: text;
             -webkit-background-clip: text;
             color: transparent;
-            letter-spacing: -0.5px;
         }
-        .header-title p {
+        .page-header p {
             color: #64748b;
             margin-top: 4px;
             font-size: 14px;
         }
 
         /* Stats Cards */
-        .stats-row {
+        .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-            margin-bottom: 32px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
         }
         .stat-card {
             background: white;
             border-radius: 24px;
-            padding: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
-            transition: transform 0.2s, box-shadow 0.2s;
-            border: 1px solid rgba(0,0,0,0.05);
+            padding: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #eef2f8;
+            transition: transform 0.2s;
         }
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
-        }
+        .stat-card:hover { transform: translateY(-2px); }
         .stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
+            font-size: 20px;
         }
-        .stat-card h3 {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-        .stat-card p {
-            color: #64748b;
-            font-size: 13px;
-        }
-        .trend {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 12px;
-            margin-top: 8px;
-            padding: 4px 8px;
-            border-radius: 20px;
-            background: #f1f5f9;
-        }
-        .trend.up { color: #10b981; }
-        .trend.down { color: #ef4444; }
+        .stat-card h3 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+        .stat-card p { color: #64748b; font-size: 12px; }
 
         /* Filter Bar */
         .filter-bar {
             background: white;
             border-radius: 20px;
-            padding: 20px;
+            padding: 16px 20px;
             margin-bottom: 24px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             border: 1px solid #eef2f8;
         }
         .filter-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 12px;
             align-items: flex-end;
         }
         .filter-group {
             flex: 1;
-            min-width: 160px;
+            min-width: 140px;
         }
         .filter-group label {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             color: #64748b;
             margin-bottom: 6px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
-        .filter-group input, .filter-group select {
+        .filter-group select, .filter-group input {
             width: 100%;
-            padding: 10px 14px;
+            padding: 10px 12px;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
             font-size: 14px;
             outline: none;
-            transition: all 0.2s;
             background: white;
         }
-        .filter-group input:focus, .filter-group select:focus {
+        .filter-group select:focus, .filter-group input:focus {
             border-color: #3b82f6;
             box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
-        }
-        .search-group {
-            flex: 2;
-            min-width: 200px;
         }
         .search-group input {
             padding-left: 36px;
@@ -166,269 +134,155 @@
             background-position: 12px center;
             background-size: 18px;
         }
-
-        /* Quick Filters */
-        .quick-filters {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 1px solid #eef2f8;
-        }
-        .quick-chip {
-            padding: 6px 14px;
-            border-radius: 20px;
+        .reset-btn {
             background: #f1f5f9;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .quick-chip:hover {
-            background: #e2e8f0;
-        }
-        .quick-chip.active {
-            background: #3b82f6;
-            color: white;
-        }
-
-        /* Kanban Board */
-        .kanban-board {
-            display: flex;
-            gap: 24px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-            min-height: 600px;
-        }
-        .kanban-column {
-            flex: 1;
-            min-width: 320px;
-            background: #f8fafc;
-            border-radius: 20px;
-            padding: 16px;
-        }
-        .column-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid;
-        }
-        .column-header.pending { border-bottom-color: #f59e0b; }
-        .column-header.approved { border-bottom-color: #10b981; }
-        .column-header.rejected { border-bottom-color: #ef4444; }
-        .column-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-        }
-        .column-count {
-            background: #e2e8f0;
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-        .column-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .bulk-select-btn {
-            background: none;
             border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
             cursor: pointer;
-            color: #64748b;
-            padding: 4px;
-        }
-
-        /* Payment Cards */
-        .payment-cards {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .payment-card {
-            background: white;
-            border-radius: 16px;
-            padding: 16px;
+            font-weight: 500;
             transition: all 0.2s;
-            cursor: pointer;
+        }
+        .reset-btn:hover { background: #e2e8f0; }
+
+        /* Members Grid */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+        }
+        .member-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px;
+            transition: all 0.2s;
             border: 1px solid #eef2f8;
-            position: relative;
-        }
-        .payment-card:hover {
-            transform: translateX(4px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-            border-color: #cbd5e1;
-        }
-        .payment-card.selected {
-            background: #eff6ff;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
-        }
-        .card-checkbox {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 20px;
-            height: 20px;
             cursor: pointer;
+        }
+        .member-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.15);
+            border-color: #cbd5e1;
         }
         .card-header {
             display: flex;
-            align-items: center;
-            gap: 12px;
+            justify-content: space-between;
+            align-items: flex-start;
             margin-bottom: 12px;
         }
         .member-avatar {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 600;
-            font-size: 18px;
+            font-weight: 700;
+            font-size: 20px;
             color: white;
         }
-        .member-info h4 {
-            font-size: 15px;
-            font-weight: 600;
+        .member-info {
+            flex: 1;
+            margin-left: 14px;
+        }
+        .member-name {
+            font-size: 16px;
+            font-weight: 700;
             margin-bottom: 4px;
         }
-        .member-info p {
+        .member-detail {
             font-size: 12px;
             color: #64748b;
-        }
-        .amount {
-            font-size: 20px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-left: auto;
-        }
-        .months-tags {
             display: flex;
+            gap: 12px;
             flex-wrap: wrap;
-            gap: 6px;
-            margin: 12px 0;
         }
-        .month-tag {
-            background: #f1f5f9;
+        .status-badge {
             padding: 4px 10px;
             border-radius: 20px;
             font-size: 11px;
-            font-weight: 500;
-            color: #475569;
+            font-weight: 600;
         }
-        .receipt-preview {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid #eef2f8;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: #3b82f6;
-        }
-        .receipt-preview i {
-            font-size: 20px;
-        }
-        .card-footer {
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-unpaid { background: #fee2e2; color: #991b1b; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .card-stats {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-top: 12px;
-            padding-top: 12px;
+            margin: 14px 0;
+            padding: 12px 0;
             border-top: 1px solid #eef2f8;
+            border-bottom: 1px solid #eef2f8;
         }
-        .timestamp {
-            font-size: 11px;
-            color: #94a3b8;
+        .stat-item {
+            text-align: center;
+            flex: 1;
         }
-        .action-buttons {
-            display: flex;
-            gap: 8px;
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .stat-label {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 4px;
         }
         .action-btn {
-            padding: 6px 12px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
+            width: 100%;
+            padding: 10px;
+            border-radius: 14px;
             border: none;
-        }
-        .action-btn.approve {
-            background: #10b981;
-            color: white;
-        }
-        .action-btn.approve:hover {
-            background: #059669;
-            transform: scale(1.02);
-        }
-        .action-btn.reject {
-            background: #ef4444;
-            color: white;
-        }
-        .action-btn.reject:hover {
-            background: #dc2626;
-        }
-        .action-btn.view {
             background: #f1f5f9;
             color: #475569;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
-        .action-btn.view:hover {
+        .action-btn:hover {
             background: #e2e8f0;
+            transform: translateY(-1px);
         }
 
-        /* Bulk Actions Bar */
-        .bulk-actions-bar {
+        /* Mobile Bottom Nav */
+        .bottom-nav {
             position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 60px;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background: white;
+            border-radius: 44px;
             display: flex;
-            gap: 16px;
-            align-items: center;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            justify-content: space-around;
+            padding: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid #eef2f8;
             z-index: 100;
-            display: none;
         }
-        .bulk-actions-bar.show {
-            display: flex;
-        }
-        .bulk-btn {
-            padding: 8px 16px;
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
             border-radius: 40px;
-            border: none;
+            color: #94a3b8;
+            font-size: 11px;
             cursor: pointer;
-            font-weight: 500;
             transition: all 0.2s;
         }
-        .bulk-btn.approve {
-            background: #10b981;
-            color: white;
-        }
-        .bulk-btn.reject {
-            background: #ef4444;
-            color: white;
-        }
-        .bulk-btn.close {
-            background: #475569;
-            color: white;
-        }
+        .nav-item i { font-size: 20px; display: block; margin-bottom: 4px; }
+        .nav-item.active { background: #0f172a; color: white; }
 
-        /* Modal */
+        /* Modern Modal */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.75);
             backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
@@ -436,7 +290,8 @@
             z-index: 1000;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            padding: 16px;
         }
         .modal-overlay.show {
             opacity: 1;
@@ -445,18 +300,172 @@
         .modal-container {
             background: white;
             border-radius: 32px;
-            max-width: 600px;
-            width: 90%;
+            max-width: 500px;
+            width: 100%;
             max-height: 85vh;
             overflow-y: auto;
-            padding: 28px;
+            animation: modalSlideUp 0.4s ease;
         }
-        .receipt-img {
-            width: 100%;
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-header {
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid #eef2f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            border-radius: 32px 32px 0 0;
+            z-index: 10;
+        }
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .close-modal {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .close-modal:hover { background: #e2e8f0; }
+        .modal-body { padding: 20px 24px; }
+        
+        /* Member Hero in Modal */
+        .modal-member-hero {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eef2f8;
+        }
+        .hero-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: white;
+        }
+        .hero-info h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .hero-info p { font-size: 13px; color: #64748b; }
+        
+        /* Stats Cards in Modal */
+        .modal-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .modal-stat-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+        }
+        .modal-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .modal-stat-label {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+        
+        /* Month Filter */
+        .month-filter-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+        .month-filter-chip {
+            padding: 8px 16px;
+            border-radius: 30px;
+            background: #f1f5f9;
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .month-filter-chip.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        /* Payment History List */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        .history-item {
+            background: #f8fafc;
             border-radius: 16px;
-            margin: 16px 0;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
         }
-
+        .history-item:hover { background: #f1f5f9; }
+        .history-month {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .history-amount {
+            font-weight: 700;
+            font-size: 16px;
+            color: #0f172a;
+        }
+        .history-status {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+        .empty-history {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+        
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 12px;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
         /* Toast */
         .toast {
             position: fixed;
@@ -475,20 +484,10 @@
             from { transform: translateY(100px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #94a3b8;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
+        
+        @media (max-width: 640px) {
             .app-container { padding: 16px; }
-            .stats-row { grid-template-columns: 1fr; gap: 12px; }
-            .kanban-board { flex-direction: column; }
-            .kanban-column { min-width: auto; }
+            .members-grid { grid-template-columns: 1fr; }
             .filter-row { flex-direction: column; }
             .filter-group { width: 100%; }
         }
@@ -497,111 +496,66 @@
 <body>
 
 <div class="app-container">
-    <!-- Header -->
-    <div class="payments-header">
-        <div class="header-title">
-            <h1>Payment Management</h1>
-            <p>Review, approve, and manage member contributions</p>
-        </div>
+    <div class="page-header">
+        <h1>Member Management</h1>
+        <p>View, manage, and track member contribution history</p>
     </div>
 
     <!-- Stats Cards -->
-    <div class="stats-row" id="statsRow"></div>
+    <div class="stats-grid" id="statsGrid"></div>
 
     <!-- Filter Bar -->
     <div class="filter-bar">
         <div class="filter-row">
             <div class="filter-group search-group">
                 <label><i class="fa fa-search"></i> Search</label>
-                <input type="text" id="globalSearch" placeholder="Member name, email, or telegram...">
+                <input type="text" id="searchInput" placeholder="Name, email, or telegram...">
             </div>
             <div class="filter-group">
-                <label><i class="fa fa-calendar"></i> Date Range</label>
-                <select id="dateRangeFilter">
-                    <option value="all">All Time</option>
-                    <option value="today">Today</option>
-                    <option value="week">This Week</option>
-                    <option value="month">This Month</option>
+                <label><i class="fa fa-building"></i> Department</label>
+                <select id="deptFilter">
+                    <option value="all">All Departments</option>
                 </select>
             </div>
             <div class="filter-group">
-                <label><i class="fa fa-tag"></i> Payment Months</label>
-                <select id="monthsFilter">
-                    <option value="all">All Months</option>
+                <label><i class="fa fa-calendar"></i> Batch Year</label>
+                <select id="yearFilter">
+                    <option value="all">All Years</option>
                 </select>
             </div>
-        </div>
-        <div class="quick-filters" id="quickFilters"></div>
-    </div>
-
-    <!-- Kanban Board -->
-    <div class="kanban-board">
-        <!-- Pending Column -->
-        <div class="kanban-column">
-            <div class="column-header pending">
-                <div class="column-title">
-                    <i class="fa fa-clock" style="color: #f59e0b;"></i>
-                    <span>Pending Review</span>
-                    <span class="column-count" id="pendingCount">0</span>
-                </div>
-                <div class="column-actions">
-                    <button class="bulk-select-btn" data-column="pending" title="Select all">
-                        <i class="fa fa-check-double"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="payment-cards" id="pendingCards"></div>
-        </div>
-
-        <!-- Approved Column -->
-        <div class="kanban-column">
-            <div class="column-header approved">
-                <div class="column-title">
-                    <i class="fa fa-check-circle" style="color: #10b981;"></i>
-                    <span>Approved</span>
-                    <span class="column-count" id="approvedCount">0</span>
-                </div>
-            </div>
-            <div class="payment-cards" id="approvedCards"></div>
-        </div>
-
-        <!-- Rejected Column -->
-        <div class="kanban-column">
-            <div class="column-header rejected">
-                <div class="column-title">
-                    <i class="fa fa-times-circle" style="color: #ef4444;"></i>
-                    <span>Rejected</span>
-                    <span class="column-count" id="rejectedCount">0</span>
-                </div>
-            </div>
-            <div class="payment-cards" id="rejectedCards"></div>
+            <button class="reset-btn" id="resetFilters"><i class="fa fa-undo"></i> Reset</button>
         </div>
     </div>
+
+    <!-- Members Grid -->
+    <div class="members-grid" id="membersGrid"></div>
 </div>
 
-<!-- Bulk Actions Bar -->
-<div class="bulk-actions-bar" id="bulkBar">
-    <span id="selectedCount">0</span> payments selected
-    <button class="bulk-btn approve" id="bulkApproveBtn"><i class="fa fa-check"></i> Approve All</button>
-    <button class="bulk-btn reject" id="bulkRejectBtn"><i class="fa fa-times"></i> Reject All</button>
-    <button class="bulk-btn close" id="bulkCloseBtn"><i class="fa fa-times"></i></button>
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+    <div class="nav-item" data-nav="dashboard"><i class="fa fa-chart-line"></i><span>Dashboard</span></div>
+    <div class="nav-item" data-nav="payments"><i class="fa fa-credit-card"></i><span>Payments</span></div>
+    <div class="nav-item active" data-nav="members"><i class="fa fa-users"></i><span>Members</span></div>
+    <div class="nav-item" data-nav="unpaid"><i class="fa fa-exclamation-triangle"></i><span>Unpaid</span></div>
 </div>
 
-<!-- Receipt Modal -->
-<div class="modal-overlay" id="receiptModal">
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal">
     <div class="modal-container">
-        <h3 style="margin-bottom: 16px;">Payment Receipt</h3>
-        <img id="modalReceiptImg" class="receipt-img" src="" alt="Receipt">
-        <div id="modalDetails"></div>
-        <button class="action-btn view" style="width: 100%; margin-top: 16px;" onclick="closeModal()">Close</button>
+        <div class="modal-header">
+            <h2><i class="fa fa-history"></i> Payment History</h2>
+            <button class="close-modal" onclick="closeHistoryModal()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Dynamic content loaded via JS -->
+        </div>
     </div>
 </div>
 
 <script type="module">
-// Firebase imports (same as before)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, getDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBXFcbQlTB1mXBsHd_bxnHdgS7dmHK_x3k",
@@ -616,13 +570,10 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+let allMembers = [];
 let allPayments = [];
-let selectedPaymentIds = new Set();
-let currentFilter = {
-    search: '',
-    dateRange: 'all',
-    monthFilter: 'all'
-};
+let currentMemberForModal = null;
+let selectedMonthFilter = "all";
 
 // Helper Functions
 function showToast(message, isError = false) {
@@ -639,249 +590,359 @@ function getInitials(name) {
     return name ? name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'M';
 }
 
-function formatRelativeTime(date) {
-    if (!date) return 'Pending';
-    const seconds = Math.floor((new Date() - date) / 1000);
-    if (seconds < 60) return 'just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
-    return `${Math.floor(seconds / 86400)} days ago`;
+// Get current month info
+function getCurrentMonthInfo() {
+    const now = new Date();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return {
+        name: monthNames[now.getMonth()],
+        fullName: now.toLocaleString('default', { month: 'long' }),
+        index: now.getMonth(),
+        year: now.getFullYear()
+    };
 }
 
-// Load Payments
-async function loadPayments() {
-    const q = query(collection(db, "payments"), orderBy("submittedAt", "desc"));
-    const snapshot = await getDocs(q);
-    allPayments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    renderDashboard();
+// Check if member has approved payment for current month
+function isMemberPaidForCurrentMonth(memberId) {
+    const current = getCurrentMonthInfo();
+    const memberPayments = allPayments.filter(p => (p.memberId === memberId || p.uid === memberId) && p.status === "approved");
+    
+    return memberPayments.some(payment => {
+        if (payment.monthsPaid && Array.isArray(payment.monthsPaid)) {
+            return payment.monthsPaid.some(month => {
+                const monthStr = String(month);
+                return monthStr.includes(current.name) || monthStr.includes(current.fullName);
+            });
+        }
+        return false;
+    });
+}
+
+// Get member stats
+function getMemberStats(memberId) {
+    const memberPayments = allPayments.filter(p => (p.memberId === memberId || p.uid === memberId));
+    const approvedPayments = memberPayments.filter(p => p.status === "approved");
+    const totalPaid = approvedPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const totalMonths = approvedPayments.reduce((sum, p) => sum + (p.paymentMonthCount || 0), 0);
+    const currentMonthPaid = isMemberPaidForCurrentMonth(memberId);
+    const hasPending = memberPayments.some(p => p.status === "pending");
+    
+    let status = "unpaid";
+    if (currentMonthPaid) status = "paid";
+    else if (hasPending) status = "pending";
+    
+    return { totalPaid, totalMonths, status, currentMonthPaid, approvedCount: approvedPayments.length };
+}
+
+// Load Data
+async function loadData() {
+    const mSnap = await getDocs(collection(db, "members"));
+    allMembers = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    
+    const pSnap = await getDocs(collection(db, "payments"));
+    allPayments = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
 // Render Stats
 function renderStats() {
-    const pending = allPayments.filter(p => p.status === "pending").length;
-    const approved = allPayments.filter(p => p.status === "approved").length;
-    const rejected = allPayments.filter(p => p.status === "rejected").length;
-    const todayAmount = allPayments
-        .filter(p => p.status === "approved" && p.submittedAt?.toDate?.()?.toDateString() === new Date().toDateString())
-        .reduce((sum, p) => sum + (p.amount || 0), 0);
+    const total = allMembers.length;
+    const paid = allMembers.filter(m => isMemberPaidForCurrentMonth(m.id)).length;
+    const totalCollected = allPayments.filter(p => p.status === "approved").reduce((sum, p) => sum + (p.amount || 0), 0);
     
-    document.getElementById("statsRow").innerHTML = `
+    document.getElementById("statsGrid").innerHTML = `
         <div class="stat-card">
-            <div class="stat-icon" style="background: #fef3c7;"><i class="fa fa-clock" style="color: #f59e0b;"></i></div>
-            <h3>${pending}</h3>
-            <p>Pending Approval</p>
-            <div class="trend"><i class="fa fa-hourglass-half"></i> Awaiting review</div>
+            <div class="stat-icon" style="background: #dbeafe;"><i class="fa fa-users" style="color: #3b82f6;"></i></div>
+            <h3>${total}</h3>
+            <p>Total Members</p>
         </div>
         <div class="stat-card">
             <div class="stat-icon" style="background: #d1fae5;"><i class="fa fa-check-circle" style="color: #10b981;"></i></div>
-            <h3>${approved}</h3>
-            <p>Approved Payments</p>
-            <div class="trend up"><i class="fa fa-arrow-up"></i> ${Math.round((approved / (approved + rejected || 1)) * 100)}% approval rate</div>
+            <h3>${paid}</h3>
+            <p>Paid This Month</p>
         </div>
         <div class="stat-card">
-            <div class="stat-icon" style="background: #fee2e2;"><i class="fa fa-times-circle" style="color: #ef4444;"></i></div>
-            <h3>${rejected}</h3>
-            <p>Rejected Payments</p>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon" style="background: #dbeafe;"><i class="fa fa-chart-line" style="color: #3b82f6;"></i></div>
-            <h3>${todayAmount} ETB</h3>
-            <p>Approved Today</p>
-            <div class="trend up"><i class="fa fa-calendar-day"></i> Today's collection</div>
+            <div class="stat-icon" style="background: #fef3c7;"><i class="fa fa-chart-line" style="color: #f59e0b;"></i></div>
+            <h3>${totalCollected.toLocaleString()} ETB</h3>
+            <p>Total Collected</p>
         </div>
     `;
 }
 
-// Filter Payments
-function filterPayments() {
-    return allPayments.filter(p => {
-        // Search filter
-        if (currentFilter.search && !p.memberName?.toLowerCase().includes(currentFilter.search)) return false;
-        
-        // Date range filter
-        if (currentFilter.dateRange !== 'all' && p.submittedAt?.toDate) {
-            const date = p.submittedAt.toDate();
-            const today = new Date();
-            if (currentFilter.dateRange === 'today' && date.toDateString() !== today.toDateString()) return false;
-            if (currentFilter.dateRange === 'week') {
-                const weekAgo = new Date(today.setDate(today.getDate() - 7));
-                if (date < weekAgo) return false;
-            }
-            if (currentFilter.dateRange === 'month') {
-                const monthAgo = new Date(today.setMonth(today.getMonth() - 1));
-                if (date < monthAgo) return false;
-            }
-        }
-        
-        // Month filter
-        if (currentFilter.monthFilter !== 'all' && p.monthsPaid) {
-            if (!p.monthsPaid.some(m => m.includes(currentFilter.monthFilter))) return false;
-        }
-        
-        return true;
+// Render Members Grid
+function renderMembers() {
+    const searchTerm = document.getElementById("searchInput")?.value.toLowerCase() || "";
+    const deptValue = document.getElementById("deptFilter")?.value || "all";
+    const yearValue = document.getElementById("yearFilter")?.value || "all";
+    
+    let filtered = allMembers.filter(m => {
+        const matchesSearch = !searchTerm || 
+            m.fullName?.toLowerCase().includes(searchTerm) ||
+            m.email?.toLowerCase().includes(searchTerm) ||
+            m.telegram?.toLowerCase().includes(searchTerm);
+        const matchesDept = deptValue === "all" || m.department === deptValue;
+        const matchesYear = yearValue === "all" || m.batchYear === yearValue;
+        return matchesSearch && matchesDept && matchesYear;
     });
-}
-
-// Render Kanban
-function renderKanban() {
-    const filtered = filterPayments();
-    const pending = filtered.filter(p => p.status === "pending");
-    const approved = filtered.filter(p => p.status === "approved");
-    const rejected = filtered.filter(p => p.status === "rejected");
     
-    document.getElementById("pendingCount").innerText = pending.length;
-    document.getElementById("approvedCount").innerText = approved.length;
-    document.getElementById("rejectedCount").innerText = rejected.length;
-    
-    renderColumn("pendingCards", pending, "pending");
-    renderColumn("approvedCards", approved, "approved");
-    renderColumn("rejectedCards", rejected, "rejected");
-}
-
-function renderColumn(containerId, payments, status) {
-    const container = document.getElementById(containerId);
-    if (payments.length === 0) {
-        container.innerHTML = `<div class="empty-state"><i class="fa fa-inbox" style="font-size: 48px;"></i><p>No ${status} payments</p></div>`;
+    const container = document.getElementById("membersGrid");
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state" style="text-align:center; padding:60px; color:#94a3b8;"><i class="fa fa-users-slash" style="font-size:48px;"></i><p style="margin-top:12px;">No members found</p></div>`;
         return;
     }
     
-    container.innerHTML = payments.map(p => `
-        <div class="payment-card ${selectedPaymentIds.has(p.id) ? 'selected' : ''}" data-id="${p.id}">
-            <input type="checkbox" class="card-checkbox" data-id="${p.id}" ${selectedPaymentIds.has(p.id) ? 'checked' : ''}>
-            <div class="card-header">
-                <div class="member-avatar">${getInitials(p.memberName)}</div>
-                <div class="member-info">
-                    <h4>${p.memberName || "Unknown Member"}</h4>
-                    <p>${p.amount || 0} ETB</p>
+    container.innerHTML = filtered.map(m => {
+        const stats = getMemberStats(m.id);
+        const statusClass = stats.status === "paid" ? "status-paid" : (stats.status === "pending" ? "status-pending" : "status-unpaid");
+        const statusText = stats.status === "paid" ? "✓ Paid" : (stats.status === "pending" ? "⏳ Pending" : "✗ Unpaid");
+        
+        return `
+            <div class="member-card" data-member-id="${m.id}">
+                <div class="card-header">
+                    <div class="member-avatar">${getInitials(m.fullName)}</div>
+                    <div class="member-info">
+                        <div class="member-name">${m.fullName || "Unknown"}</div>
+                        <div class="member-detail">
+                            <span><i class="fa fa-building"></i> ${m.department || "-"}</span>
+                            <span><i class="fa fa-calendar"></i> ${m.batchYear || "-"}</span>
+                        </div>
+                    </div>
+                    <div class="status-badge ${statusClass}">${statusText}</div>
                 </div>
-                <div class="amount">${p.amount || 0} ETB</div>
-            </div>
-            <div class="months-tags">
-                ${(p.monthsPaid || []).map(month => `<span class="month-tag">📅 ${month}</span>`).join('')}
-            </div>
-            <div class="receipt-preview" onclick="event.stopPropagation(); viewReceipt('${p.id}')">
-                <i class="fa fa-image"></i>
-                <span>View receipt screenshot</span>
-            </div>
-            <div class="card-footer">
-                <div class="timestamp">
-                    <i class="fa fa-paper-plane"></i> ${p.submittedAt?.toDate ? formatRelativeTime(p.submittedAt.toDate()) : 'Pending'}
+                <div class="card-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.totalPaid.toLocaleString()} ETB</div>
+                        <div class="stat-label">Lifetime Paid</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.totalMonths}</div>
+                        <div class="stat-label">Months Covered</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.approvedCount}</div>
+                        <div class="stat-label">Transactions</div>
+                    </div>
                 </div>
-                <div class="action-buttons">
-                    ${status === "pending" ? `
-                        <button class="action-btn approve" onclick="event.stopPropagation(); approvePayment('${p.id}')">
-                            <i class="fa fa-check"></i> Approve
-                        </button>
-                        <button class="action-btn reject" onclick="event.stopPropagation(); rejectPayment('${p.id}')">
-                            <i class="fa fa-times"></i> Reject
-                        </button>
-                    ` : ''}
-                    <button class="action-btn view" onclick="event.stopPropagation(); viewPaymentDetails('${p.id}')">
-                        <i class="fa fa-info-circle"></i> Details
-                    </button>
-                </div>
+                <button class="action-btn view-history-btn" data-member-id="${m.id}">
+                    <i class="fa fa-history"></i> View Payment History
+                </button>
             </div>
-        </div>
-    `).join('');
+        `;
+    }).join("");
     
-    // Attach checkbox events
-    document.querySelectorAll('.card-checkbox').forEach(cb => {
-        cb.addEventListener('change', (e) => {
+    // Attach click handlers
+    document.querySelectorAll(".view-history-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            const id = cb.dataset.id;
-            if (cb.checked) selectedPaymentIds.add(id);
-            else selectedPaymentIds.delete(id);
-            updateBulkBar();
-            renderKanban();
+            const memberId = btn.dataset.memberId;
+            openHistoryModal(memberId);
         });
     });
 }
 
-// Payment Actions
-window.approvePayment = async (id) => {
-    await updateDoc(doc(db, "payments", id), { status: "approved", approvedAt: serverTimestamp() });
-    showToast("✅ Payment approved");
-    await loadPayments();
+// Populate Filters
+function populateFilters() {
+    const depts = [...new Set(allMembers.map(m => m.department).filter(Boolean))];
+    const years = [...new Set(allMembers.map(m => m.batchYear).filter(Boolean))];
+    
+    const deptSelect = document.getElementById("deptFilter");
+    deptSelect.innerHTML = '<option value="all">All Departments</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+    
+    const yearSelect = document.getElementById("yearFilter");
+    yearSelect.innerHTML = '<option value="all">All Years</option>' + years.sort().reverse().map(y => `<option value="${y}">${y}</option>`).join("");
+}
+
+// Open History Modal
+window.openHistoryModal = async (memberId) => {
+    const member = allMembers.find(m => m.id === memberId);
+    if (!member) return;
+    
+    currentMemberForModal = member;
+    selectedMonthFilter = "all";
+    
+    await renderModalContent(memberId);
+    document.getElementById("historyModal").classList.add("show");
 };
 
-window.rejectPayment = async (id) => {
-    await updateDoc(doc(db, "payments", id), { status: "rejected" });
-    showToast("❌ Payment rejected");
-    await loadPayments();
-};
-
-async function bulkApprove() {
-    for (const id of selectedPaymentIds) {
-        await updateDoc(doc(db, "payments", id), { status: "approved", approvedAt: serverTimestamp() });
+async function renderModalContent(memberId) {
+    const member = currentMemberForModal;
+    const memberPayments = allPayments.filter(p => (p.memberId === memberId || p.uid === memberId));
+    const approvedPayments = memberPayments.filter(p => p.status === "approved");
+    
+    // Calculate lifetime stats
+    const lifetimeTotal = approvedPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+    const lifetimeMonths = approvedPayments.reduce((sum, p) => sum + (p.paymentMonthCount || 0), 0);
+    const currentMonthPaid = isMemberPaidForCurrentMonth(memberId);
+    
+    // Get all unique months from payments
+    const allMonths = new Set();
+    memberPayments.forEach(p => {
+        if (p.monthsPaid && Array.isArray(p.monthsPaid)) {
+            p.monthsPaid.forEach(month => allMonths.add(month));
+        }
+    });
+    const sortedMonths = Array.from(allMonths).sort((a, b) => {
+        const monthOrder = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const aMonth = monthOrder.indexOf(a.slice(0, 3));
+        const bMonth = monthOrder.indexOf(b.slice(0, 3));
+        const aYear = parseInt(a.slice(-4)) || 0;
+        const bYear = parseInt(b.slice(-4)) || 0;
+        if (aYear !== bYear) return bYear - aYear;
+        return bMonth - aMonth;
+    });
+    
+    // Filter payments by selected month
+    let filteredPayments = memberPayments;
+    if (selectedMonthFilter !== "all") {
+        filteredPayments = memberPayments.filter(p => 
+            p.monthsPaid && p.monthsPaid.some(m => m === selectedMonthFilter)
+        );
     }
-    showToast(`✅ Approved ${selectedPaymentIds.size} payments`);
-    selectedPaymentIds.clear();
-    updateBulkBar();
-    await loadPayments();
+    
+    // Sort payments by date (newest first)
+    const sortedPayments = [...filteredPayments].sort((a, b) => {
+        const dateA = a.submittedAt?.toDate?.() || new Date(0);
+        const dateB = b.submittedAt?.toDate?.() || new Date(0);
+        return dateB - dateA;
+    });
+    
+    const modalBody = document.getElementById("modalBody");
+    modalBody.innerHTML = `
+        <div class="modal-member-hero">
+            <div class="hero-avatar">${getInitials(member.fullName)}</div>
+            <div class="hero-info">
+                <h3>${member.fullName || "Unknown Member"}</h3>
+                <p><i class="fa fa-envelope"></i> ${member.email || "No email"} | <i class="fab fa-telegram"></i> ${member.telegram || "No Telegram"}</p>
+                <p><i class="fa fa-building"></i> ${member.department || "-"} | <i class="fa fa-calendar"></i> Batch ${member.batchYear || "-"}</p>
+            </div>
+        </div>
+        
+        <div class="modal-stats">
+            <div class="modal-stat-card">
+                <div class="modal-stat-value">${lifetimeTotal.toLocaleString()} ETB</div>
+                <div class="modal-stat-label">💰 Lifetime Total</div>
+            </div>
+            <div class="modal-stat-card">
+                <div class="modal-stat-value">${lifetimeMonths}</div>
+                <div class="modal-stat-label">📅 Months Covered</div>
+            </div>
+            <div class="modal-stat-card">
+                <div class="modal-stat-value">${approvedPayments.length}</div>
+                <div class="modal-stat-label">✅ Approved Payments</div>
+            </div>
+            <div class="modal-stat-card">
+                <div class="modal-stat-value ${currentMonthPaid ? 'status-paid' : 'status-unpaid'}" style="font-size: 18px;">
+                    ${currentMonthPaid ? '✓ PAID' : '✗ UNPAID'}
+                </div>
+                <div class="modal-stat-label">📆 Current Month</div>
+            </div>
+        </div>
+        
+        <div class="month-filter-row">
+            <div class="month-filter-chip ${selectedMonthFilter === 'all' ? 'active' : ''}" data-month="all">All Months</div>
+            ${sortedMonths.map(month => `
+                <div class="month-filter-chip ${selectedMonthFilter === month ? 'active' : ''}" data-month="${month}">${month}</div>
+            `).join('')}
+        </div>
+        
+        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <strong><i class="fa fa-list"></i> Payment History</strong>
+            <span style="font-size: 12px; color: #64748b;">${sortedPayments.length} records</span>
+        </div>
+        
+        <div class="history-list">
+            ${sortedPayments.length === 0 ? `
+                <div class="empty-history">
+                    <i class="fa fa-inbox" style="font-size: 48px;"></i>
+                    <p style="margin-top: 12px;">No payment records found for ${selectedMonthFilter === 'all' ? 'any month' : selectedMonthFilter}</p>
+                </div>
+            ` : sortedPayments.map(p => {
+                const statusClass = p.status === "approved" ? "status-paid" : (p.status === "pending" ? "status-pending" : "status-unpaid");
+                const statusText = p.status === "approved" ? "Approved" : (p.status === "pending" ? "Pending" : "Rejected");
+                const monthsDisplay = p.monthsPaid?.join(", ") || `${p.paymentMonthCount || 0} month(s)`;
+                const date = p.submittedAt?.toDate?.() ? new Date(p.submittedAt.toDate()).toLocaleDateString() : "Pending";
+                
+                return `
+                    <div class="history-item">
+                        <div>
+                            <div class="history-month">${monthsDisplay}</div>
+                            <div style="font-size: 11px; color: #64748b; margin-top: 4px;">📅 ${date}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="history-amount">${p.amount || 0} ETB</div>
+                            <div class="history-status ${statusClass}" style="margin-top: 4px;">${statusText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+    
+    // Attach month filter click handlers
+    document.querySelectorAll(".month-filter-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+            selectedMonthFilter = chip.dataset.month;
+            renderModalContent(memberId);
+        });
+    });
 }
 
-async function bulkReject() {
-    for (const id of selectedPaymentIds) {
-        await updateDoc(doc(db, "payments", id), { status: "rejected" });
-    }
-    showToast(`❌ Rejected ${selectedPaymentIds.size} payments`);
-    selectedPaymentIds.clear();
-    updateBulkBar();
-    await loadPayments();
-}
-
-function updateBulkBar() {
-    const bar = document.getElementById("bulkBar");
-    const count = selectedPaymentIds.size;
-    document.getElementById("selectedCount").innerText = count;
-    if (count > 0) bar.classList.add("show");
-    else bar.classList.remove("show");
-}
-
-window.viewReceipt = (id) => {
-    // In real implementation, fetch receipt URL from payment data
-    showToast("Receipt preview would open here");
+window.closeHistoryModal = () => {
+    document.getElementById("historyModal").classList.remove("show");
+    currentMemberForModal = null;
+    selectedMonthFilter = "all";
 };
 
-window.viewPaymentDetails = (id) => {
-    const payment = allPayments.find(p => p.id === id);
-    alert(`Payment Details:\nMember: ${payment.memberName}\nAmount: ${payment.amount} ETB\nMonths: ${payment.monthsPaid?.join(", ")}\nStatus: ${payment.status}`);
-};
-
-function closeModal() {
-    document.getElementById("receiptModal").classList.remove("show");
+// Navigation
+function setActivePanel(panel) {
+    if (panel === "dashboard") window.location.href = "admin_dashboard.html";
+    else if (panel === "payments") window.location.href = "admin_payments.html";
+    else if (panel === "members") { /* already here */ }
+    else if (panel === "unpaid") window.location.href = "admin_unpaid.html";
 }
+
+document.querySelectorAll(".nav-item").forEach(nav => {
+    nav.addEventListener("click", () => {
+        const panel = nav.dataset.nav;
+        setActivePanel(panel);
+    });
+});
 
 // Event Listeners
-document.getElementById("globalSearch").addEventListener("input", (e) => {
-    currentFilter.search = e.target.value.toLowerCase();
-    renderKanban();
+document.getElementById("searchInput")?.addEventListener("input", () => renderMembers());
+document.getElementById("deptFilter")?.addEventListener("change", () => renderMembers());
+document.getElementById("yearFilter")?.addEventListener("change", () => renderMembers());
+document.getElementById("resetFilters")?.addEventListener("click", () => {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("deptFilter").value = "all";
+    document.getElementById("yearFilter").value = "all";
+    renderMembers();
 });
 
-document.getElementById("dateRangeFilter").addEventListener("change", (e) => {
-    currentFilter.dateRange = e.target.value;
-    renderKanban();
-});
-
-document.getElementById("bulkApproveBtn").addEventListener("click", bulkApprove);
-document.getElementById("bulkRejectBtn").addEventListener("click", bulkReject);
-document.getElementById("bulkCloseBtn").addEventListener("click", () => {
-    selectedPaymentIds.clear();
-    updateBulkBar();
-    renderKanban();
+// Close modal on outside click
+document.getElementById("historyModal")?.addEventListener("click", (e) => {
+    if (e.target === document.getElementById("historyModal")) {
+        closeHistoryModal();
+    }
 });
 
 // Initialize
-async function renderDashboard() {
-    await loadPayments();
+async function init() {
+    await loadData();
     renderStats();
-    renderKanban();
+    populateFilters();
+    renderMembers();
 }
 
 // Auth Check
 onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "login.html"; return; }
-    renderDashboard();
+    const adminDoc = await getDoc(doc(db, "members", user.uid));
+    if (!adminDoc.exists() || adminDoc.data()?.role !== "admin") {
+        showToast("Admin access only", true);
+        await signOut(auth);
+        return;
+    }
+    init();
 });
 </script>
 </body>
