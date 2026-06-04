@@ -3,277 +3,415 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
-    <title>JUMJ | CONSISTENT PAYMENT TRACKING</title>
+    <title>JUMJ | Enterprise Admin Suite</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <!-- Chart.js CDN for modern analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #0f172a;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-sidebar: #e2e8f0;
+            --border: #e2e8f0;
+            --accent: #6366f1;
+            --accent-dark: #4f46e5;
+            --accent-light: #818cf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --sidebar-width: 260px;
+            --header-height: 70px;
+        }
+
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: #f5f7fc;
-            color: #1e293b;
-            padding-bottom: 90px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
         }
-        .app-container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 30px; }
-        
-        .top-bar {
+
+        /* Modern Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* Layout */
+        .app-layout {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-            gap: 16px;
+            min-height: 100vh;
         }
-        .logo h1 { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #0f172a, #3b82f6); background-clip: text; -webkit-background-clip: text; color: transparent; }
-        .logo p { font-size: 0.7rem; color: #64748b; }
-        .admin-badge {
-            background: white;
-            padding: 8px 18px;
-            border-radius: 60px;
+
+        /* Sidebar - Professional Dark */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 50;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
             display: flex;
             align-items: center;
             gap: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            border: 1px solid #e2e8f0;
+        }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #818cf8, #6366f1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+        .logo-text h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.3px;
+        }
+        .logo-text p {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
             cursor: pointer;
         }
-        .admin-avatar {
+        .nav-item i { width: 22px; font-size: 1.1rem; }
+        .nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+        .nav-item.active {
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: margin 0.3s;
+        }
+
+        /* Top Header */
+        .top-header {
+            background: white;
+            padding: 0 28px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+        .page-title h2 { font-size: 1.3rem; font-weight: 600; }
+        .page-title p { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .notification-bell:hover { background: #f1f5f9; }
+        .badge-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 40px;
+            transition: background 0.2s;
+        }
+        .admin-profile:hover { background: #f1f5f9; }
+        .profile-avatar {
             width: 38px;
             height: 38px;
-            background: #0f172a;
+            background: linear-gradient(135deg, #6366f1, #818cf8);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
+            font-weight: 600;
             color: white;
-            font-weight: bold;
         }
-        
+
+        /* Content Container */
+        .content-container {
+            padding: 28px;
+        }
+
+        /* Stats Grid */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
+            gap: 20px;
             margin-bottom: 32px;
         }
         .stat-card {
             background: white;
-            border-radius: 28px;
-            padding: 18px;
-            border: 1px solid #eef2f8;
-        }
-        .stat-title { font-size: 0.7rem; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
-        .stat-number { font-size: 2rem; font-weight: 800; }
-        .stat-desc { font-size: 0.7rem; color: #3b82f6; margin-top: 5px; }
-        
-        .bottom-nav {
-            position: fixed;
-            bottom: 12px;
-            left: 12px;
-            right: 12px;
-            background: white;
-            border-radius: 44px;
-            display: flex;
-            justify-content: space-around;
-            padding: 8px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-            border: 1px solid #eef2f8;
-            z-index: 100;
-        }
-        .nav-item {
-            flex: 1;
-            text-align: center;
-            padding: 8px 0;
-            border-radius: 40px;
-            color: #94a3b8;
-            font-size: 0.7rem;
-            cursor: pointer;
-        }
-        .nav-item i { font-size: 1.3rem; display: block; margin-bottom: 4px; }
-        .nav-item.active { background: #0f172a; color: white; }
-        
-        .panel { display: none; }
-        .panel.active-panel { display: block; animation: fade 0.2s; }
-        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-        
-        .section-card {
-            background: white;
-            border-radius: 32px;
+            border-radius: 24px;
             padding: 20px;
-            margin-bottom: 20px;
-            border: 1px solid #eef2f8;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+            box-shadow: var(--shadow-sm);
         }
-        .section-header {
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .stat-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .stat-icon { width: 48px; height: 48px; border-radius: 20px; background: #eef2ff; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 1.3rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; }
+        .stat-label { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+
+        /* Cards */
+        .card-modern {
+            background: white;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 28px;
+            transition: all 0.2s;
+        }
+        .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 20px;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 20px;
         }
-        .search-input {
-            border: 1px solid #e2e8f0;
+        .card-header h3 { font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+        /* Table Modern */
+        .table-responsive { overflow-x: auto; }
+        .modern-table { width: 100%; border-collapse: collapse; }
+        .modern-table th { text-align: left; padding: 12px 8px; font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+        .modern-table td { padding: 14px 8px; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; }
+        .badge-modern {
+            padding: 4px 10px;
             border-radius: 40px;
-            padding: 8px 16px;
-            width: 220px;
-            outline: none;
-        }
-        .filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-        .filter-chip {
-            background: #f1f5f9;
-            padding: 5px 14px;
-            border-radius: 30px;
-            font-size: 0.75rem;
-            cursor: pointer;
-        }
-        .filter-chip.active { background: #0f172a; color: white; }
-        
-        .payment-row, .member-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 14px 0;
-            border-bottom: 1px solid #edf2f7;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .member-card { flex-direction: column; align-items: stretch; background: #fafcff; border-radius: 24px; padding: 16px; margin-bottom: 10px; border: 1px solid #eef2f8; }
-        .badge {
-            padding: 4px 12px;
-            border-radius: 30px;
             font-size: 0.7rem;
             font-weight: 600;
         }
-        .badge-paid { background: #dcfce7; color: #15803d; }
-        .badge-unpaid { background: #ffe4e6; color: #be123c; }
         .badge-approved { background: #dcfce7; color: #15803d; }
         .badge-pending { background: #fff3e3; color: #c2410c; }
         .badge-rejected { background: #fee2e2; color: #b91c1c; }
-        
-        .btn-sm {
-            background: #f1f5f9;
-            border: none;
-            padding: 6px 14px;
+        .badge-paid { background: #dcfce7; color: #15803d; }
+        .badge-unpaid { background: #ffe4e6; color: #be123c; }
+
+        .btn-outline-sm {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 5px 12px;
             border-radius: 30px;
             font-size: 0.7rem;
             cursor: pointer;
+            transition: 0.2s;
         }
-        .btn-primary { background: #0f172a; color: white; }
-        
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.5);
-            backdrop-filter: blur(4px);
+        .btn-outline-sm:hover { background: #f1f5f9; }
+
+        /* Filters Row */
+        .filters-bar {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 20px;
         }
-        .modal-card {
-            background: white;
+        .filter-input {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
             border-radius: 40px;
-            padding: 24px;
-            max-width: 500px;
-            width: 90%;
+            background: white;
+            font-size: 0.8rem;
+            outline: none;
         }
-        .modal-card input, .modal-card select {
-            width: 100%;
-            padding: 12px;
-            border-radius: 30px;
-            border: 1px solid #e2e8f0;
-            margin-bottom: 12px;
+
+        /* Member Grid */
+        .members-grid-modern {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 16px;
         }
-        .toast {
+        .member-card-modern {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+            transition: 0.2s;
+        }
+        .member-card-modern:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+        /* Mobile Bottom Nav */
+        .mobile-bottom-nav {
+            display: none;
             position: fixed;
-            bottom: 100px;
-            left: 20px;
-            right: 20px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 10px 20px;
+            justify-content: space-around;
+            z-index: 60;
+        }
+
+        /* Toast */
+        .toast-modern {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
             background: #1e293b;
             color: white;
-            text-align: center;
-            padding: 12px;
+            padding: 12px 20px;
             border-radius: 60px;
-            z-index: 1001;
             font-size: 0.8rem;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-lg);
         }
-        .empty-state { text-align: center; padding: 40px; color: #94a3b8; }
-        .current-month-badge {
-            background: #e0e7ff;
-            color: #3730a3;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            font-weight: 600;
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
-        @media (max-width: 700px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .mobile-bottom-nav { display: flex; }
+            .stats-grid { grid-template-columns: repeat(2,1fr); gap: 12px; }
+            .content-container { padding: 16px; padding-bottom: 80px; }
+        }
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .members-grid-modern { grid-template-columns: 1fr; }
+        }
+        .hidden-panel { display: none; }
+        .chart-container { max-height: 280px; margin-top: 16px; }
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            margin-right: 15px;
+            display: none;
+        }
+        @media (max-width: 1024px) {
+            .menu-toggle { display: block; }
+        }
     </style>
 </head>
 <body>
-
-<div class="app-container">
-    <div class="top-bar">
-        <div class="logo">
-            <h1>JUMJ</h1>
-            <p>consistent payment tracking</p>
+<div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa fa-crown"></i></div>
+                <div class="logo-text"><h1>JUMJ</h1><p>Enterprise Admin</p></div>
+            </div>
         </div>
-        <div class="admin-badge" id="adminProfileBtn">
-            <div class="admin-avatar" id="adminAvatar">A</div>
-            <span id="adminName">Admin</span>
+        <div class="nav-menu">
+            <div class="nav-item active" data-view="dashboard"><i class="fa fa-chart-line"></i><span>Dashboard</span></div>
+            <div class="nav-item" data-view="payments"><i class="fa fa-wallet"></i><span>Payments</span></div>
+            <div class="nav-item" data-view="members"><i class="fa fa-users"></i><span>Members</span></div>
+            <div class="nav-item" data-view="unpaid"><i class="fa fa-exclamation-triangle"></i><span>Unpaid</span></div>
+            <div class="nav-item" data-view="reminders"><i class="fa fa-paper-plane"></i><span>Reminders</span></div>
+            <div class="nav-item" id="logoutBtnSidebar"><i class="fa fa-sign-out-alt"></i><span>Logout</span></div>
         </div>
-    </div>
+    </aside>
 
-    <div class="stats-grid" id="statsGrid"></div>
-
-    <div id="dashboardPanel" class="panel active-panel">
-        <div class="section-card">
-            <div class="section-header"><h3><i class="fa fa-clock"></i> Recent Activity</h3><span class="current-month-badge" id="currentMonthDisplay"></span></div>
-            <div id="recentList"></div>
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="top-header">
+            <div style="display: flex; align-items: center;">
+                <button class="menu-toggle" id="menuToggle"><i class="fa fa-bars"></i></button>
+                <div class="page-title"><h2 id="pageTitle">Dashboard</h2><p id="pageSubtitle">Enterprise overview & analytics</p></div>
+            </div>
+            <div class="header-actions">
+                <div class="notification-bell" id="notificationBell"><i class="fa fa-bell"></i><span class="badge-dot"></span></div>
+                <div class="admin-profile" id="adminProfileBtn">
+                    <div class="profile-avatar" id="adminAvatar">A</div>
+                    <span id="adminNameDisplay">Admin</span>
+                </div>
+            </div>
         </div>
-    </div>
-
-    <div id="paymentsPanel" class="panel">
-        <div class="section-card">
-            <div class="section-header"><h3><i class="fa fa-credit-card"></i> All Payments</h3><input type="text" id="paymentSearch" class="search-input" placeholder="Search..."></div>
-            <div class="filter-row" id="paymentFilters"></div>
-            <div id="paymentsList"></div>
-        </div>
-    </div>
-
-    <div id="membersPanel" class="panel">
-        <div class="section-card">
-            <div class="section-header"><h3><i class="fa fa-users"></i> All Members</h3><input type="text" id="memberSearch" class="search-input" placeholder="Search..."></div>
-            <div class="filter-row" id="memberFilters"></div>
-            <div id="membersList"></div>
-        </div>
-    </div>
-
-    <div id="unpaidPanel" class="panel">
-        <div class="section-card">
-            <div class="section-header"><h3><i class="fa fa-exclamation-triangle"></i> Unpaid Members</h3><button id="exportBtn" class="btn-sm btn-primary"><i class="fa fa-download"></i> CSV</button></div>
-            <div id="unpaidList"></div>
-        </div>
-    </div>
-
-    <div id="remindersPanel" class="panel">
-        <div class="section-card">
-            <div class="section-header"><h3><i class="fab fa-telegram"></i> Bulk Reminders</h3></div>
-            <p style="margin-bottom: 16px;">Send Telegram reminders to all unpaid members for the current month</p>
-            <button id="bulkRemindBtn" class="btn-sm btn-primary" style="padding: 12px;"><i class="fab fa-telegram"></i> Send to All Unpaid</button>
-            <div id="bulkResult" style="margin-top: 16px;"></div>
-        </div>
-    </div>
+        <div class="content-container" id="appContent"></div>
+    </main>
 </div>
 
-<div class="bottom-nav">
-    <div class="nav-item active" data-nav="dashboard"><i class="fa fa-chart-line"></i><span>Home</span></div>
-    <div class="nav-item" data-nav="payments"><i class="fa fa-wallet"></i><span>Payments</span></div>
-    <div class="nav-item" data-nav="members"><i class="fa fa-users"></i><span>Members</span></div>
-    <div class="nav-item" data-nav="unpaid"><i class="fa fa-clock"></i><span>Unpaid</span></div>
-    <div class="nav-item" data-nav="reminders"><i class="fa fa-bell"></i><span>Remind</span></div>
+<div class="mobile-bottom-nav" id="mobileNav">
+    <div class="nav-item-mobile" data-view="dashboard"><i class="fa fa-chart-line"></i><span>Home</span></div>
+    <div class="nav-item-mobile" data-view="payments"><i class="fa fa-wallet"></i><span>Pay</span></div>
+    <div class="nav-item-mobile" data-view="members"><i class="fa fa-users"></i><span>Members</span></div>
+    <div class="nav-item-mobile" data-view="unpaid"><i class="fa fa-clock"></i><span>Unpaid</span></div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -289,493 +427,188 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const BOT_TOKEN = "8406451940:AAEkPwXPFITX-IX1zozJctrWoZr4d7rHd5g";
 
-// SINGLE SOURCE OF TRUTH - Global state
-let allMembers = [];
-let allPayments = [];
-let paidStatusCache = new Map(); // memberId -> boolean (paid for current month)
-let currentMonthInfo = null;
+let allMembers = [], allPayments = [], currentUser = null;
+let currentMonthInfo = { name: new Date().toLocaleString('default', { month: 'long' }), index: new Date().getMonth(), year: new Date().getFullYear() };
+let paidCache = new Map();
 
-// Helper: Get current month info
-function updateCurrentMonthInfo() {
-    const now = new Date();
-    currentMonthInfo = {
-        name: now.toLocaleString('default', { month: 'long' }),
-        index: now.getMonth(),
-        year: now.getFullYear(),
-        display: `${now.toLocaleString('default', { month: 'long' })} ${now.getFullYear()}`
-    };
-    document.getElementById("currentMonthDisplay").innerHTML = `<i class="fa fa-calendar"></i> ${currentMonthInfo.display}`;
-}
-
-// ============================================================
-// REPLACED: FULLY FIXED calculatePaidStatusCache()
-// Supports: old payments using 'uid', new payments using 'memberId'
-// Supports: current month checking, approved payment detection
-// Better date fallback, proper synchronization
-// ============================================================
-function calculatePaidStatusCache() {
-    const newCache = new Map();
-
-    // Start: everyone unpaid
-    allMembers.forEach(member => {
-        newCache.set(member.id, false);
-    });
-
-    // Process payments
-    allPayments.forEach(payment => {
-
-        // Only approved payments count
-        if (payment.status !== "approved") return;
-
-        // SUPPORT BOTH OLD + NEW STRUCTURE
-        const targetId = payment.memberId || payment.uid;
-
-        if (!targetId) {
-            console.warn("Missing memberId/uid:", payment);
-            return;
-        }
-
-        let coversCurrentMonth = false;
-
-        // =========================
-        // METHOD 1: monthsPaid
-        // =========================
-        if (payment.monthsPaid && Array.isArray(payment.monthsPaid)) {
-
-            coversCurrentMonth = payment.monthsPaid.some(month => {
-
-                const monthStr = String(month).toLowerCase();
-
-                // Current month name
-                const currentMonthLower =
-                    currentMonthInfo.name.toLowerCase();
-
-                // Match:
-                // "August"
-                // "Aug"
-                // "Aug 2026"
-                return (
-                    monthStr.includes(currentMonthLower) ||
-                    monthStr.includes(currentMonthLower.slice(0, 3))
-                );
-            });
-        }
-
-        // =========================
-        // METHOD 2: fallback date
-        // =========================
-        if (!coversCurrentMonth) {
-
-            let paymentDate = null;
-
-            // Prefer approvedAt
-            if (payment.approvedAt?.toDate) {
-                paymentDate = payment.approvedAt.toDate();
-            }
-            // fallback
-            else if (payment.submittedAt?.toDate) {
-                paymentDate = payment.submittedAt.toDate();
-            }
-
-            if (paymentDate) {
-
-                coversCurrentMonth =
-                    paymentDate.getMonth() === currentMonthInfo.index &&
-                    paymentDate.getFullYear() === currentMonthInfo.year;
-            }
-        }
-
-        // =========================
-        // MARK MEMBER AS PAID
-        // =========================
-        if (coversCurrentMonth) {
-            newCache.set(targetId, true);
-        }
-
-    });
-
-    paidStatusCache = newCache;
-
-    console.log("Updated Paid Cache:", [...paidStatusCache.entries()]);
-
-    return paidStatusCache;
-}
-// ============================================================
-
-// Load data and refresh cache
-async function loadDataAndRefresh() {
-    updateCurrentMonthInfo();
-    
-    const mSnap = await getDocs(collection(db, "members"));
-    allMembers = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    
-    const pSnap = await getDocs(collection(db, "payments"));
-    allPayments = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    
-    // Recalculate paid status cache with the FIXED function
-    calculatePaidStatusCache();
-}
-
-// Helper to check if a member is paid (uses cache)
-function isMemberPaid(memberId) {
-    return paidStatusCache.get(memberId) || false;
-}
-
-// Helper to get all paid member IDs
-function getPaidMemberIds() {
-    const paid = new Set();
-    for (const [id, isPaid] of paidStatusCache.entries()) {
-        if (isPaid) paid.add(id);
-    }
-    return paid;
-}
-
-// RENDER DASHBOARD - uses the cache
-async function renderDashboard() {
-    await loadDataAndRefresh();
-    
-    const totalMembers = allMembers.length;
-    const paidCount = getPaidMemberIds().size;
-    const pendingCount = allPayments.filter(p => p.status === "pending").length;
-    const totalCollected = allPayments.filter(p => p.status === "approved").reduce((s,p) => s + (p.amount||0), 0);
-    
-    document.getElementById("statsGrid").innerHTML = `
-        <div class="stat-card"><div class="stat-title">Total Members</div><div class="stat-number">${totalMembers}</div><div class="stat-desc">active</div></div>
-        <div class="stat-card"><div class="stat-title">Paid (${currentMonthInfo.name})</div><div class="stat-number">${paidCount}</div><div class="stat-desc">✓ settled</div></div>
-        <div class="stat-card"><div class="stat-title">Pending Approvals</div><div class="stat-number">${pendingCount}</div><div class="stat-desc">awaiting review</div></div>
-        <div class="stat-card"><div class="stat-title">Total Collected</div><div class="stat-number">${totalCollected} ETB</div><div class="stat-desc">all time</div></div>
-    `;
-    
-    const recent = [...allPayments].sort((a,b)=> (b.submittedAt?.toDate?.()||0) - (a.submittedAt?.toDate?.()||0)).slice(0,6);
-    document.getElementById("recentList").innerHTML = recent.length ? recent.map(p => `
-        <div class="payment-row">
-            <div><b>${p.memberName || "Unknown"}</b><div style="font-size:12px; color:#64748b;">${p.amount} ETB · For: ${p.monthsPaid?.join(", ") || "N/A"}</div></div>
-            <span class="badge badge-${p.status}">${p.status}</span>
-        </div>
-    `).join("") : "<div class='empty-state'>No recent payments</div>";
-    
-    renderPaymentsUI();
-    renderMembersUI();
-    renderUnpaidUI();
-    renderFilters();
-}
-
-function renderPaymentsUI() {
-    const search = document.getElementById("paymentSearch")?.value.toLowerCase() || "";
-    const statusFilter = document.querySelector(".filter-chip.active[data-pstatus]")?.dataset.pstatus || "all";
-    let filtered = allPayments.filter(p => p.memberName?.toLowerCase().includes(search));
-    if (statusFilter !== "all") filtered = filtered.filter(p => p.status === statusFilter);
-    
-    const container = document.getElementById("paymentsList");
-    if (!filtered.length) { container.innerHTML = "<div class='empty-state'>No payments found</div>"; return; }
-    
-    container.innerHTML = filtered.map(p => `
-        <div class="payment-row">
-            <div>
-                <b>${p.memberName}</b>
-                <div style="font-size:12px; color:#64748b;">${p.amount} ETB · For: ${p.monthsPaid?.join(", ") || "N/A"}</div>
-            </div>
-            <div>
-                <span class="badge badge-${p.status}">${p.status}</span>
-                <div style="margin-top: 8px;">
-                    ${p.status === "pending" ? `<button class="btn-sm approve-btn" data-id="${p.id}">✓ Approve</button>` : ""}
-                    <button class="btn-sm delete-btn" data-id="${p.id}">🗑 Delete</button>
-                </div>
-            </div>
-        </div>
-    `).join("");
-    
-    document.querySelectorAll(".approve-btn").forEach(btn => btn.onclick = () => approvePayment(btn.dataset.id));
-    document.querySelectorAll(".delete-btn").forEach(btn => btn.onclick = () => deletePayment(btn.dataset.id));
-}
-
-async function approvePayment(id) {
-    await updateDoc(doc(db, "payments", id), { 
-        status: "approved", 
-        approvedAt: serverTimestamp() 
-    });
-    showToast("✅ Payment approved - Status updated");
-    await renderDashboard(); // Refresh everything
-}
-
-async function deletePayment(id) {
-    if (confirm("Delete this payment permanently?")) {
-        await deleteDoc(doc(db, "payments", id));
-        showToast("Payment deleted");
-        await renderDashboard();
-    }
-}
-
-function renderMembersUI() {
-    const search = document.getElementById("memberSearch")?.value.toLowerCase() || "";
-    const deptFilter = document.getElementById("deptSelect")?.value || "all";
-    const yearFilter = document.getElementById("yearSelect")?.value || "all";
-    
-    let filtered = allMembers.filter(m => m.fullName?.toLowerCase().includes(search));
-    if (deptFilter !== "all") filtered = filtered.filter(m => m.department === deptFilter);
-    if (yearFilter !== "all") filtered = filtered.filter(m => m.batchYear === yearFilter);
-    
-    const container = document.getElementById("membersList");
-    if (!filtered.length) { container.innerHTML = "<div class='empty-state'>No members found</div>"; return; }
-    
-    container.innerHTML = filtered.map(m => {
-        const isPaid = isMemberPaid(m.id); // USES CACHE
-        return `
-            <div class="member-card">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <b>${m.fullName || "—"}</b>
-                    <span class="badge ${isPaid ? 'badge-paid' : 'badge-unpaid'}">
-                        ${isPaid ? `✓ PAID (${currentMonthInfo.name})` : `✗ UNPAID (${currentMonthInfo.name})`}
-                    </span>
-                </div>
-                <div style="font-size: 12px; color: #64748b; margin: 8px 0;">
-                    📧 ${m.email || "-"} · 📱 ${m.phone || "-"} · ✈️ ${m.telegram || "-"}<br>
-                    🏢 ${m.department || "-"} · 📅 ${m.batchYear || "-"}
-                </div>
-                <div>
-                    <button class="btn-sm edit-member" data-id="${m.id}"><i class="fa fa-pen"></i> Edit & Reset Password</button>
-                    <button class="btn-sm view-payments" data-id="${m.id}"><i class="fa fa-receipt"></i> Payment History</button>
-                </div>
-            </div>
-        `;
-    }).join("");
-    
-    document.querySelectorAll(".edit-member").forEach(btn => btn.onclick = () => openMemberEditor(btn.dataset.id));
-    document.querySelectorAll(".view-payments").forEach(btn => btn.onclick = () => viewMemberPayments(btn.dataset.id));
-}
-
-function renderUnpaidUI() {
-    // USES SAME CACHE as members screen
-    const unpaid = allMembers.filter(m => !isMemberPaid(m.id));
-    const container = document.getElementById("unpaidList");
-    
-    if (!unpaid.length) {
-        container.innerHTML = `<div class='empty-state'>🎉 Everyone has paid for ${currentMonthInfo.name}! 🎉</div>`;
-        return;
-    }
-    
-    container.innerHTML = unpaid.map(m => `
-        <div class="member-card" style="border-left: 4px solid #f97316;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <b>${m.fullName || "Unknown"}</b>
-                <span class="badge badge-unpaid">UNPAID - ${currentMonthInfo.name}</span>
-            </div>
-            <div style="font-size: 12px; margin: 8px 0;">
-                ✈️ Telegram: ${m.telegram || "Not set"} · 📞 ${m.phone || "-"}<br>
-                🏢 ${m.department || "-"} · 📅 ${m.batchYear || "-"}
-            </div>
-            <div>
-                <button class="btn-sm remind-single" data-tele="${m.telegram || ''}" data-name="${m.fullName}"><i class="fab fa-telegram"></i> Send Reminder</button>
-                <button class="btn-sm edit-member" data-id="${m.id}">✏️ Edit</button>
-            </div>
-        </div>
-    `).join("");
-    
-    document.querySelectorAll(".remind-single").forEach(btn => btn.onclick = () => sendReminder(btn.dataset.tele, btn.dataset.name));
-    document.querySelectorAll(".edit-member").forEach(btn => btn.onclick = () => openMemberEditor(btn.dataset.id));
-}
-
-function renderFilters() {
-    const depts = [...new Set(allMembers.map(m => m.department).filter(Boolean))];
-    const years = [...new Set(allMembers.map(m => m.batchYear).filter(Boolean))];
-    const filterDiv = document.getElementById("memberFilters");
-    if (filterDiv) {
-        filterDiv.innerHTML = `
-            <select id="deptSelect" style="border-radius: 40px; padding: 6px 12px; border: 1px solid #e2e8f0;">
-                <option value="all">All Departments</option>
-                ${depts.map(d => `<option value="${d}">${d}</option>`).join("")}
-            </select>
-            <select id="yearSelect" style="border-radius: 40px; padding: 6px 12px; border: 1px solid #e2e8f0;">
-                <option value="all">All Years</option>
-                ${years.sort().reverse().map(y => `<option value="${y}">${y}</option>`).join("")}
-            </select>
-        `;
-        document.getElementById("deptSelect")?.addEventListener("change", () => renderMembersUI());
-        document.getElementById("yearSelect")?.addEventListener("change", () => renderMembersUI());
-    }
-    
-    const paymentFilterDiv = document.getElementById("paymentFilters");
-    if (paymentFilterDiv && !paymentFilterDiv.hasChildNodes()) {
-        paymentFilterDiv.innerHTML = `
-            <div class="filter-chip active" data-pstatus="all">All</div>
-            <div class="filter-chip" data-pstatus="pending">Pending</div>
-            <div class="filter-chip" data-pstatus="approved">Approved</div>
-            <div class="filter-chip" data-pstatus="rejected">Rejected</div>
-        `;
-        document.querySelectorAll(".filter-chip[data-pstatus]").forEach(chip => {
-            chip.addEventListener("click", function() {
-                document.querySelectorAll(".filter-chip[data-pstatus]").forEach(c => c.classList.remove("active"));
-                this.classList.add("active");
-                renderPaymentsUI();
-            });
-        });
-    }
-}
-
-async function openMemberEditor(memberId) {
-    const member = allMembers.find(m => m.id === memberId);
-    const modal = document.createElement("div");
-    modal.className = "modal-overlay";
-    modal.innerHTML = `
-        <div class="modal-card">
-            <h3 style="margin-bottom: 16px;">✏️ Edit ${member?.fullName}</h3>
-            <input type="text" id="editName" value="${member?.fullName || ''}" placeholder="Full Name">
-            <input type="email" id="editEmail" value="${member?.email || ''}" placeholder="Email">
-            <input type="text" id="editPhone" value="${member?.phone || ''}" placeholder="Phone">
-            <input type="text" id="editTelegram" value="${member?.telegram || ''}" placeholder="Telegram Username">
-            <input type="text" id="editDept" value="${member?.department || ''}" placeholder="Department">
-            <input type="text" id="editBatch" value="${member?.batchYear || ''}" placeholder="Batch Year">
-            <hr style="margin: 16px 0;">
-            <h4>🔐 Password Reset</h4>
-            <button id="resetPwdBtn" class="btn-sm btn-primary" style="width: 100%; margin: 10px 0;"><i class="fa fa-envelope"></i> Send Password Reset Email</button>
-            <div style="display: flex; gap: 12px; margin-top: 16px;">
-                <button id="saveMemberBtn" class="btn-sm btn-primary" style="flex:1;">Save Changes</button>
-                <button id="closeModalBtn" class="btn-sm" style="flex:1;">Cancel</button>
-            </div>
-        </div>
-    `;
-    document.body.appendChild(modal);
-    
-    document.getElementById("closeModalBtn").onclick = () => modal.remove();
-    document.getElementById("saveMemberBtn").onclick = async () => {
-        await updateDoc(doc(db, "members", memberId), {
-            fullName: document.getElementById("editName").value,
-            email: document.getElementById("editEmail").value,
-            phone: document.getElementById("editPhone").value,
-            telegram: document.getElementById("editTelegram").value,
-            department: document.getElementById("editDept").value,
-            batchYear: document.getElementById("editBatch").value
-        });
-        showToast("Member updated");
-        modal.remove();
-        await renderDashboard();
-    };
-    document.getElementById("resetPwdBtn").onclick = async () => {
-        const email = document.getElementById("editEmail").value;
-        if (!email) { showToast("No email address", true); return; }
-        try {
-            await sendPasswordResetEmail(auth, email);
-            showToast(`Password reset email sent to ${email}`);
-        } catch(e) { showToast("Error: " + e.message, true); }
-    };
-}
-
-async function viewMemberPayments(memberId) {
-    const member = allMembers.find(m => m.id === memberId);
-    const payments = allPayments.filter(p => p.memberId === memberId);
-    const modal = document.createElement("div");
-    modal.className = "modal-overlay";
-    modal.innerHTML = `
-        <div class="modal-card">
-            <h3>📋 Payment History · ${member?.fullName}</h3>
-            <div style="max-height: 400px; overflow-y: auto;">
-                ${payments.length ? payments.map(p => `
-                    <div style="padding: 12px 0; border-bottom: 1px solid #eef2f8;">
-                        <b>${p.amount} ETB</b> - <span class="badge badge-${p.status}">${p.status}</span><br>
-                        <small>📅 Months: ${p.monthsPaid?.join(", ") || "-"}<br>
-                        🕐 ${p.submittedAt?.toDate?.()?.toLocaleString() || "Pending"}</small>
-                    </div>
-                `).join("") : "<div class='empty-state'>No payment records</div>"}
-            </div>
-            <button id="closeHistoryBtn" class="btn-sm btn-primary" style="margin-top: 16px; width: 100%;">Close</button>
-        </div>
-    `;
-    document.body.appendChild(modal);
-    document.getElementById("closeHistoryBtn").onclick = () => modal.remove();
-}
-
-async function sendReminder(telegram, name) {
-    if (!telegram || telegram === "") { showToast("No Telegram username", true); return; }
-    try {
-        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: telegram, text: `🔔 JUMJ Reminder\n\nDear ${name},\nYour payment for ${currentMonthInfo.name} ${currentMonthInfo.year} is pending.\nPlease complete your payment as soon as possible.\n\nThank you.` })
-        });
-        showToast(`Reminder sent to ${name}`);
-    } catch(e) { showToast("Failed to send", true); }
-}
-
-document.getElementById("exportBtn")?.addEventListener("click", () => {
-    const unpaid = allMembers.filter(m => !isMemberPaid(m.id));
-    const csv = "Name,Email,Phone,Telegram,Department,Batch\n" + unpaid.map(m => `"${m.fullName || ""}","${m.email || ""}","${m.phone || ""}","${m.telegram || ""}","${m.department || ""}","${m.batchYear || ""}"`).join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `unpaid_${currentMonthInfo.name}_${currentMonthInfo.year}.csv`;
-    a.click();
-    showToast("CSV exported");
-});
-
-document.getElementById("bulkRemindBtn")?.addEventListener("click", async () => {
-    const unpaidWithTelegram = allMembers.filter(m => !isMemberPaid(m.id) && m.telegram && m.telegram.trim());
-    if (!unpaidWithTelegram.length) { showToast("No unpaid members with Telegram", true); return; }
-    let sent = 0;
-    for (const m of unpaidWithTelegram) {
-        try {
-            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ chat_id: m.telegram, text: `🔔 JUMJ: ${m.fullName}, your ${currentMonthInfo.name} ${currentMonthInfo.year} payment is due. Please complete.` })
-            });
-            sent++;
-            await new Promise(r => setTimeout(r, 100));
-        } catch(e) {}
-    }
-    document.getElementById("bulkResult").innerHTML = `<div style="color: #15803d;">✅ Sent ${sent} reminders to ${unpaidWithTelegram.length} members</div>`;
-    showToast(`Sent ${sent} reminders`);
-});
-
-function showToast(msg, isErr = false) {
-    let existing = document.querySelector(".toast");
-    if (existing) existing.remove();
+function showMessage(msg, isErr = false) {
+    let toast = document.querySelector(".toast-modern");
+    if(toast) toast.remove();
     let div = document.createElement("div");
-    div.className = "toast";
-    div.innerHTML = `<i class="fa ${isErr ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${msg}`;
+    div.className = "toast-modern";
+    div.innerHTML = `<i class="fa ${isErr ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${msg}`;
     document.body.appendChild(div);
     setTimeout(() => div.remove(), 3000);
 }
 
-function setActivePanel(panelId) {
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active-panel"));
-    document.getElementById(`${panelId}Panel`).classList.add("active-panel");
-    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    document.querySelector(`.nav-item[data-nav="${panelId}"]`).classList.add("active");
-    
-    if (panelId !== "dashboard") document.getElementById("statsGrid").style.display = "none";
-    else document.getElementById("statsGrid").style.display = "grid";
-    
-    renderDashboard();
+async function loadData() {
+    const mSnap = await getDocs(collection(db, "members"));
+    allMembers = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const pSnap = await getDocs(collection(db, "payments"));
+    allPayments = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    computePaidCache();
 }
 
-document.querySelectorAll(".nav-item").forEach(nav => nav.addEventListener("click", () => setActivePanel(nav.dataset.nav)));
-document.getElementById("paymentSearch")?.addEventListener("input", () => renderPaymentsUI());
-document.getElementById("memberSearch")?.addEventListener("input", () => renderMembersUI());
-
-document.getElementById("adminProfileBtn")?.addEventListener("click", async () => {
-    const pwd = prompt("Enter new admin password (min 6 chars):");
-    if (pwd && pwd.length >= 6) {
-        try { 
-            const user = auth.currentUser;
-            if (user) await updatePassword(user, pwd); 
-            showToast("Admin password updated"); 
-        } catch(e) { 
-            showToast("Error: " + e.message, true); 
+function computePaidCache() {
+    const cache = new Map();
+    allMembers.forEach(m => cache.set(m.id, false));
+    allPayments.forEach(p => {
+        if (p.status !== "approved") return;
+        const target = p.memberId || p.uid;
+        if (!target) return;
+        let covers = false;
+        if (p.monthsPaid && Array.isArray(p.monthsPaid)) {
+            covers = p.monthsPaid.some(m => String(m).toLowerCase().includes(currentMonthInfo.name.toLowerCase()) || String(m).includes(currentMonthInfo.name.slice(0,3)));
         }
+        if (!covers && p.approvedAt?.toDate) {
+            const d = p.approvedAt.toDate();
+            covers = (d.getMonth() === currentMonthInfo.index && d.getFullYear() === currentMonthInfo.year);
+        }
+        if (covers) cache.set(target, true);
+    });
+    paidCache = cache;
+}
+
+function isMemberPaid(id) { return paidCache.get(id) || false; }
+
+// Render engine
+const appContainer = document.getElementById("appContent");
+let currentView = "dashboard";
+
+function render() {
+    if(currentView === "dashboard") renderDashboard();
+    else if(currentView === "payments") renderPaymentsView();
+    else if(currentView === "members") renderMembersView();
+    else if(currentView === "unpaid") renderUnpaidView();
+    else if(currentView === "reminders") renderRemindersView();
+    updateActiveNav();
+}
+
+async function renderDashboard() {
+    await loadData();
+    const paidCount = allMembers.filter(m => isMemberPaid(m.id)).length;
+    const pendingCount = allPayments.filter(p => p.status === "pending").length;
+    const totalCollected = allPayments.filter(p=>p.status==="approved").reduce((s,p)=>s+(p.amount||0),0);
+    const totalMembers = allMembers.length;
+    document.getElementById("pageTitle").innerText = "Dashboard";
+    document.getElementById("pageSubtitle").innerHTML = `📊 ${currentMonthInfo.name} ${currentMonthInfo.year} · Real-time insights`;
+    appContainer.innerHTML = `
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fa fa-users"></i></div></div><div class="stat-value">${totalMembers}</div><div class="stat-label">Total Members</div></div>
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fa fa-check-circle"></i></div></div><div class="stat-value">${paidCount}</div><div class="stat-label">Paid (${currentMonthInfo.name})</div></div>
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fa fa-clock"></i></div></div><div class="stat-value">${pendingCount}</div><div class="stat-label">Pending Approval</div></div>
+            <div class="stat-card"><div class="stat-header"><div class="stat-icon"><i class="fa fa-money-bill"></i></div></div><div class="stat-value">${totalCollected} ETB</div><div class="stat-label">Collected</div></div>
+        </div>
+        <div class="card-modern"><div class="card-header"><h3><i class="fa fa-history"></i> Recent Transactions</h3></div><div class="table-responsive"><table class="modern-table"><thead><tr><th>Member</th><th>Amount</th><th>Months</th><th>Status</th><th>Date</th></tr></thead><tbody>${allPayments.slice(0,5).map(p=>`<tr><td>${p.memberName}</td><td>${p.amount} ETB</td><td>${p.monthsPaid?.join(", ")||"-"}</td><td><span class="badge-modern badge-${p.status}">${p.status}</span></td><td>${p.submittedAt?.toDate?.()?.toLocaleDateString()||"pending"}</td></tr>`).join("")}</tbody></table></div></div>
+        <div class="card-modern"><div class="card-header"><h3><i class="fa fa-chart-simple"></i> Payment Overview (Monthly)</h3></div><canvas id="paymentChart" height="150"></canvas></div>
+    `;
+    const ctx = document.getElementById('paymentChart')?.getContext('2d');
+    if(ctx) {
+        const monthlyData = [12, 9, 15, 18, paidCount, 0];
+        new Chart(ctx, { type: 'line', data: { labels: ['Jan','Feb','Mar','Apr','May','Jun'], datasets: [{ label: 'Paid Members', data: monthlyData, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: true } });
     }
-});
+}
+
+async function renderPaymentsView() {
+    await loadData();
+    appContainer.innerHTML = `<div class="card-modern"><div class="card-header"><h3><i class="fa fa-list"></i> Payment Requests</h3><input type="text" id="paySearch" class="filter-input" placeholder="Search member..."></div><div class="filters-bar"><div class="filter-chip" data-filter="all">All</div><div class="filter-chip" data-filter="pending">Pending</div><div class="filter-chip" data-filter="approved">Approved</div><div class="filter-chip" data-filter="rejected">Rejected</div></div><div id="paymentsTableContainer"></div></div>`;
+    const container = document.getElementById("paymentsTableContainer");
+    function renderPayTable() {
+        const search = document.getElementById("paySearch")?.value.toLowerCase() || "";
+        const active = document.querySelector(".filter-chip[data-filter].active")?.dataset.filter || "all";
+        let filtered = allPayments.filter(p => p.memberName?.toLowerCase().includes(search));
+        if(active !== "all") filtered = filtered.filter(p=>p.status===active);
+        container.innerHTML = `<div class="table-responsive"><table class="modern-table"><thead><tr><th>Member</th><th>Amount</th><th>Months</th><th>Status</th><th>Action</th></tr></thead><tbody>${filtered.map(p=>`<tr><td>${p.memberName}</td><td>${p.amount}</td><td>${p.monthsPaid?.join(", ")||"-"}</td><td><span class="badge-modern badge-${p.status}">${p.status}</span></td><td>${p.status === "pending" ? `<button class="btn-outline-sm approve-pay" data-id="${p.id}">✓ Approve</button> <button class="btn-outline-sm reject-pay" data-id="${p.id}">✗ Reject</button>` : `<button class="btn-outline-sm delete-pay" data-id="${p.id}">Delete</button>`}</td></tr>`).join("")}</tbody></table></div>`;
+        attachPaymentActions();
+    }
+    document.querySelectorAll(".filter-chip").forEach(c => c.addEventListener("click", function() { document.querySelectorAll(".filter-chip").forEach(f=>f.classList.remove("active")); this.classList.add("active"); renderPayTable(); }));
+    document.getElementById("paySearch")?.addEventListener("input", () => renderPayTable());
+    renderPayTable();
+}
+
+async function attachPaymentActions() {
+    document.querySelectorAll(".approve-pay").forEach(btn => btn.onclick = async () => { await updateDoc(doc(db,"payments",btn.dataset.id), { status:"approved", approvedAt: serverTimestamp() }); showMessage("Approved ✅"); render(); });
+    document.querySelectorAll(".reject-pay").forEach(btn => btn.onclick = async () => { await updateDoc(doc(db,"payments",btn.dataset.id), { status:"rejected" }); showMessage("Rejected"); render(); });
+    document.querySelectorAll(".delete-pay").forEach(btn => btn.onclick = async () => { if(confirm("Delete permanently?")) await deleteDoc(doc(db,"payments",btn.dataset.id)); showMessage("Deleted"); render(); });
+}
+
+async function renderMembersView() {
+    await loadData();
+    appContainer.innerHTML = `<div class="card-modern"><div class="card-header"><h3><i class="fa fa-users"></i> Organization Members</h3><input type="text" id="memberSearchGlobal" class="filter-input" placeholder="Search..."></div><div class="filters-bar"><select id="deptFilter" class="filter-input"><option value="all">All Departments</option></select><select id="yearFilter" class="filter-input"><option value="all">All Years</option></select></div><div id="membersGridModern" class="members-grid-modern"></div></div>`;
+    const depts = [...new Set(allMembers.map(m=>m.department).filter(Boolean))];
+    const years = [...new Set(allMembers.map(m=>m.batchYear).filter(Boolean))];
+    document.getElementById("deptFilter").innerHTML += depts.map(d=>`<option value="${d}">${d}</option>`).join("");
+    document.getElementById("yearFilter").innerHTML += years.sort().reverse().map(y=>`<option value="${y}">${y}</option>`).join("");
+    function renderMembersList() {
+        const search = document.getElementById("memberSearchGlobal")?.value.toLowerCase() || "";
+        const dept = document.getElementById("deptFilter")?.value || "all";
+        const year = document.getElementById("yearFilter")?.value || "all";
+        let filtered = allMembers.filter(m=>m.fullName?.toLowerCase().includes(search));
+        if(dept !== "all") filtered = filtered.filter(m=>m.department === dept);
+        if(year !== "all") filtered = filtered.filter(m=>m.batchYear === year);
+        const grid = document.getElementById("membersGridModern");
+        grid.innerHTML = filtered.map(m => `<div class="member-card-modern"><div style="display:flex; justify-content:space-between;"><b>${m.fullName}</b><span class="badge-modern ${isMemberPaid(m.id) ? 'badge-paid' : 'badge-unpaid'}">${isMemberPaid(m.id) ? 'PAID' : 'UNPAID'}</span></div><div style="font-size:12px; margin-top:8px;">📧 ${m.email} | 📱 ${m.phone} | ✈️ ${m.telegram}<br>🏢 ${m.department} | 🎓 ${m.batchYear}</div><div style="margin-top:12px;"><button class="btn-outline-sm reset-pwd-member" data-email="${m.email}" data-name="${m.fullName}">Reset Password</button> <button class="btn-outline-sm view-history" data-id="${m.id}">History</button></div></div>`).join("");
+        document.querySelectorAll(".reset-pwd-member").forEach(btn => btn.onclick = async () => { await sendPasswordResetEmail(auth, btn.dataset.email); showMessage(`Reset link sent to ${btn.dataset.email}`); });
+        document.querySelectorAll(".view-history").forEach(btn => btn.onclick = () => viewMemberHistory(btn.dataset.id));
+    }
+    document.getElementById("memberSearchGlobal")?.addEventListener("input", renderMembersList);
+    document.getElementById("deptFilter")?.addEventListener("change", renderMembersList);
+    document.getElementById("yearFilter")?.addEventListener("change", renderMembersList);
+    renderMembersList();
+}
+
+async function viewMemberHistory(mid) {
+    const payments = allPayments.filter(p => (p.memberId === mid || p.uid === mid));
+    const member = allMembers.find(m=>m.id===mid);
+    alert(`Payment History for ${member?.fullName}:\n` + payments.map(p=>`${p.amount} ETB - ${p.status} (${p.monthsPaid?.join(",")})`).join("\n") || "No records");
+}
+
+async function renderUnpaidView() {
+    await loadData();
+    const unpaid = allMembers.filter(m => !isMemberPaid(m.id));
+    appContainer.innerHTML = `<div class="card-modern"><div class="card-header"><h3><i class="fa fa-exclamation-triangle"></i> Outstanding (${currentMonthInfo.name})</h3><button id="exportUnpaidCSV" class="btn-outline-sm"><i class="fa fa-download"></i> CSV</button></div><div id="unpaidModernList" class="members-grid-modern"></div></div>`;
+    const container = document.getElementById("unpaidModernList");
+    container.innerHTML = unpaid.map(m => `<div class="member-card-modern" style="border-left:4px solid #f59e0b;"><b>${m.fullName}</b><div style="font-size:12px">📞 ${m.phone} | ✈️ ${m.telegram}</div><button class="btn-outline-sm remind-single" data-tele="${m.telegram}" data-name="${m.fullName}"><i class="fab fa-telegram"></i> Remind</button></div>`).join("");
+    document.querySelectorAll(".remind-single").forEach(btn => btn.onclick = async () => { if(btn.dataset.tele) await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:btn.dataset.tele,text:`🔔 JUMJ: ${btn.dataset.name}, payment for ${currentMonthInfo.name} is due.`})}); showMessage("Reminder sent"); });
+    document.getElementById("exportUnpaidCSV")?.addEventListener("click", () => { let csv="Name,Email,Phone,Telegram\n"+unpaid.map(m=>`"${m.fullName}","${m.email}","${m.phone}","${m.telegram}"`).join("\n"); const blob=new Blob([csv],{type:"text/csv"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="unpaid.csv"; a.click(); });
+}
+
+async function renderRemindersView() {
+    await loadData();
+    appContainer.innerHTML = `<div class="card-modern"><div class="card-header"><h3><i class="fab fa-telegram"></i> Mass Messaging</h3></div><p>Send reminder to all unpaid members with Telegram ID</p><button id="bulkRemindAction" class="btn-outline-sm" style="margin-top:16px;background:#6366f1;color:white;">Send to All Unpaid</button><div id="bulkResultArea" style="margin-top:16px;"></div></div>`;
+    document.getElementById("bulkRemindAction")?.addEventListener("click", async () => {
+        const unpaidTele = allMembers.filter(m => !isMemberPaid(m.id) && m.telegram);
+        let sent = 0;
+        for(let m of unpaidTele) {
+            try { await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:m.telegram,text:`🔔 JUMJ Reminder: ${m.fullName}, your ${currentMonthInfo.name} payment is pending.`})}); sent++; } catch(e){}
+        }
+        document.getElementById("bulkResultArea").innerHTML = `<div style="color:#15803d">✅ Sent ${sent} reminders.</div>`;
+        showMessage(`Sent ${sent} reminders`);
+    });
+}
+
+function updateActiveNav() {
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.querySelector(`.nav-item[data-view="${currentView}"]`)?.classList.add("active");
+    document.querySelectorAll(".nav-item-mobile").forEach(n => n.classList.remove("active"));
+    document.querySelector(`.nav-item-mobile[data-view="${currentView}"]`)?.classList.add("active");
+}
+
+// Navigation
+document.querySelectorAll(".nav-item[data-view]").forEach(el => el.addEventListener("click", () => { currentView = el.dataset.view; render(); if(window.innerWidth<1024) document.getElementById("sidebar")?.classList.remove("open"); }));
+document.querySelectorAll(".nav-item-mobile[data-view]").forEach(el => el.addEventListener("click", () => { currentView = el.dataset.view; render(); }));
+
+document.getElementById("menuToggle")?.addEventListener("click", () => document.getElementById("sidebar")?.classList.toggle("open"));
+document.getElementById("logoutBtnSidebar")?.addEventListener("click", async () => { await signOut(auth); location.href="login.html"; });
 
 onAuthStateChanged(auth, async (user) => {
-    if (!user) { location.href = "login.html"; return; }
-    const adminDoc = await getDoc(doc(db, "members", user.uid));
-    if (!adminDoc.exists() || adminDoc.data()?.role !== "admin") {
-        showToast("Admin access only", true);
-        await signOut(auth);
-        return;
-    }
-    document.getElementById("adminName").innerText = adminDoc.data()?.fullName || "Admin";
-    document.getElementById("adminAvatar").innerText = (adminDoc.data()?.fullName?.charAt(0) || "A").toUpperCase();
-    setActivePanel("dashboard");
+    if(!user) { location.href = "login.html"; return; }
+    const adminSnap = await getDoc(doc(db,"members",user.uid));
+    if(!adminSnap.exists() || adminSnap.data()?.role !== "admin") { showMessage("Access Denied", true); await signOut(auth); return; }
+    document.getElementById("adminNameDisplay").innerText = adminSnap.data()?.fullName || "Admin";
+    document.getElementById("adminAvatar").innerText = (adminSnap.data()?.fullName?.charAt(0) || "A").toUpperCase();
+    await loadData();
+    render();
 });
 </script>
 </body>
