@@ -1,11 +1,8 @@
-// nav.js - Unified Navigation for JUMJ Admin Dashboard
-// Sidebar appears ONLY on desktop (width > 768px)
-// Bottom navigation appears ONLY on mobile (width ≤ 768px)
+// nav.js - Modern Sidebar Only (No Bottom Navigation)
+// Works on both mobile and desktop with hamburger menu and X button
 // INCLUDES: Payments, Members, Unpaid, Reminders pages
 
-// Navigation configuration
 const NAV_CONFIG = {
-    // Define all pages with their routes
     pages: {
         payments: {
             name: 'Payments',
@@ -33,149 +30,73 @@ const NAV_CONFIG = {
         }
     },
     
-    // Current active page (set from window location)
     currentPage: null,
     isMobile: window.innerWidth <= 768,
     
-    // Initialize navigation
     init() {
         this.detectCurrentPage();
         this.createSidebar();
-        this.createBottomNav();
         this.createMobileMenuToggle();
         this.setupEventListeners();
         this.updatePageTitle();
         this.handleResize();
-        this.addGlobalPadding();
+        this.addGlobalStyles();
         
-        // Listen for window resize
         window.addEventListener('resize', () => this.handleResize());
-        
-        // Listen for modal open/close to adjust z-index
-        this.setupModalObservers();
     },
     
-    // Add global padding to body to prevent content from hiding under bottom nav
-    addGlobalPadding() {
-        if (!document.getElementById('bottomNavPaddingStyles')) {
-            const styles = document.createElement('style');
-            styles.id = 'bottomNavPaddingStyles';
-            styles.textContent = `
-                /* Global padding for bottom navigation on mobile */
-                @media (max-width: 768px) {
-                    body {
-                        padding-bottom: 80px !important;
-                    }
-                    
-                    /* Make sure modals appear ABOVE bottom navigation */
-                    .modal-overlay,
-                    .modal-overlay-modern,
-                    .success-screen,
-                    [class*="modal"],
-                    [id*="Modal"] {
-                        z-index: 10000 !important;
-                    }
-                    
-                    /* Ensure bottom nav doesn't cover modal content */
-                    .bottom-nav-modern {
-                        z-index: 999;
-                    }
-                    
-                    /* Add extra padding to scrollable containers */
-                    .modal-body,
-                    .history-list,
-                    .members-grid {
-                        padding-bottom: 20px;
-                    }
+    addGlobalStyles() {
+        if (document.getElementById('navGlobalStyles')) return;
+        
+        const styles = document.createElement('style');
+        styles.id = 'navGlobalStyles';
+        styles.textContent = `
+            /* Reset body padding and margins */
+            body {
+                margin: 0;
+                padding: 0 !important;
+                transition: padding-left 0.3s ease;
+                min-height: 100vh;
+            }
+            
+            /* Adjust main content for sidebar on desktop */
+            @media (min-width: 769px) {
+                body {
+                    padding-left: 280px !important;
                 }
-            `;
-            document.head.appendChild(styles);
-        }
-    },
-    
-    // Setup observers to adjust z-index when modals open/close
-    setupModalObservers() {
-        // Watch for dynamically added modals
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                mutation.addedNodes.forEach((node) => {
-                    if (node.nodeType === 1) {
-                        // Check if added node is a modal or contains modal
-                        if (node.classList && (
-                            node.classList.contains('modal-overlay') ||
-                            node.classList.contains('modal-overlay-modern') ||
-                            node.classList.contains('success-screen') ||
-                            node.id === 'editModal' ||
-                            node.id === 'historyModal' ||
-                            node.id === 'testModal'
-                        )) {
-                            // Ensure modal has high z-index
-                            node.style.zIndex = '10001';
-                            
-                            // Also ensure bottom nav is lower
-                            const bottomNav = document.getElementById('bottomNavModern');
-                            if (bottomNav) bottomNav.style.zIndex = '999';
-                        }
-                    }
-                });
-            });
-        });
-        
-        observer.observe(document.body, { childList: true, subtree: true });
-    },
-    
-    handleResize() {
-        this.isMobile = window.innerWidth <= 768;
-        const sidebar = document.getElementById('modernSidebar');
-        const bottomNav = document.getElementById('bottomNavModern');
-        const mobileToggle = document.getElementById('mobileMenuToggle');
-        
-        if (this.isMobile) {
-            // Mobile mode: hide sidebar by default, show bottom nav
-            if (sidebar) {
-                sidebar.classList.add('mobile-mode');
-                sidebar.classList.remove('collapsed');
-            }
-            if (bottomNav) {
-                bottomNav.style.display = 'flex';
-                bottomNav.style.zIndex = '999';
-            }
-            if (mobileToggle) mobileToggle.style.display = 'flex';
-            document.body.classList.remove('sidebar-collapsed');
-            document.body.style.paddingLeft = '0';
-            document.body.style.paddingBottom = '80px';
-        } else {
-            // Desktop mode: show sidebar, hide bottom nav
-            if (sidebar) {
-                sidebar.classList.remove('mobile-mode');
-                sidebar.classList.remove('mobile-open');
-            }
-            if (bottomNav) bottomNav.style.display = 'none';
-            if (mobileToggle) mobileToggle.style.display = 'none';
-            document.body.style.paddingBottom = '0';
-            
-            // Restore sidebar collapsed state from localStorage
-            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
-            if (isCollapsed) {
-                sidebar?.classList.add('collapsed');
-                document.body.classList.add('sidebar-collapsed');
-                document.body.style.paddingLeft = '80px';
-            } else {
-                document.body.style.paddingLeft = '280px';
+                body.sidebar-collapsed {
+                    padding-left: 80px !important;
+                }
             }
             
-            // Remove overlay
-            const overlay = document.getElementById('sidebarOverlay');
-            if (overlay) overlay.classList.remove('show');
-        }
+            @media (max-width: 768px) {
+                body {
+                    padding-left: 0 !important;
+                }
+            }
+            
+            /* Make sure modals appear above sidebar */
+            .modal-overlay,
+            .modal-overlay-modern,
+            .success-screen,
+            [id*="Modal"],
+            [class*="modal"] {
+                z-index: 10000 !important;
+            }
+            
+            /* Toast notifications should be above sidebar */
+            .toast, .toast-container {
+                z-index: 10001 !important;
+            }
+        `;
+        document.head.appendChild(styles);
     },
     
-    // Detect which page we're on
     detectCurrentPage() {
         const path = window.location.pathname;
         const fileName = path.split('/').pop();
         
-        if (fileName.includes('payments') || fileName === '' || fileName === 'index.html') {
+        if (fileName.includes('admin') || fileName.includes('payments') || fileName === '' || fileName === 'index.html') {
             this.currentPage = 'payments';
         } else if (fileName.includes('members')) {
             this.currentPage = 'members';
@@ -188,9 +109,39 @@ const NAV_CONFIG = {
         }
     },
     
-    // Create sidebar navigation (DESKTOP ONLY)
+    handleResize() {
+        this.isMobile = window.innerWidth <= 768;
+        const sidebar = document.getElementById('modernSidebar');
+        
+        if (!this.isMobile) {
+            // Desktop: auto-show sidebar, close mobile overlay if open
+            if (sidebar) {
+                sidebar.classList.remove('mobile-open');
+                sidebar.style.transform = '';
+            }
+            const overlay = document.getElementById('sidebarOverlay');
+            if (overlay) overlay.classList.remove('show');
+            document.body.style.overflow = '';
+            
+            // Restore collapsed state from localStorage (desktop only)
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                sidebar?.classList.add('collapsed');
+                document.body.classList.add('sidebar-collapsed');
+            } else {
+                sidebar?.classList.remove('collapsed');
+                document.body.classList.remove('sidebar-collapsed');
+            }
+        } else {
+            // Mobile: ensure sidebar starts hidden
+            if (sidebar) {
+                sidebar.classList.remove('mobile-open');
+                sidebar.classList.remove('collapsed');
+            }
+        }
+    },
+    
     createSidebar() {
-        // Check if sidebar already exists
         if (document.getElementById('modernSidebar')) return;
         
         const sidebar = document.createElement('aside');
@@ -206,15 +157,19 @@ const NAV_CONFIG = {
                         <p>Admin Portal</p>
                     </div>
                 </div>
-                <button class="sidebar-toggle" id="sidebarToggle">
-                    <i class="fa fa-chevron-left"></i>
-                </button>
+                <div class="sidebar-buttons">
+                    <button class="sidebar-toggle" id="sidebarToggle" title="Collapse/Expand">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <button class="sidebar-close" id="sidebarCloseBtn" title="Close Menu">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
             </div>
             <nav class="sidebar-nav">
                 <a href="admin.html" class="nav-link ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
                     <i class="fa fa-credit-card"></i>
                     <span>Payments</span>
-                    <span class="nav-badge" id="pendingBadge">0</span>
                 </a>
                 <a href="members.html" class="nav-link ${this.currentPage === 'members' ? 'active' : ''}" data-page="members">
                     <i class="fa fa-users"></i>
@@ -223,7 +178,6 @@ const NAV_CONFIG = {
                 <a href="unpaid.html" class="nav-link ${this.currentPage === 'unpaid' ? 'active' : ''}" data-page="unpaid">
                     <i class="fa fa-exclamation-triangle"></i>
                     <span>Unpaid</span>
-                    <span class="nav-badge warning" id="unpaidBadge">0</span>
                 </a>
                 <a href="reminders.html" class="nav-link ${this.currentPage === 'reminders' ? 'active' : ''}" data-page="reminders">
                     <i class="fa fa-bell"></i>
@@ -245,21 +199,17 @@ const NAV_CONFIG = {
             </div>
         `;
         
-        // Insert sidebar at the beginning of body
         document.body.insertBefore(sidebar, document.body.firstChild);
-        
-        // Add sidebar styles
         this.addSidebarStyles();
     },
     
-    // Add sidebar CSS
     addSidebarStyles() {
         if (document.getElementById('sidebarStyles')) return;
         
         const styles = document.createElement('style');
         styles.id = 'sidebarStyles';
         styles.textContent = `
-            /* Modern Sidebar Styles - DESKTOP ONLY */
+            /* Modern Sidebar - Works on both mobile and desktop */
             #modernSidebar {
                 position: fixed;
                 left: 0;
@@ -278,7 +228,7 @@ const NAV_CONFIG = {
             /* Desktop styles */
             @media (min-width: 769px) {
                 #modernSidebar {
-                    display: flex;
+                    transform: translateX(0) !important;
                 }
                 
                 #modernSidebar.collapsed {
@@ -289,7 +239,7 @@ const NAV_CONFIG = {
                 #modernSidebar.collapsed .nav-link span,
                 #modernSidebar.collapsed .admin-details,
                 #modernSidebar.collapsed .logout-btn span,
-                #modernSidebar.collapsed .nav-badge {
+                #modernSidebar.collapsed .sidebar-close {
                     display: none;
                 }
                 
@@ -311,31 +261,41 @@ const NAV_CONFIG = {
                     transform: rotate(180deg);
                 }
                 
-                body {
-                    padding-left: 280px;
-                    transition: padding-left 0.3s;
-                }
-                
-                body.sidebar-collapsed {
-                    padding-left: 80px;
+                #modernSidebar.collapsed .sidebar-toggle {
+                    display: flex;
                 }
             }
             
-            /* Mobile styles - sidebar hidden by default */
+            /* Mobile styles - sidebar hidden by default, opens as drawer */
             @media (max-width: 768px) {
                 #modernSidebar {
                     transform: translateX(-100%);
                     width: 280px;
-                    display: flex;
                     z-index: 1001;
+                    box-shadow: none;
                 }
                 
                 #modernSidebar.mobile-open {
                     transform: translateX(0);
+                    box-shadow: 4px 0 20px rgba(0,0,0,0.3);
                 }
                 
-                body {
-                    padding-left: 0 !important;
+                #modernSidebar .sidebar-toggle {
+                    display: none;
+                }
+                
+                #modernSidebar .sidebar-close {
+                    display: flex;
+                }
+            }
+            
+            /* Desktop: show toggle, hide close */
+            @media (min-width: 769px) {
+                #modernSidebar .sidebar-toggle {
+                    display: flex;
+                }
+                #modernSidebar .sidebar-close {
+                    display: none;
                 }
             }
             
@@ -380,7 +340,13 @@ const NAV_CONFIG = {
                 margin: 0;
             }
             
-            .sidebar-toggle {
+            .sidebar-buttons {
+                display: flex;
+                gap: 8px;
+            }
+            
+            .sidebar-toggle,
+            .sidebar-close {
                 background: rgba(255,255,255,0.1);
                 border: none;
                 width: 32px;
@@ -389,10 +355,24 @@ const NAV_CONFIG = {
                 color: white;
                 cursor: pointer;
                 transition: all 0.2s;
+                align-items: center;
+                justify-content: center;
             }
             
-            .sidebar-toggle:hover {
+            .sidebar-toggle:hover,
+            .sidebar-close:hover {
                 background: rgba(255,255,255,0.2);
+                transform: scale(1.05);
+            }
+            
+            .sidebar-close {
+                background: rgba(239,68,68,0.2);
+                border: 1px solid rgba(239,68,68,0.3);
+                color: #f87171;
+            }
+            
+            .sidebar-close:hover {
+                background: rgba(239,68,68,0.4);
             }
             
             .sidebar-nav {
@@ -435,19 +415,6 @@ const NAV_CONFIG = {
                 flex: 1;
                 font-size: 0.9rem;
                 font-weight: 500;
-            }
-            
-            .nav-badge {
-                background: #ef4444;
-                color: white;
-                padding: 2px 8px;
-                border-radius: 20px;
-                font-size: 0.7rem;
-                font-weight: 600;
-            }
-            
-            .nav-badge.warning {
-                background: #f59e0b;
             }
             
             .sidebar-footer {
@@ -514,64 +481,7 @@ const NAV_CONFIG = {
                 border-color: #ef4444;
             }
             
-            /* Bottom Navigation (MOBILE ONLY) - FIXED Z-INDEX */
-            .bottom-nav-modern {
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                background: rgba(255,255,255,0.95);
-                backdrop-filter: blur(20px);
-                justify-content: space-around;
-                padding: 12px 16px 20px;
-                border-top: 1px solid #e2e8f0;
-                z-index: 999;
-            }
-            
-            /* Make sure bottom nav doesn't overlap modals */
-            .modal-overlay,
-            .modal-overlay-modern,
-            .success-screen,
-            [id$="Modal"],
-            [class*="modal"] {
-                z-index: 10000 !important;
-            }
-            
-            @media (min-width: 769px) {
-                .bottom-nav-modern {
-                    display: none !important;
-                }
-            }
-            
-            @media (max-width: 768px) {
-                .bottom-nav-modern {
-                    display: flex;
-                }
-            }
-            
-            .bottom-nav-item {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 4px;
-                color: #64748b;
-                text-decoration: none;
-                font-size: 0.7rem;
-                transition: all 0.2s;
-                padding: 6px 12px;
-                border-radius: 30px;
-            }
-            
-            .bottom-nav-item i {
-                font-size: 1.3rem;
-            }
-            
-            .bottom-nav-item.active {
-                background: #0f172a;
-                color: white;
-            }
-            
-            /* Mobile Menu Toggle Button */
+            /* Mobile Menu Toggle Button (Hamburger) */
             .mobile-menu-toggle {
                 position: fixed;
                 top: 16px;
@@ -581,17 +491,18 @@ const NAV_CONFIG = {
                 width: 44px;
                 height: 44px;
                 border-radius: 12px;
+                display: none;
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
-                z-index: 1001;
+                z-index: 1002;
                 box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                transition: all 0.2s;
             }
             
-            @media (min-width: 769px) {
-                .mobile-menu-toggle {
-                    display: none !important;
-                }
+            .mobile-menu-toggle:hover {
+                transform: scale(1.05);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
             }
             
             @media (max-width: 768px) {
@@ -600,13 +511,14 @@ const NAV_CONFIG = {
                 }
             }
             
-            /* Overlay for mobile */
+            /* Overlay for mobile (darkens background when sidebar is open) */
             .sidebar-overlay {
                 position: fixed;
                 inset: 0;
                 background: rgba(0,0,0,0.5);
                 z-index: 1000;
                 display: none;
+                backdrop-filter: blur(2px);
             }
             
             .sidebar-overlay.show {
@@ -618,41 +530,18 @@ const NAV_CONFIG = {
                     display: none !important;
                 }
             }
+            
+            /* Additional mobile adjustments */
+            @media (max-width: 768px) {
+                .app-container, .container, main, .main-content {
+                    padding-top: 70px;
+                }
+            }
         `;
         
         document.head.appendChild(styles);
     },
     
-    // Create bottom navigation (MOBILE ONLY)
-    createBottomNav() {
-        if (document.getElementById('bottomNavModern')) return;
-        
-        const bottomNav = document.createElement('div');
-        bottomNav.id = 'bottomNavModern';
-        bottomNav.className = 'bottom-nav-modern';
-        bottomNav.innerHTML = `
-            <a href="admin.html" class="bottom-nav-item ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
-                <i class="fa fa-credit-card"></i>
-                <span>Payments</span>
-            </a>
-            <a href="members.html" class="bottom-nav-item ${this.currentPage === 'members' ? 'active' : ''}" data-page="members">
-                <i class="fa fa-users"></i>
-                <span>Members</span>
-            </a>
-            <a href="unpaid.html" class="bottom-nav-item ${this.currentPage === 'unpaid' ? 'active' : ''}" data-page="unpaid">
-                <i class="fa fa-exclamation-triangle"></i>
-                <span>Unpaid</span>
-            </a>
-            <a href="reminders.html" class="bottom-nav-item ${this.currentPage === 'reminders' ? 'active' : ''}" data-page="reminders">
-                <i class="fa fa-bell"></i>
-                <span>Remind</span>
-            </a>
-        `;
-        
-        document.body.appendChild(bottomNav);
-    },
-    
-    // Create mobile menu toggle button (visible only on mobile)
     createMobileMenuToggle() {
         if (document.getElementById('mobileMenuToggle')) return;
         
@@ -660,7 +549,7 @@ const NAV_CONFIG = {
         toggle.id = 'mobileMenuToggle';
         toggle.className = 'mobile-menu-toggle';
         toggle.innerHTML = '<i class="fa fa-bars"></i>';
-        toggle.onclick = () => this.toggleMobileSidebar();
+        toggle.onclick = () => this.openMobileSidebar();
         
         document.body.appendChild(toggle);
         
@@ -672,12 +561,12 @@ const NAV_CONFIG = {
         document.body.appendChild(overlay);
     },
     
-    toggleMobileSidebar() {
+    openMobileSidebar() {
         const sidebar = document.getElementById('modernSidebar');
         const overlay = document.getElementById('sidebarOverlay');
-        sidebar.classList.toggle('mobile-open');
-        overlay.classList.toggle('show');
-        document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
+        sidebar.classList.add('mobile-open');
+        overlay.classList.add('show');
+        document.body.style.overflow = 'hidden';
     },
     
     closeMobileSidebar() {
@@ -688,9 +577,8 @@ const NAV_CONFIG = {
         document.body.style.overflow = '';
     },
     
-    // Setup event listeners
     setupEventListeners() {
-        // Sidebar toggle (desktop only)
+        // Sidebar toggle (collapse/expand on desktop)
         const toggleBtn = document.getElementById('sidebarToggle');
         if (toggleBtn) {
             toggleBtn.onclick = () => {
@@ -699,14 +587,14 @@ const NAV_CONFIG = {
                     sidebar.classList.toggle('collapsed');
                     document.body.classList.toggle('sidebar-collapsed');
                     localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
-                    
-                    if (sidebar.classList.contains('collapsed')) {
-                        document.body.style.paddingLeft = '80px';
-                    } else {
-                        document.body.style.paddingLeft = '280px';
-                    }
                 }
             };
+        }
+        
+        // Sidebar close button (X button on mobile)
+        const closeBtn = document.getElementById('sidebarCloseBtn');
+        if (closeBtn) {
+            closeBtn.onclick = () => this.closeMobileSidebar();
         }
         
         // Logout button
@@ -721,65 +609,10 @@ const NAV_CONFIG = {
         }
     },
     
-    // Update page title with current section
     updatePageTitle() {
         const page = this.pages[this.currentPage];
         if (page && document.title !== `JUMJ | ${page.name}`) {
             document.title = `JUMJ | ${page.name}`;
-        }
-    },
-    
-    // Update badges (pending payments, unpaid members)
-    async updateBadges() {
-        try {
-            const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-            const { getFirestore, collection, getDocs, query, where } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-            
-            const firebaseConfig = {
-                apiKey: "AIzaSyCWquYbzfwt1oEqvXEuQOMUyhIoSS-V4FE",
-                authDomain: "schoolhub-ada40.firebaseapp.com",
-                projectId: "schoolhub-ada40",
-                storageBucket: "schoolhub-ada40.firebasestorage.app",
-                messagingSenderId: "1004768478486",
-                appId: "1:1004768478486:web:910f3d3ed06885d68dfc37"
-            };
-            
-            const app = initializeApp(firebaseConfig);
-            const db = getFirestore(app);
-            
-            // Get pending payments count
-            const paymentsSnap = await getDocs(query(collection(db, "payments"), where("status", "==", "pending")));
-            const pendingCount = paymentsSnap.size;
-            
-            // Get members and payments for unpaid calculation
-            const membersSnap = await getDocs(collection(db, "members"));
-            const paymentsAllSnap = await getDocs(collection(db, "payments"));
-            
-            const allMembers = membersSnap.docs.map(d => ({ id: d.id }));
-            const allPayments = paymentsAllSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-            
-            const currentMonth = new Date().toLocaleString('default', { month: 'short' });
-            const approvedPayments = allPayments.filter(p => p.status === "approved");
-            const paidMemberIds = new Set();
-            
-            approvedPayments.forEach(p => {
-                if (p.monthsPaid && Array.isArray(p.monthsPaid)) {
-                    if (p.monthsPaid.some(m => m.includes(currentMonth))) {
-                        paidMemberIds.add(p.memberId || p.uid);
-                    }
-                }
-            });
-            
-            const unpaidCount = allMembers.filter(m => !paidMemberIds.has(m.id)).length;
-            
-            const pendingBadge = document.querySelector('#pendingBadge');
-            const unpaidBadge = document.querySelector('#unpaidBadge');
-            
-            if (pendingBadge) pendingBadge.textContent = pendingCount;
-            if (unpaidBadge) unpaidBadge.textContent = unpaidCount;
-            
-        } catch (error) {
-            console.error('Error updating badges:', error);
         }
     },
     
@@ -826,10 +659,6 @@ const NAV_CONFIG = {
 document.addEventListener('DOMContentLoaded', () => {
     NAV_CONFIG.init();
     NAV_CONFIG.loadAdminInfo();
-    NAV_CONFIG.updateBadges();
-    
-    // Update badges every 30 seconds
-    setInterval(() => NAV_CONFIG.updateBadges(), 30000);
 });
 
 // Export for use in other scripts if needed
