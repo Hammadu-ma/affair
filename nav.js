@@ -266,12 +266,12 @@ const NAV_CONFIG = {
                 }
             }
             
-            /* Mobile styles - sidebar hidden by default, opens as drawer */
+            /* Mobile styles - sidebar hidden by default, opens as drawer OVER the hamburger */
             @media (max-width: 768px) {
                 #modernSidebar {
                     transform: translateX(-100%);
                     width: 280px;
-                    z-index: 1001;
+                    z-index: 1002;
                     box-shadow: none;
                 }
                 
@@ -481,28 +481,40 @@ const NAV_CONFIG = {
                 border-color: #ef4444;
             }
             
-            /* Mobile Menu Toggle Button (Hamburger) */
+            /* Mobile Menu Toggle Button (Hamburger) - White native style */
             .mobile-menu-toggle {
                 position: fixed;
                 top: 16px;
                 left: 16px;
                 background: white;
                 border: none;
-                width: 44px;
-                height: 44px;
-                border-radius: 12px;
+                width: 48px;
+                height: 48px;
+                border-radius: 14px;
                 display: none;
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
-                z-index: 1002;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-                transition: all 0.2s;
+                z-index: 1001;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                color: #1e293b;
+            }
+            
+            .mobile-menu-toggle i {
+                font-size: 1.4rem;
             }
             
             .mobile-menu-toggle:hover {
-                transform: scale(1.05);
-                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                transform: scale(1.02);
+                box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+            }
+            
+            /* When sidebar is open, hamburger gets hidden behind overlay */
+            .mobile-menu-toggle.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
             }
             
             @media (max-width: 768px) {
@@ -516,19 +528,33 @@ const NAV_CONFIG = {
                 position: fixed;
                 inset: 0;
                 background: rgba(0,0,0,0.5);
-                z-index: 1000;
+                z-index: 1001;
                 display: none;
-                backdrop-filter: blur(2px);
+                backdrop-filter: blur(3px);
+                transition: all 0.3s ease;
             }
             
             .sidebar-overlay.show {
                 display: block;
+                animation: fadeIn 0.3s ease;
+            }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
             }
             
             @media (min-width: 769px) {
                 .sidebar-overlay {
                     display: none !important;
                 }
+            }
+            
+            /* When sidebar is open, hamburger is hidden by overlay */
+            body.sidebar-open .mobile-menu-toggle {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
             }
             
             /* Additional mobile adjustments */
@@ -564,16 +590,42 @@ const NAV_CONFIG = {
     openMobileSidebar() {
         const sidebar = document.getElementById('modernSidebar');
         const overlay = document.getElementById('sidebarOverlay');
+        const hamburger = document.getElementById('mobileMenuToggle');
+        
         sidebar.classList.add('mobile-open');
         overlay.classList.add('show');
+        
+        // Add class to body for additional styling
+        document.body.classList.add('sidebar-open');
+        
+        // Hide hamburger behind overlay
+        if (hamburger) {
+            hamburger.style.opacity = '0';
+            hamburger.style.visibility = 'hidden';
+            hamburger.style.pointerEvents = 'none';
+        }
+        
         document.body.style.overflow = 'hidden';
     },
     
     closeMobileSidebar() {
         const sidebar = document.getElementById('modernSidebar');
         const overlay = document.getElementById('sidebarOverlay');
+        const hamburger = document.getElementById('mobileMenuToggle');
+        
         sidebar.classList.remove('mobile-open');
         overlay.classList.remove('show');
+        
+        // Remove body class
+        document.body.classList.remove('sidebar-open');
+        
+        // Show hamburger again
+        if (hamburger) {
+            hamburger.style.opacity = '1';
+            hamburger.style.visibility = 'visible';
+            hamburger.style.pointerEvents = 'auto';
+        }
+        
         document.body.style.overflow = '';
     },
     
