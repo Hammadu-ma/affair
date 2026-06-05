@@ -211,7 +211,7 @@ const NAV_CONFIG = {
                 </button>
             </div>
             <nav class="sidebar-nav">
-                <a href="payments.html" class="nav-link ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
+                <a href="admin.html" class="nav-link ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
                     <i class="fa fa-credit-card"></i>
                     <span>Payments</span>
                     <span class="nav-badge" id="pendingBadge">0</span>
@@ -631,7 +631,7 @@ const NAV_CONFIG = {
         bottomNav.id = 'bottomNavModern';
         bottomNav.className = 'bottom-nav-modern';
         bottomNav.innerHTML = `
-            <a href="payments.html" class="bottom-nav-item ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
+            <a href="admin.html" class="bottom-nav-item ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
                 <i class="fa fa-credit-card"></i>
                 <span>Payments</span>
             </a>
