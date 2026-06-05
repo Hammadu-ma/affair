@@ -4,8 +4,10 @@
   "description": "Social Affair",
   "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0A192F",
+
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+
   "icons": [
     {
       "src": "icon-192x192.png",
