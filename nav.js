@@ -1,6 +1,7 @@
 // nav.js - Modern Sidebar Only (No Bottom Navigation)
 // Works on both mobile and desktop with hamburger menu and X button
 // INCLUDES: Payments, Members, Unpaid, Reminders pages
+// MATCHES THE COLOR SCHEME OF OTHER PAGES (White/Light Theme)
 
 const NAV_CONFIG = {
     pages: {
@@ -57,6 +58,7 @@ const NAV_CONFIG = {
                 padding: 0 !important;
                 transition: padding-left 0.3s ease;
                 min-height: 100vh;
+                background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
             }
             
             /* Adjust main content for sidebar on desktop */
@@ -209,20 +211,21 @@ const NAV_CONFIG = {
         const styles = document.createElement('style');
         styles.id = 'sidebarStyles';
         styles.textContent = `
-            /* Modern Sidebar - Works on both mobile and desktop */
+            /* Modern Sidebar - Light theme matching other pages */
             #modernSidebar {
                 position: fixed;
                 left: 0;
                 top: 0;
                 bottom: 0;
                 width: 280px;
-                background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-                color: white;
+                background: white;
+                color: #1e293b;
                 display: flex;
                 flex-direction: column;
                 z-index: 1000;
                 transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+                box-shadow: 2px 0 12px rgba(0,0,0,0.05);
+                border-right: 1px solid #eef2f8;
             }
             
             /* Desktop styles */
@@ -277,7 +280,7 @@ const NAV_CONFIG = {
                 
                 #modernSidebar.mobile-open {
                     transform: translateX(0);
-                    box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+                    box-shadow: 2px 0 20px rgba(0,0,0,0.1);
                 }
                 
                 #modernSidebar .sidebar-toggle {
@@ -304,7 +307,7 @@ const NAV_CONFIG = {
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                border-bottom: 1px solid rgba(255,255,255,0.1);
+                border-bottom: 1px solid #eef2f8;
             }
             
             .logo {
@@ -322,13 +325,14 @@ const NAV_CONFIG = {
                 align-items: center;
                 justify-content: center;
                 font-size: 1.2rem;
+                color: white;
             }
             
             .logo-text h2 {
                 font-size: 1.3rem;
                 font-weight: 700;
                 margin: 0;
-                background: linear-gradient(135deg, #fff, #94a3b8);
+                background: linear-gradient(135deg, #0f172a, #3b82f6);
                 background-clip: text;
                 -webkit-background-clip: text;
                 color: transparent;
@@ -336,7 +340,7 @@ const NAV_CONFIG = {
             
             .logo-text p {
                 font-size: 0.7rem;
-                color: #94a3b8;
+                color: #64748b;
                 margin: 0;
             }
             
@@ -347,12 +351,12 @@ const NAV_CONFIG = {
             
             .sidebar-toggle,
             .sidebar-close {
-                background: rgba(255,255,255,0.1);
+                background: #f1f5f9;
                 border: none;
                 width: 32px;
                 height: 32px;
                 border-radius: 8px;
-                color: white;
+                color: #64748b;
                 cursor: pointer;
                 transition: all 0.2s;
                 align-items: center;
@@ -361,18 +365,17 @@ const NAV_CONFIG = {
             
             .sidebar-toggle:hover,
             .sidebar-close:hover {
-                background: rgba(255,255,255,0.2);
+                background: #e2e8f0;
                 transform: scale(1.05);
             }
             
             .sidebar-close {
-                background: rgba(239,68,68,0.2);
-                border: 1px solid rgba(239,68,68,0.3);
-                color: #f87171;
+                background: #fee2e2;
+                color: #ef4444;
             }
             
             .sidebar-close:hover {
-                background: rgba(239,68,68,0.4);
+                background: #fecaca;
             }
             
             .sidebar-nav {
@@ -389,26 +392,30 @@ const NAV_CONFIG = {
                 gap: 12px;
                 padding: 12px 16px;
                 border-radius: 12px;
-                color: #cbd5e1;
+                color: #64748b;
                 text-decoration: none;
                 transition: all 0.2s;
                 position: relative;
             }
             
             .nav-link:hover {
-                background: rgba(255,255,255,0.08);
-                color: white;
+                background: #f1f5f9;
+                color: #1e293b;
             }
             
             .nav-link.active {
-                background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-                color: white;
-                box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+                background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+                color: #3b82f6;
+            }
+            
+            .nav-link.active i {
+                color: #3b82f6;
             }
             
             .nav-link i {
                 width: 24px;
                 font-size: 1.1rem;
+                color: #94a3b8;
             }
             
             .nav-link span {
@@ -419,7 +426,7 @@ const NAV_CONFIG = {
             
             .sidebar-footer {
                 padding: 20px;
-                border-top: 1px solid rgba(255,255,255,0.1);
+                border-top: 1px solid #eef2f8;
             }
             
             .admin-info {
@@ -429,7 +436,7 @@ const NAV_CONFIG = {
                 margin-bottom: 16px;
                 padding: 8px;
                 border-radius: 12px;
-                background: rgba(255,255,255,0.05);
+                background: #f8fafc;
             }
             
             .admin-avatar {
@@ -442,6 +449,7 @@ const NAV_CONFIG = {
                 justify-content: center;
                 font-weight: 700;
                 font-size: 1rem;
+                color: white;
             }
             
             .admin-details {
@@ -452,20 +460,21 @@ const NAV_CONFIG = {
                 display: block;
                 font-size: 0.85rem;
                 font-weight: 600;
+                color: #1e293b;
             }
             
             .admin-details small {
                 font-size: 0.7rem;
-                color: #94a3b8;
+                color: #64748b;
             }
             
             .logout-btn {
                 width: 100%;
                 padding: 10px;
-                background: rgba(239,68,68,0.15);
-                border: 1px solid rgba(239,68,68,0.3);
+                background: #fef2f2;
+                border: 1px solid #fee2e2;
                 border-radius: 10px;
-                color: #f87171;
+                color: #ef4444;
                 cursor: pointer;
                 transition: all 0.2s;
                 display: flex;
@@ -477,8 +486,8 @@ const NAV_CONFIG = {
             }
             
             .logout-btn:hover {
-                background: rgba(239,68,68,0.25);
-                border-color: #ef4444;
+                background: #fee2e2;
+                border-color: #fecaca;
             }
             
             /* Mobile Menu Toggle Button (Hamburger) - White native style */
