@@ -10,7 +10,7 @@ const NAV_CONFIG = {
         payments: {
             name: 'Payments',
             icon: 'fa-credit-card',
-            path: 'payments.html',
+            path: 'admin.html',
             description: 'Manage member contributions'
         },
         members: {
