@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+    <title>JUMJ | Smart Reminder Scheduler</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 24px 40px;
+        }
+
+        /* Header */
+        .reminder-header {
+            margin-bottom: 32px;
+        }
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f172a, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .header-title p {
+            color: #64748b;
+            margin-top: 4px;
+            font-size: 14px;
+        }
+
+        /* Stats Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border: 1px solid rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+        .stat-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .stat-card p {
+            color: #64748b;
+            font-size: 13px;
+        }
+        .stat-note {
+            font-size: 11px;
+            color: #10b981;
+            margin-top: 8px;
+        }
+
+        /* Schedule Card */
+        .schedule-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #eef2f8;
+            background: linear-gradient(135deg, #fff, #f8fafc);
+        }
+        .schedule-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .schedule-title i {
+            font-size: 28px;
+            color: #8b5cf6;
+        }
+        .schedule-title h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .schedule-title p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 32px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.3s;
+            border-radius: 34px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 24px;
+            width: 24px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: #8b5cf6;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(28px);
+        }
+        .schedule-config {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eef2f8;
+        }
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .config-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+        .config-group select, .config-group input {
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .config-group select:focus, .config-group input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.1);
+        }
+
+        /* Reminder Templates */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .template-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #eef2f8;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .template-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-color: #8b5cf6;
+        }
+        .template-card.active {
+            border: 2px solid #8b5cf6;
+            background: #faf5ff;
+        }
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .template-name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .template-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .badge-1 { background: #fef3c7; color: #d97706; }
+        .badge-2 { background: #fee2e2; color: #dc2626; }
+        .badge-3 { background: #dbeafe; color: #2563eb; }
+        .template-preview {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px rgba(139,92,246,0.4);
+        }
+        .btn-secondary {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 14px 28px;
+            border-radius: 40px;
+            color: #475569;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #8b5cf6;
+        }
+        .btn-danger {
+            background: #fee2e2;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            color: #dc2626;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Logs Section */
+        .logs-section {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+        .logs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logs-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #eef2f8;
+            font-size: 13px;
+        }
+        .log-success { color: #10b981; }
+        .log-error { color: #ef4444; }
+        .log-pending { color: #f59e0b; }
+
+        /* Test Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .test-modal {
+            background: white;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow: auto;
+            padding: 24px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 60px;
+            z-index: 10001;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .app-container { padding: 16px; }
+            .action-buttons { flex-direction: column; }
+            .btn-primary, .btn-secondary, .btn-danger { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="reminder-header">
+        <div class="header-title">
+            <h1><i class="fa fa-bell"></i> Smart Reminder Scheduler</h1>
+            <p>Automatically send payment reminders to unpaid members every month</p>
+        </div>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <!-- Auto-Schedule Card -->
+    <div class="schedule-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div class="schedule-title">
+                <i class="fa fa-calendar-check"></i>
+                <div>
+                    <h2>Automated Monthly Reminders</h2>
+                    <p>Schedule reminders to be sent automatically every month</p>
+                </div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="autoScheduleToggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div class="schedule-config" id="scheduleConfig" style="display: none;">
+            <div class="config-group">
+                <label><i class="fa fa-calendar"></i> Send Day of Month</label>
+                <select id="reminderDay">
+                    <option value="1">1st - First day of month</option>
+                    <option value="5">5th - Early reminder</option>
+                    <option value="10" selected>10th - Standard reminder</option>
+                    <option value="15">15th - Mid-month reminder</option>
+                    <option value="20">20th - Urgent reminder</option>
+                    <option value="25">25th - Final warning</option>
+                </select>
+            </div>
+            <div class="config-group">
+                <label><i class="fa fa-clock"></i> Reminder Time</label>
+                <select id="reminderTime">
+                    <option value="09:00">09:00 AM - Morning</option>
+                    <option value="12:00">12:00 PM - Noon</option>
+                    <option value="15:00">03:00 PM - Afternoon</option>
+                    <option value="18:00" selected>06:00 PM - Evening</option>
+                    <option value="20:00">08:00 PM - Night</option>
+                </select>
+            </div>
+            <div class="config-group">
+                <label><i class="fa fa-repeat"></i> Reminder Frequency</label>
+                <select id="reminderFrequency">
+                    <option value="once">Once per month (first reminder only)</option>
+                    <option value="escalating" selected>Escalating (1st, 2nd, 3rd reminder)</option>
+                    <option value="weekly">Weekly until paid</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Templates -->
+    <h3 style="margin-bottom: 16px;"><i class="fa fa-file-alt"></i> Reminder Templates</h3>
+    <div class="templates-grid" id="templatesGrid"></div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button class="btn-primary" id="sendNowBtn"><i class="fa fa-paper-plane"></i> Send Reminders Now</button>
+        <button class="btn-secondary" id="testReminderBtn"><i class="fa fa-flask"></i> Test Reminder</button>
+        <button class="btn-secondary" id="previewBtn"><i class="fa fa-eye"></i> Preview Message</button>
+        <button class="btn-danger" id="clearLogsBtn"><i class="fa fa-trash"></i> Clear Logs</button>
+    </div>
+
+    <!-- Recent Activity Logs -->
+    <div class="logs-section">
+        <div class="logs-header">
+            <h3><i class="fa fa-history"></i> Reminder History</h3>
+            <span id="lastRunInfo" style="font-size: 12px; color: #64748b;"></span>
+        </div>
+        <div class="logs-list" id="logsList">
+            <div class="log-item">No reminders sent yet</div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Modal -->
+<div class="modal-overlay" id="testModal">
+    <div class="test-modal">
+        <h3 style="margin-bottom: 16px;">Test Reminder</h3>
+        <p style="margin-bottom: 16px;">Send a test reminder to:</p>
+        <input type="text" id="testTelegram" placeholder="Telegram username (e.g., @username)" style="width:100%; padding:12px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:16px;">
+        <div style="display: flex; gap: 12px;">
+            <button class="btn-secondary" onclick="closeTestModal()" style="flex:1;">Cancel</button>
+            <button class="btn-primary" id="sendTestBtn" style="flex:1;">Send Test</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBXFcbQlTB1mXBsHd_bxnHdgS7dmHK_x3k",
+  authDomain: "exam-d9415.firebaseapp.com",
+  projectId: "exam-d9415",
+  storageBucket: "exam-d9415.firebasestorage.app",
+  messagingSenderId: "258742955197",
+  appId: "1:258742955197:web:a8e6a179f9e7c23c5b5bd4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const BOT_TOKEN = "8406451940:AAEkPwXPFITX-IX1zozJctrWoZr4d7rHd5g";
+
+let allMembers = [];
+let allPayments = [];
+let reminderLogs = [];
+let currentTemplate = 1;
+let autoScheduleInterval = null;
+
+// Templates
+const templates = {
+    1: {
+        name: "Friendly Reminder",
+        badge: "1st Reminder",
+        badgeClass: "badge-1",
+        message: `🔔 JUMJ Friendly Reminder\n\nDear {name},\n\nThis is a gentle reminder that your monthly contribution for {month} is now due.\n\n📅 Due Date: End of {month}\n💰 Amount: 50 ETB per month\n\nPlease complete your payment at your earliest convenience.\n\nThank you for your support! 💙\n\n- JUMJ Social Affairs`
+    },
+    2: {
+        name: "Urgent Reminder",
+        badge: "2nd Reminder",
+        badgeClass: "badge-2",
+        message: `⚠️ JUMJ URGENT Reminder\n\nDear {name},\n\nOur records show that your payment for {month} is still pending.\n\n📅 Due Date: {dueDate}\n💰 Pending Amount: 50 ETB\n\nThis is your {reminderNumber} reminder. Please settle your contribution as soon as possible to avoid any issues.\n\nThank you for your cooperation.\n\n- JUMJ Social Affairs`
+    },
+    3: {
+        name: "Final Warning",
+        badge: "Final Notice",
+        badgeClass: "badge-3",
+        message: `🚨 JUMJ FINAL NOTICE\n\nDear {name},\n\nThis is your FINAL reminder for the payment of {month}.\n\n⚠️ Payment is now OVERDUE\n💰 Amount Due: 50 ETB\n📅 Due Date: Passed\n\nPlease complete your payment immediately. If you have already paid, please ignore this message.\n\nContact admin if you have any questions.\n\n- JUMJ Social Affairs`
+    }
+};
+
+function showToast(message, isError = false) {
+    let existing = document.querySelector(".toast");
+    if (existing) existing.remove();
+    let div = document.createElement("div");
+    div.className = "toast";
+    div.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${message}`;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 3000);
+}
+
+function getCurrentMonthInfo() {
+    const now = new Date();
+    return {
+        name: now.toLocaleString('default', { month: 'long' }),
+        shortName: now.toLocaleString('default', { month: 'short' }),
+        year: now.getFullYear(),
+        dueDate: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+    };
+}
+
+// Calculate paid members for current month
+function calculatePaidStatus() {
+    const currentMonth = getCurrentMonthInfo();
+    const paidSet = new Set();
+    
+    allPayments.forEach(payment => {
+        if (payment.status !== "approved") return;
+        const targetId = payment.memberId || payment.uid;
+        if (!targetId) return;
+        
+        if (payment.monthsPaid && Array.isArray(payment.monthsPaid)) {
+            const covers = payment.monthsPaid.some(month => 
+                month.toLowerCase().includes(currentMonth.shortName.toLowerCase())
+            );
+            if (covers) paidSet.add(targetId);
+        }
+    });
+    return paidSet;
+}
+
+async function loadData() {
+    const mSnap = await getDocs(collection(db, "members"));
+    allMembers = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    
+    const pSnap = await getDocs(collection(db, "payments"));
+    allPayments = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    
+    loadLogs();
+    renderDashboard();
+}
+
+function renderDashboard() {
+    const paidSet = calculatePaidStatus();
+    const unpaidMembers = allMembers.filter(m => !paidSet.has(m.id));
+    const withTelegram = unpaidMembers.filter(m => m.telegram && m.telegram.trim());
+    const withoutTelegram = unpaidMembers.length - withTelegram.length;
+    const currentMonth = getCurrentMonthInfo();
+    
+    document.getElementById("statsRow").innerHTML = `
+        <div class="stat-card" onclick="document.getElementById('sendNowBtn').click()">
+            <div class="stat-icon" style="background:#fef3c7;"><i class="fa fa-users" style="color:#f59e0b;"></i></div>
+            <h3>${unpaidMembers.length}</h3>
+            <p>Unpaid Members</p>
+            <div class="stat-note">Click to send reminders</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dbeafe;"><i class="fab fa-telegram" style="color:#3b82f6;"></i></div>
+            <h3>${withTelegram.length}</h3>
+            <p>Will Receive Reminders</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fee2e2;"><i class="fa fa-ban" style="color:#ef4444;"></i></div>
+            <h3>${withoutTelegram}</h3>
+            <p>No Telegram (Cannot reach)</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#d1fae5;"><i class="fa fa-calendar" style="color:#10b981;"></i></div>
+            <h3>${currentMonth.name}</h3>
+            <p>Current Month</p>
+        </div>
+    `;
+    
+    // Render templates
+    document.getElementById("templatesGrid").innerHTML = Object.entries(templates).map(([id, tpl]) => `
+        <div class="template-card ${currentTemplate == id ? 'active' : ''}" onclick="selectTemplate(${id})">
+            <div class="template-header">
+                <span class="template-name">${tpl.name}</span>
+                <span class="template-badge ${tpl.badgeClass}">${tpl.badge}</span>
+            </div>
+            <div class="template-preview">${tpl.message.substring(0, 100)}...</div>
+        </div>
+    `).join('');
+}
+
+window.selectTemplate = (id) => {
+    currentTemplate = id;
+    renderDashboard();
+};
+
+// Get reminder message based on escalation
+function getReminderMessage(member, reminderCount) {
+    let template = templates[currentTemplate];
+    if (!template) template = templates[1];
+    
+    let message = template.message;
+    const month = getCurrentMonthInfo();
+    
+    message = message.replace(/{name}/g, member.fullName || "Member");
+    message = message.replace(/{month}/g, month.name);
+    message = message.replace(/{dueDate}/g, `${month.name} ${month.dueDate}, ${month.year}`);
+    message = message.replace(/{reminderNumber}/g, reminderCount === 1 ? "1st" : reminderCount === 2 ? "2nd" : "3rd");
+    
+    return message;
+}
+
+// Send reminder to a single member
+async function sendReminder(member, reminderCount = 1) {
+    if (!member.telegram || member.telegram.trim() === "") {
+        return { success: false, reason: "No Telegram" };
+    }
+    
+    const message = getReminderMessage(member, reminderCount);
+    
+    try {
+        const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: member.telegram, text: message })
+        });
+        
+        if (response.ok) {
+            return { success: true };
+        } else {
+            return { success: false, reason: "Telegram API error" };
+        }
+    } catch (error) {
+        return { success: false, reason: error.message };
+    }
+}
+
+// Send reminders to all unpaid members
+async function sendAllReminders() {
+    const paidSet = calculatePaidStatus();
+    const unpaidMembers = allMembers.filter(m => !paidSet.has(m.id));
+    const withTelegram = unpaidMembers.filter(m => m.telegram && m.telegram.trim());
+    
+    if (withTelegram.length === 0) {
+        showToast("No unpaid members with Telegram to remind", true);
+        return;
+    }
+    
+    showToast(`Sending reminders to ${withTelegram.length} members...`);
+    
+    let sent = 0;
+    let failed = 0;
+    const logs = [];
+    const currentMonth = getCurrentMonthInfo();
+    
+    for (const member of withTelegram) {
+        const result = await sendReminder(member, 1);
+        if (result.success) {
+            sent++;
+            logs.push({
+                timestamp: new Date().toISOString(),
+                member: member.fullName,
+                status: "success",
+                month: currentMonth.name
+            });
+        } else {
+            failed++;
+            logs.push({
+                timestamp: new Date().toISOString(),
+                member: member.fullName,
+                status: "failed",
+                reason: result.reason,
+                month: currentMonth.name
+            });
+        }
+        await new Promise(r => setTimeout(r, 100)); // Rate limiting
+    }
+    
+    // Save logs to localStorage
+    const existingLogs = JSON.parse(localStorage.getItem("reminder_logs") || "[]");
+    const newLogs = [...logs, ...existingLogs].slice(0, 100);
+    localStorage.setItem("reminder_logs", JSON.stringify(newLogs));
+    
+    showToast(`✅ Sent ${sent} reminders, Failed: ${failed}`);
+    loadLogs();
+    renderDashboard();
+}
+
+// Save schedule settings
+function saveScheduleSettings() {
+    const isEnabled = document.getElementById("autoScheduleToggle").checked;
+    const day = document.getElementById("reminderDay").value;
+    const time = document.getElementById("reminderTime").value;
+    const frequency = document.getElementById("reminderFrequency").value;
+    
+    localStorage.setItem("reminder_schedule", JSON.stringify({
+        enabled: isEnabled,
+        day: parseInt(day),
+        time: time,
+        frequency: frequency,
+        lastRun: new Date().toISOString()
+    }));
+    
+    if (isEnabled) {
+        startAutoScheduler();
+        showToast("Auto-reminder schedule enabled");
+    } else {
+        stopAutoScheduler();
+        showToast("Auto-reminder schedule disabled");
+    }
+}
+
+// Load saved schedule settings
+function loadScheduleSettings() {
+    const saved = localStorage.getItem("reminder_schedule");
+    if (saved) {
+        const config = JSON.parse(saved);
+        document.getElementById("autoScheduleToggle").checked = config.enabled;
+        document.getElementById("reminderDay").value = config.day;
+        document.getElementById("reminderTime").value = config.time;
+        document.getElementById("reminderFrequency").value = config.frequency;
+        
+        if (config.enabled) {
+            startAutoScheduler();
+        }
+    }
+    
+    // Show/hide config based on toggle
+    const toggle = document.getElementById("autoScheduleToggle");
+    const configDiv = document.getElementById("scheduleConfig");
+    configDiv.style.display = toggle.checked ? "grid" : "none";
+    
+    toggle.addEventListener("change", () => {
+        configDiv.style.display = toggle.checked ? "grid" : "none";
+        saveScheduleSettings();
+    });
+    
+    document.getElementById("reminderDay").addEventListener("change", saveScheduleSettings);
+    document.getElementById("reminderTime").addEventListener("change", saveScheduleSettings);
+    document.getElementById("reminderFrequency").addEventListener("change", saveScheduleSettings);
+}
+
+// Start auto scheduler (checks every hour)
+function startAutoScheduler() {
+    if (autoScheduleInterval) clearInterval(autoScheduleInterval);
+    
+    // Check every hour
+    autoScheduleInterval = setInterval(() => {
+        checkAndSendScheduledReminders();
+    }, 60 * 60 * 1000);
+    
+    // Also check immediately
+    checkAndSendScheduledReminders();
+}
+
+function stopAutoScheduler() {
+    if (autoScheduleInterval) {
+        clearInterval(autoScheduleInterval);
+        autoScheduleInterval = null;
+    }
+}
+
+async function checkAndSendScheduledReminders() {
+    const saved = localStorage.getItem("reminder_schedule");
+    if (!saved) return;
+    
+    const config = JSON.parse(saved);
+    if (!config.enabled) return;
+    
+    const now = new Date();
+    const currentDay = now.getDate();
+    const currentHour = now.getHours();
+    const scheduledHour = parseInt(config.time.split(":")[0]);
+    const lastRun = config.lastRun ? new Date(config.lastRun) : null;
+    
+    // Check if we should run today
+    const shouldRunToday = currentDay === config.day;
+    const shouldRunHour = currentHour === scheduledHour;
+    const alreadyRunToday = lastRun && lastRun.toDateString() === now.toDateString();
+    
+    if (shouldRunToday && shouldRunHour && !alreadyRunToday) {
+        console.log("Running scheduled reminders...");
+        await sendAllReminders();
+        
+        // Update last run time
+        config.lastRun = now.toISOString();
+        localStorage.setItem("reminder_schedule", JSON.stringify(config));
+        updateLastRunInfo(now);
+    }
+}
+
+function updateLastRunInfo(lastRun) {
+    if (lastRun) {
+        document.getElementById("lastRunInfo").innerHTML = `Last auto-run: ${lastRun.toLocaleString()}`;
+    } else {
+        const saved = localStorage.getItem("reminder_schedule");
+        if (saved) {
+            const config = JSON.parse(saved);
+            if (config.lastRun) {
+                document.getElementById("lastRunInfo").innerHTML = `Last auto-run: ${new Date(config.lastRun).toLocaleString()}`;
+            }
+        }
+    }
+}
+
+function loadLogs() {
+    const logs = JSON.parse(localStorage.getItem("reminder_logs") || "[]");
+    reminderLogs = logs;
+    
+    const container = document.getElementById("logsList");
+    if (logs.length === 0) {
+        container.innerHTML = '<div class="log-item">No reminders sent yet</div>';
+        return;
+    }
+    
+    container.innerHTML = logs.slice(0, 50).map(log => `
+        <div class="log-item">
+            <div>
+                <strong>${log.member}</strong> - ${log.month}
+                <div style="font-size: 11px; color: #64748b;">${new Date(log.timestamp).toLocaleString()}</div>
+            </div>
+            <div class="log-${log.status}">
+                ${log.status === "success" ? "✅ Sent" : "❌ Failed"}
+                ${log.reason ? ` (${log.reason})` : ""}
+            </div>
+        </div>
+    `).join("");
+}
+
+function clearLogs() {
+    if (confirm("Clear all reminder logs?")) {
+        localStorage.removeItem("reminder_logs");
+        loadLogs();
+        showToast("Logs cleared");
+    }
+}
+
+// Preview message
+function previewMessage() {
+    const template = templates[currentTemplate];
+    const month = getCurrentMonthInfo();
+    let preview = template.message;
+    preview = preview.replace(/{name}/g, "[Member Name]");
+    preview = preview.replace(/{month}/g, month.name);
+    preview = preview.replace(/{dueDate}/g, `${month.name} ${month.dueDate}, ${month.year}`);
+    preview = preview.replace(/{reminderNumber}/g, "1st");
+    
+    alert("Message Preview:\n\n" + preview);
+}
+
+// Test reminder
+function openTestModal() {
+    document.getElementById("testModal").classList.add("show");
+}
+
+async function sendTestReminder() {
+    const telegram = document.getElementById("testTelegram").value.trim();
+    if (!telegram) {
+        showToast("Please enter a Telegram username", true);
+        return;
+    }
+    
+    const message = getReminderMessage({ fullName: "Test User" }, 1);
+    
+    try {
+        const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: telegram, text: message })
+        });
+        
+        if (response.ok) {
+            showToast("Test reminder sent successfully!");
+            closeTestModal();
+        } else {
+            showToast("Failed to send. Check username format.", true);
+        }
+    } catch (error) {
+        showToast("Error: " + error.message, true);
+    }
+}
+
+function closeTestModal() {
+    document.getElementById("testModal").classList.remove("show");
+    document.getElementById("testTelegram").value = "";
+}
+
+// Event listeners
+document.getElementById("sendNowBtn").addEventListener("click", sendAllReminders);
+document.getElementById("testReminderBtn").addEventListener("click", openTestModal);
+document.getElementById("previewBtn").addEventListener("click", previewMessage);
+document.getElementById("clearLogsBtn").addEventListener("click", clearLogs);
+document.getElementById("sendTestBtn").addEventListener("click", sendTestReminder);
+
+// Initialize
+async function init() {
+    await loadData();
+    loadScheduleSettings();
+    updateLastRunInfo();
+}
+
+window.closeTestModal = closeTestModal;
+window.selectTemplate = selectTemplate;
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = "login.html"; return; }
+    const adminDoc = await getDoc(doc(db, "members", user.uid));
+    if (!adminDoc.exists() || adminDoc.data()?.role !== "admin") {
+        showToast("Admin access only", true);
+        return;
+    }
+    init();
+});
+</script>
+</body>
+</html>
