@@ -1,7 +1,7 @@
 // nav.js - Unified Navigation for JUMJ Admin Dashboard
 // Sidebar appears ONLY on desktop (width > 768px)
 // Bottom navigation appears ONLY on mobile (width ≤ 768px)
-// FIXED: Bottom nav no longer hides modals and content
+// INCLUDES: Payments, Members, Unpaid, Reminders pages
 
 // Navigation configuration
 const NAV_CONFIG = {
@@ -24,6 +24,12 @@ const NAV_CONFIG = {
             icon: 'fa-exclamation-triangle',
             path: 'unpaid.html',
             description: 'Track unpaid members'
+        },
+        reminders: {
+            name: 'Reminders',
+            icon: 'fa-bell',
+            path: 'reminders.html',
+            description: 'Automated payment reminders'
         }
     },
     
@@ -100,7 +106,8 @@ const NAV_CONFIG = {
                             node.classList.contains('modal-overlay-modern') ||
                             node.classList.contains('success-screen') ||
                             node.id === 'editModal' ||
-                            node.id === 'historyModal'
+                            node.id === 'historyModal' ||
+                            node.id === 'testModal'
                         )) {
                             // Ensure modal has high z-index
                             node.style.zIndex = '10001';
@@ -174,6 +181,8 @@ const NAV_CONFIG = {
             this.currentPage = 'members';
         } else if (fileName.includes('unpaid')) {
             this.currentPage = 'unpaid';
+        } else if (fileName.includes('reminders')) {
+            this.currentPage = 'reminders';
         } else {
             this.currentPage = 'payments';
         }
@@ -215,6 +224,10 @@ const NAV_CONFIG = {
                     <i class="fa fa-exclamation-triangle"></i>
                     <span>Unpaid</span>
                     <span class="nav-badge warning" id="unpaidBadge">0</span>
+                </a>
+                <a href="reminders.html" class="nav-link ${this.currentPage === 'reminders' ? 'active' : ''}" data-page="reminders">
+                    <i class="fa fa-bell"></i>
+                    <span>Reminders</span>
                 </a>
             </nav>
             <div class="sidebar-footer">
@@ -629,6 +642,10 @@ const NAV_CONFIG = {
             <a href="unpaid.html" class="bottom-nav-item ${this.currentPage === 'unpaid' ? 'active' : ''}" data-page="unpaid">
                 <i class="fa fa-exclamation-triangle"></i>
                 <span>Unpaid</span>
+            </a>
+            <a href="reminders.html" class="bottom-nav-item ${this.currentPage === 'reminders' ? 'active' : ''}" data-page="reminders">
+                <i class="fa fa-bell"></i>
+                <span>Remind</span>
             </a>
         `;
         
