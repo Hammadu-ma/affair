@@ -1,7 +1,7 @@
 // nav.js - Unified Navigation for JUMJ Admin Dashboard
 // Sidebar appears ONLY on desktop (width > 768px)
 // Bottom navigation appears ONLY on mobile (width ≤ 768px)
-// INCLUDES: Payments, Members, Unpaid, Reminders pages
+// FIXED: Stats removed, added close (X) button on sidebar
 
 // Navigation configuration
 const NAV_CONFIG = {
@@ -10,7 +10,7 @@ const NAV_CONFIG = {
         payments: {
             name: 'Payments',
             icon: 'fa-credit-card',
-            path: 'admin.html',
+            path: 'payments.html',
             description: 'Manage member contributions'
         },
         members: {
@@ -24,12 +24,6 @@ const NAV_CONFIG = {
             icon: 'fa-exclamation-triangle',
             path: 'unpaid.html',
             description: 'Track unpaid members'
-        },
-        reminders: {
-            name: 'Reminders',
-            icon: 'fa-bell',
-            path: 'reminders.html',
-            description: 'Automated payment reminders'
         }
     },
     
@@ -95,24 +89,18 @@ const NAV_CONFIG = {
     
     // Setup observers to adjust z-index when modals open/close
     setupModalObservers() {
-        // Watch for dynamically added modals
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
                 mutation.addedNodes.forEach((node) => {
                     if (node.nodeType === 1) {
-                        // Check if added node is a modal or contains modal
                         if (node.classList && (
                             node.classList.contains('modal-overlay') ||
                             node.classList.contains('modal-overlay-modern') ||
                             node.classList.contains('success-screen') ||
                             node.id === 'editModal' ||
-                            node.id === 'historyModal' ||
-                            node.id === 'testModal'
+                            node.id === 'historyModal'
                         )) {
-                            // Ensure modal has high z-index
                             node.style.zIndex = '10001';
-                            
-                            // Also ensure bottom nav is lower
                             const bottomNav = document.getElementById('bottomNavModern');
                             if (bottomNav) bottomNav.style.zIndex = '999';
                         }
@@ -181,8 +169,6 @@ const NAV_CONFIG = {
             this.currentPage = 'members';
         } else if (fileName.includes('unpaid')) {
             this.currentPage = 'unpaid';
-        } else if (fileName.includes('reminders')) {
-            this.currentPage = 'reminders';
         } else {
             this.currentPage = 'payments';
         }
@@ -190,7 +176,6 @@ const NAV_CONFIG = {
     
     // Create sidebar navigation (DESKTOP ONLY)
     createSidebar() {
-        // Check if sidebar already exists
         if (document.getElementById('modernSidebar')) return;
         
         const sidebar = document.createElement('aside');
@@ -206,12 +191,17 @@ const NAV_CONFIG = {
                         <p>Admin Portal</p>
                     </div>
                 </div>
-                <button class="sidebar-toggle" id="sidebarToggle">
-                    <i class="fa fa-chevron-left"></i>
-                </button>
+                <div class="sidebar-actions">
+                    <button class="sidebar-toggle" id="sidebarToggle">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <button class="sidebar-close" id="sidebarCloseBtn">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
             </div>
             <nav class="sidebar-nav">
-                <a href="admin.html" class="nav-link ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
+                <a href="payments.html" class="nav-link ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
                     <i class="fa fa-credit-card"></i>
                     <span>Payments</span>
                     <span class="nav-badge" id="pendingBadge">0</span>
@@ -225,19 +215,8 @@ const NAV_CONFIG = {
                     <span>Unpaid</span>
                     <span class="nav-badge warning" id="unpaidBadge">0</span>
                 </a>
-                <a href="reminders.html" class="nav-link ${this.currentPage === 'reminders' ? 'active' : ''}" data-page="reminders">
-                    <i class="fa fa-bell"></i>
-                    <span>Reminders</span>
-                </a>
             </nav>
             <div class="sidebar-footer">
-                <div class="admin-info" id="adminInfo">
-                    <div class="admin-avatar" id="adminAvatar">A</div>
-                    <div class="admin-details">
-                        <span id="adminName">Admin</span>
-                        <small>Administrator</small>
-                    </div>
-                </div>
                 <button class="logout-btn" id="sidebarLogoutBtn">
                     <i class="fa fa-sign-out-alt"></i>
                     <span>Logout</span>
@@ -245,10 +224,7 @@ const NAV_CONFIG = {
             </div>
         `;
         
-        // Insert sidebar at the beginning of body
         document.body.insertBefore(sidebar, document.body.firstChild);
-        
-        // Add sidebar styles
         this.addSidebarStyles();
     },
     
@@ -281,13 +257,16 @@ const NAV_CONFIG = {
                     display: flex;
                 }
                 
+                #modernSidebar .sidebar-close {
+                    display: none;
+                }
+                
                 #modernSidebar.collapsed {
                     width: 80px;
                 }
                 
                 #modernSidebar.collapsed .logo-text,
                 #modernSidebar.collapsed .nav-link span,
-                #modernSidebar.collapsed .admin-details,
                 #modernSidebar.collapsed .logout-btn span,
                 #modernSidebar.collapsed .nav-badge {
                     display: none;
@@ -332,6 +311,14 @@ const NAV_CONFIG = {
                 
                 #modernSidebar.mobile-open {
                     transform: translateX(0);
+                }
+                
+                #modernSidebar .sidebar-toggle {
+                    display: none;
+                }
+                
+                #modernSidebar .sidebar-close {
+                    display: flex;
                 }
                 
                 body {
@@ -380,7 +367,13 @@ const NAV_CONFIG = {
                 margin: 0;
             }
             
-            .sidebar-toggle {
+            .sidebar-actions {
+                display: flex;
+                gap: 8px;
+            }
+            
+            .sidebar-toggle,
+            .sidebar-close {
                 background: rgba(255,255,255,0.1);
                 border: none;
                 width: 32px;
@@ -389,10 +382,15 @@ const NAV_CONFIG = {
                 color: white;
                 cursor: pointer;
                 transition: all 0.2s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
             
-            .sidebar-toggle:hover {
+            .sidebar-toggle:hover,
+            .sidebar-close:hover {
                 background: rgba(255,255,255,0.2);
+                transform: scale(1.05);
             }
             
             .sidebar-nav {
@@ -455,49 +453,12 @@ const NAV_CONFIG = {
                 border-top: 1px solid rgba(255,255,255,0.1);
             }
             
-            .admin-info {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                margin-bottom: 16px;
-                padding: 8px;
-                border-radius: 12px;
-                background: rgba(255,255,255,0.05);
-            }
-            
-            .admin-avatar {
-                width: 40px;
-                height: 40px;
-                background: linear-gradient(135deg, #10b981, #34d399);
-                border-radius: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: 700;
-                font-size: 1rem;
-            }
-            
-            .admin-details {
-                flex: 1;
-            }
-            
-            .admin-details span {
-                display: block;
-                font-size: 0.85rem;
-                font-weight: 600;
-            }
-            
-            .admin-details small {
-                font-size: 0.7rem;
-                color: #94a3b8;
-            }
-            
             .logout-btn {
                 width: 100%;
-                padding: 10px;
+                padding: 12px;
                 background: rgba(239,68,68,0.15);
                 border: 1px solid rgba(239,68,68,0.3);
-                border-radius: 10px;
+                border-radius: 12px;
                 color: #f87171;
                 cursor: pointer;
                 transition: all 0.2s;
@@ -512,9 +473,10 @@ const NAV_CONFIG = {
             .logout-btn:hover {
                 background: rgba(239,68,68,0.25);
                 border-color: #ef4444;
+                transform: translateY(-1px);
             }
             
-            /* Bottom Navigation (MOBILE ONLY) - FIXED Z-INDEX */
+            /* Bottom Navigation (MOBILE ONLY) */
             .bottom-nav-modern {
                 position: fixed;
                 bottom: 0;
@@ -528,7 +490,6 @@ const NAV_CONFIG = {
                 z-index: 999;
             }
             
-            /* Make sure bottom nav doesn't overlap modals */
             .modal-overlay,
             .modal-overlay-modern,
             .success-screen,
@@ -586,6 +547,7 @@ const NAV_CONFIG = {
                 cursor: pointer;
                 z-index: 1001;
                 box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                display: none;
             }
             
             @media (min-width: 769px) {
@@ -631,7 +593,7 @@ const NAV_CONFIG = {
         bottomNav.id = 'bottomNavModern';
         bottomNav.className = 'bottom-nav-modern';
         bottomNav.innerHTML = `
-            <a href="admin.html" class="bottom-nav-item ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
+            <a href="payments.html" class="bottom-nav-item ${this.currentPage === 'payments' ? 'active' : ''}" data-page="payments">
                 <i class="fa fa-credit-card"></i>
                 <span>Payments</span>
             </a>
@@ -642,10 +604,6 @@ const NAV_CONFIG = {
             <a href="unpaid.html" class="bottom-nav-item ${this.currentPage === 'unpaid' ? 'active' : ''}" data-page="unpaid">
                 <i class="fa fa-exclamation-triangle"></i>
                 <span>Unpaid</span>
-            </a>
-            <a href="reminders.html" class="bottom-nav-item ${this.currentPage === 'reminders' ? 'active' : ''}" data-page="reminders">
-                <i class="fa fa-bell"></i>
-                <span>Remind</span>
             </a>
         `;
         
@@ -675,9 +633,17 @@ const NAV_CONFIG = {
     toggleMobileSidebar() {
         const sidebar = document.getElementById('modernSidebar');
         const overlay = document.getElementById('sidebarOverlay');
+        const body = document.body;
+        
         sidebar.classList.toggle('mobile-open');
         overlay.classList.toggle('show');
-        document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
+        
+        // Prevent body scroll when sidebar is open
+        if (sidebar.classList.contains('mobile-open')) {
+            body.style.overflow = 'hidden';
+        } else {
+            body.style.overflow = '';
+        }
     },
     
     closeMobileSidebar() {
@@ -690,7 +656,7 @@ const NAV_CONFIG = {
     
     // Setup event listeners
     setupEventListeners() {
-        // Sidebar toggle (desktop only)
+        // Sidebar toggle (desktop only - collapse/expand)
         const toggleBtn = document.getElementById('sidebarToggle');
         if (toggleBtn) {
             toggleBtn.onclick = () => {
@@ -706,6 +672,14 @@ const NAV_CONFIG = {
                         document.body.style.paddingLeft = '280px';
                     }
                 }
+            };
+        }
+        
+        // Sidebar close button (mobile only - closes sidebar)
+        const closeBtn = document.getElementById('sidebarCloseBtn');
+        if (closeBtn) {
+            closeBtn.onclick = () => {
+                this.closeMobileSidebar();
             };
         }
         
@@ -747,11 +721,9 @@ const NAV_CONFIG = {
             const app = initializeApp(firebaseConfig);
             const db = getFirestore(app);
             
-            // Get pending payments count
             const paymentsSnap = await getDocs(query(collection(db, "payments"), where("status", "==", "pending")));
             const pendingCount = paymentsSnap.size;
             
-            // Get members and payments for unpaid calculation
             const membersSnap = await getDocs(collection(db, "members"));
             const paymentsAllSnap = await getDocs(collection(db, "payments"));
             
@@ -808,10 +780,7 @@ const NAV_CONFIG = {
                     const adminDoc = await getDoc(doc(db, "members", user.uid));
                     if (adminDoc.exists()) {
                         const adminData = adminDoc.data();
-                        const adminNameSpan = document.getElementById('adminName');
                         const adminAvatar = document.getElementById('adminAvatar');
-                        
-                        if (adminNameSpan) adminNameSpan.textContent = adminData.fullName || 'Admin';
                         if (adminAvatar) adminAvatar.textContent = (adminData.fullName?.charAt(0) || 'A').toUpperCase();
                     }
                 }
@@ -832,5 +801,4 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(() => NAV_CONFIG.updateBadges(), 30000);
 });
 
-// Export for use in other scripts if needed
 window.NAV_CONFIG = NAV_CONFIG;
