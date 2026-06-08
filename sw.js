@@ -7,9 +7,9 @@ const NETWORK_TIMEOUT = 4000; // 4 seconds timeout
 const CORE_FILES = [
   '/',
   '/index.html',
-  '/dashboard.html',
-  '/login.html',
-  '/register.html',
+  '/admin.html',
+  '/payments.html',
+  '/unpaid.html',
   '/profile.html',
   '/upgrade.html',
   '/payment.html',
