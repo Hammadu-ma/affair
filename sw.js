@@ -1,126 +1,151 @@
 // ============================================
-// JUMJ ADMIN - Service Worker
-// Beautiful offline indicator with yellow dot
+// JUMJ ADMIN - Service Worker v2
+// Complete offline support with yellow dot indicator
 // ============================================
 
-const CACHE_NAME = 'jumj-admin-v1';
-const OFFLINE_PAGE = '/offline.html';
+const CACHE_NAME = 'jumj-admin-v2';
+const OFFLINE_URL = '/offline.html';
 
-// Assets to cache for offline access
-const STATIC_ASSETS = [
+// Files to cache immediately on install
+const PRECACHE_URLS = [
   '/',
-  '/index.html',
   '/admin.html',
   '/members.html',
   '/unpaid.html',
   '/reminders.html',
   '/offline.html',
+  '/nav.js',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'
 ];
 
-// Install event - cache static assets
+// Install event - precache essential files
 self.addEventListener('install', (event) => {
   console.log('[SW] Installing...');
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => {
+        console.log('[SW] Caching static assets');
+        return cache.addAll(PRECACHE_URLS);
+      })
+      .then(() => {
+        console.log('[SW] Install complete');
+        return self.skipWaiting();
+      })
+      .catch((error) => {
+        console.error('[SW] Install failed:', error);
+      })
   );
-  self.skipWaiting();
 });
 
-// Activate event - clean up old caches
+// Activate event - clean up old caches and claim clients
 self.addEventListener('activate', (event) => {
   console.log('[SW] Activating...');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            console.log('[SW] Deleting old cache:', cache);
-            return caches.delete(cache);
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            console.log('[SW] Deleting old cache:', cacheName);
+            return caches.delete(cacheName);
           }
         })
       );
+    }).then(() => {
+      console.log('[SW] Claiming clients');
+      return self.clients.claim();
     })
   );
-  self.clients.claim();
 });
 
-// Fetch event - network first with cache fallback
+// Helper: Check if request is for HTML
+function isHtmlRequest(request) {
+  return request.headers.get('accept')?.includes('text/html');
+}
+
+// Helper: Check if request is for Firebase/API (don't cache)
+function isApiRequest(url) {
+  return url.hostname.includes('firebase') || 
+         url.hostname.includes('googleapis') ||
+         url.hostname.includes('telegram.org') ||
+         url.pathname.includes('/api/');
+}
+
+// Fetch event - Handle offline gracefully
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   
-  // Skip non-GET requests
-  if (request.method !== 'GET') {
+  // Skip API requests - let them fail normally
+  if (isApiRequest(url)) {
     event.respondWith(fetch(request));
     return;
   }
   
-  // Skip Firebase and external APIs
-  if (url.hostname.includes('firebase') || 
-      url.hostname.includes('googleapis') ||
-      url.hostname.includes('telegram.org')) {
-    event.respondWith(fetch(request));
-    return;
-  }
-  
-  // Network first strategy for HTML pages
-  if (request.headers.get('accept').includes('text/html')) {
+  // For HTML pages - Network first, then cache, then offline page
+  if (isHtmlRequest(request)) {
     event.respondWith(
       fetch(request)
         .then((response) => {
           // Cache the fresh response
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseClone);
-          });
+          if (response.status === 200) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, responseClone);
+            });
+          }
           return response;
         })
-        .catch(() => {
-          // Return offline page from cache
-          return caches.match(OFFLINE_PAGE).then((cachedResponse) => {
-            if (cachedResponse) return cachedResponse;
-            return new Response('You are offline. Please check your connection.', {
-              status: 503,
-              headers: new Headers({ 'Content-Type': 'text/html' })
-            });
+        .catch(async () => {
+          // Try cache
+          const cachedResponse = await caches.match(request);
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          // Return offline page
+          const offlineResponse = await caches.match(OFFLINE_URL);
+          if (offlineResponse) {
+            return offlineResponse;
+          }
+          // Fallback
+          return new Response('You are offline. Please check your connection.', {
+            status: 503,
+            headers: new Headers({ 'Content-Type': 'text/html' })
           });
         })
     );
     return;
   }
   
-  // Cache first for static assets
+  // For static assets (CSS, JS, images) - Cache first, then network
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(request).then((response) => {
-        // Cache valid responses
-        if (response.status === 200) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseClone);
-          });
+    caches.match(request)
+      .then((cachedResponse) => {
+        if (cachedResponse) {
+          // Return cached version
+          return cachedResponse;
         }
-        return response;
-      });
-    }).catch(() => {
-      // Return offline page for navigation requests
-      if (request.headers.get('accept').includes('text/html')) {
-        return caches.match(OFFLINE_PAGE);
-      }
-      return new Response('Offline - Please check your connection', {
-        status: 503
-      });
-    })
+        // Fetch from network and cache
+        return fetch(request).then((response) => {
+          if (response.status === 200) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, responseClone);
+            });
+          }
+          return response;
+        });
+      })
+      .catch(() => {
+        // For images, return a placeholder
+        if (request.url.match(/\.(jpg|jpeg|png|gif|svg)$/)) {
+          return new Response('Image offline', { status: 503 });
+        }
+        return new Response('Resource not available offline', { status: 503 });
+      })
   );
 });
 
-// Listen for online/offline events to notify clients
+// Listen for online/offline events
 self.addEventListener('online', () => {
   console.log('[SW] Online');
   self.clients.matchAll().then((clients) => {
