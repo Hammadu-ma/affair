@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
     <title>JUMJ | Member Management</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <!-- Unpaid Page (unpaid.html) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <script type="module" src="nav.js"></script>
-        <!-- PWA Meta Tags -->
+    <!-- PWA Meta Tags -->
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#3b82f6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="ALIF Med">
+    <meta name="apple-mobile-web-app-title" content="JUMJ Admin">
     
     <!-- Apple Touch Icons -->
     <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
@@ -24,6 +24,7 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -31,6 +32,7 @@
             background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
             color: #1e293b;
             min-height: 100vh;
+            padding-bottom: 90px;
         }
 
         ::-webkit-scrollbar {
@@ -58,7 +60,7 @@
         }
         .header-title h1 {
             font-size: 28px;
-            font-weight: 700;
+            font-weight: 800;
             background: linear-gradient(135deg, #0f172a, #3b82f6);
             background-clip: text;
             -webkit-background-clip: text;
@@ -107,6 +109,56 @@
         .stat-card p {
             color: #64748b;
             font-size: 13px;
+        }
+
+        /* Action Bar - Native Style */
+        .action-bar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-secondary {
+            background: #f1f5f9;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            color: #475569;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-secondary:active {
+            transform: scale(0.96);
+        }
+        .btn-danger {
+            background: #fee2e2;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 40px;
+            color: #dc2626;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-danger:active {
+            transform: scale(0.96);
+            background: #fecaca;
         }
 
         /* Filter Bar */
@@ -186,18 +238,32 @@
             transition: all 0.2s;
             border: 1px solid #eef2f8;
             position: relative;
-            cursor: pointer;
+        }
+        .member-card.selected {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59,130,246,0.15);
         }
         .member-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-2px);
             box-shadow: 0 12px 24px -12px rgba(0,0,0,0.15);
-            border-color: #cbd5e1;
+        }
+        .member-checkbox {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #3b82f6;
+            z-index: 5;
         }
         .member-card-header {
             display: flex;
             align-items: center;
             gap: 16px;
             margin-bottom: 16px;
+            padding-right: 32px;
         }
         .member-avatar {
             width: 56px;
@@ -210,6 +276,10 @@
             font-size: 24px;
             font-weight: 700;
             color: white;
+            flex-shrink: 0;
+        }
+        .member-basic {
+            flex: 1;
         }
         .member-basic h3 {
             font-size: 18px;
@@ -221,11 +291,11 @@
             color: #64748b;
         }
         .payment-status {
-            margin-left: auto;
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 600;
+            white-space: nowrap;
         }
         .status-paid {
             background: #d1fae5;
@@ -268,24 +338,85 @@
             cursor: pointer;
             transition: all 0.2s;
             border: none;
+            font-family: 'Inter', sans-serif;
         }
         .action-btn.edit {
             background: #3b82f6;
             color: white;
         }
-        .action-btn.edit:hover {
-            background: #2563eb;
-            transform: scale(1.02);
+        .action-btn.edit:active {
+            transform: scale(0.96);
+        }
+        .action-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+        .action-btn.delete:active {
+            transform: scale(0.96);
         }
         .action-btn.reset {
             background: #f1f5f9;
             color: #475569;
         }
-        .action-btn.reset:hover {
-            background: #e2e8f0;
+        .action-btn.reset:active {
+            transform: scale(0.96);
         }
 
-        /* ========== BEAUTIFUL EDIT MODAL ========== */
+        /* Native Bottom Action Sheet for Bulk Operations */
+        .bulk-actions-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            background: rgba(30, 41, 59, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 60px;
+            padding: 10px 20px;
+            display: none;
+            gap: 12px;
+            z-index: 200;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            transition: all 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+        .bulk-actions-bar.show {
+            display: flex;
+        }
+        .bulk-selected {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .bulk-btn {
+            padding: 8px 18px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .bulk-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+        .bulk-btn.delete:active {
+            transform: scale(0.95);
+        }
+        .bulk-btn.close {
+            background: #475569;
+            color: white;
+        }
+        .bulk-btn.close:active {
+            transform: scale(0.95);
+        }
+
+        /* Beautiful Edit Modal */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -347,10 +478,6 @@
             font-size: 18px;
             transition: all 0.2s;
         }
-        .close-modal:hover {
-            background: rgba(255,255,255,0.3);
-            transform: scale(1.05);
-        }
         .modal-body {
             padding: 24px;
             overflow-y: auto;
@@ -366,7 +493,7 @@
             margin-bottom: 6px;
             text-transform: uppercase;
         }
-        .form-group input, .form-group select {
+        .form-group input {
             width: 100%;
             padding: 14px 16px;
             border: 1px solid #e2e8f0;
@@ -375,7 +502,7 @@
             outline: none;
             transition: all 0.2s;
         }
-        .form-group input:focus, .form-group select:focus {
+        .form-group input:focus {
             border-color: #3b82f6;
             box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
         }
@@ -417,30 +544,87 @@
             background: #10b981;
             color: white;
         }
-        .btn-save:hover {
-            background: #059669;
-            transform: translateY(-1px);
-        }
         .btn-cancel {
             background: #f1f5f9;
             color: #475569;
         }
-        .btn-cancel:hover {
-            background: #e2e8f0;
+
+        /* Delete Confirmation Dialog */
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+        .confirm-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .confirm-dialog {
+            background: white;
+            border-radius: 32px;
+            padding: 28px 24px;
+            width: 90%;
+            max-width: 340px;
+            text-align: center;
+            animation: modalSlideUp 0.3s ease;
+        }
+        .confirm-dialog i {
+            font-size: 56px;
+            color: #ef4444;
+            margin-bottom: 16px;
+        }
+        .confirm-dialog h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .confirm-dialog p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .confirm-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .confirm-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        .confirm-cancel {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .confirm-delete {
+            background: #ef4444;
+            color: white;
         }
 
         .toast {
             position: fixed;
-            bottom: 30px;
-            left: 20px;
-            right: 20px;
+            bottom: 100px;
+            left: 16px;
+            right: 16px;
             background: #1e293b;
             color: white;
             text-align: center;
-            padding: 12px;
+            padding: 14px;
             border-radius: 60px;
             z-index: 1001;
             animation: slideUp 0.3s ease;
+            font-weight: 500;
         }
         @keyframes slideUp {
             from { transform: translateY(100px); opacity: 0; }
@@ -469,6 +653,8 @@
             .members-grid { grid-template-columns: 1fr; }
             .form-row { grid-template-columns: 1fr; gap: 0; }
             .stats-row { grid-template-columns: 1fr 1fr; }
+            .filter-row { flex-direction: column; }
+            .filter-group { width: 100%; }
         }
     </style>
 </head>
@@ -483,6 +669,15 @@
     </div>
 
     <div class="stats-row" id="statsRow"></div>
+
+    <div class="action-bar-top">
+        <div class="bulk-actions">
+            <button class="btn-secondary" id="selectAllBtn"><i class="fa fa-check-double"></i> Select All</button>
+            <button class="btn-secondary" id="deselectAllBtn"><i class="fa fa-times"></i> Deselect</button>
+            <button class="btn-danger" id="bulkDeleteBtn"><i class="fa fa-trash-alt"></i> Delete</button>
+        </div>
+        <button class="btn-secondary" id="exportCsvBtn"><i class="fa fa-download"></i> Export CSV</button>
+    </div>
 
     <div class="filter-bar">
         <div class="filter-row">
@@ -516,8 +711,28 @@
 
     <div class="members-grid" id="membersGrid">
         <div class="loading-skeleton"></div>
-        <div class="loading-skeleton"></div>
-        <div class="loading-skeleton"></div>
+    </div>
+</div>
+
+<!-- Native Bottom Action Sheet for Bulk Operations -->
+<div class="bulk-actions-bar" id="bulkBar">
+    <span class="bulk-selected" id="selectedCount">0 selected</span>
+    <div style="display: flex; gap: 8px;">
+        <button class="bulk-btn delete" id="bulkDeleteSelectedBtn"><i class="fa fa-trash-alt"></i> Delete</button>
+        <button class="bulk-btn close" id="bulkCloseBtn"><i class="fa fa-times"></i> Close</button>
+    </div>
+</div>
+
+<!-- Confirmation Dialog -->
+<div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-dialog">
+        <i class="fa fa-exclamation-triangle"></i>
+        <h3>Delete Member(s)</h3>
+        <p id="confirmMessage">Are you sure you want to delete this member? This action cannot be undone.</p>
+        <div class="confirm-actions">
+            <button class="confirm-cancel" id="confirmCancelBtn">Cancel</button>
+            <button class="confirm-delete" id="confirmDeleteBtn">Delete</button>
+        </div>
     </div>
 </div>
 
@@ -568,9 +783,6 @@
                         <button type="button" id="sendResetEmailBtn" class="action-btn reset" style="width:100%; background:#fef3c7; color:#b45309;">
                             <i class="fa fa-paper-plane"></i> Send Password Reset Link
                         </button>
-                        <p style="font-size: 11px; color: #94a3b8; margin-top: 8px;">
-                            This will send an email to the member allowing them to set a new password.
-                        </p>
                     </div>
                 </div>
                 <div class="modal-actions">
@@ -585,7 +797,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, updateDoc, query, where, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, deleteDoc, query, where, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBXFcbQlTB1mXBsHd_bxnHdgS7dmHK_x3k",
@@ -602,8 +814,10 @@ const db = getFirestore(app);
 
 let allMembers = [];
 let allPayments = [];
+let selectedMemberIds = new Set();
 let currentEditingMember = null;
 let currentMonthPaidSet = new Set();
+let pendingDeleteIds = [];
 
 function showToast(message, isError = false) {
     let existing = document.querySelector(".toast");
@@ -629,45 +843,74 @@ function getCurrentMonthInfo() {
     };
 }
 
-// Calculate which members are paid for current month
 function calculatePaidStatus() {
     const currentMonth = getCurrentMonthInfo();
     const paidSet = new Set();
-    
     allPayments.forEach(payment => {
         if (payment.status !== "approved") return;
-        
         const targetId = payment.memberId || payment.uid;
         if (!targetId) return;
-        
-        let coversCurrentMonth = false;
-        
         if (payment.monthsPaid && Array.isArray(payment.monthsPaid)) {
-            coversCurrentMonth = payment.monthsPaid.some(month => {
-                const monthStr = String(month).toLowerCase();
-                return monthStr.includes(currentMonth.shortName.toLowerCase()) ||
-                       monthStr === currentMonth.name.toLowerCase();
-            });
-        }
-        
-        if (coversCurrentMonth) {
-            paidSet.add(targetId);
+            const covers = payment.monthsPaid.some(month => 
+                month.toLowerCase().includes(currentMonth.shortName.toLowerCase())
+            );
+            if (covers) paidSet.add(targetId);
         }
     });
-    
     return paidSet;
 }
 
 async function loadData() {
     const mSnap = await getDocs(collection(db, "members"));
     allMembers = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    
     const pSnap = await getDocs(collection(db, "payments"));
     allPayments = pSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    
     currentMonthPaidSet = calculatePaidStatus();
     renderDashboard();
     populateFilters();
+}
+
+async function deleteMemberById(id) {
+    try {
+        await deleteDoc(doc(db, "members", id));
+        return true;
+    } catch (error) {
+        console.error(error);
+        return false;
+    }
+}
+
+async function performDelete(ids) {
+    let successCount = 0;
+    for (const id of ids) {
+        const deleted = await deleteMemberById(id);
+        if (deleted) successCount++;
+    }
+    return successCount;
+}
+
+function showConfirmDialog(message, onConfirm) {
+    const overlay = document.getElementById("confirmOverlay");
+    document.getElementById("confirmMessage").innerText = message;
+    overlay.classList.add("show");
+    
+    const confirmBtn = document.getElementById("confirmDeleteBtn");
+    const cancelBtn = document.getElementById("confirmCancelBtn");
+    
+    const cleanup = () => {
+        overlay.classList.remove("show");
+        confirmBtn.removeEventListener("click", handleConfirm);
+        cancelBtn.removeEventListener("click", handleCancel);
+    };
+    
+    const handleConfirm = () => {
+        cleanup();
+        onConfirm();
+    };
+    const handleCancel = () => cleanup();
+    
+    confirmBtn.addEventListener("click", handleConfirm);
+    cancelBtn.addEventListener("click", handleCancel);
 }
 
 function renderDashboard() {
@@ -688,7 +931,6 @@ function renderDashboard() {
         return matchesSearch && matchesDept && matchesYear && matchesPayment;
     });
     
-    // Render stats
     const totalMembers = allMembers.length;
     const paidCount = currentMonthPaidSet.size;
     const unpaidCount = totalMembers - paidCount;
@@ -701,7 +943,6 @@ function renderDashboard() {
         <div class="stat-card"><div class="stat-icon" style="background:#fef3c7;"><i class="fa fa-building" style="color:#f59e0b;"></i></div><h3>${departments.length}</h3><p>Departments</p></div>
     `;
     
-    // Render members grid
     const container = document.getElementById("membersGrid");
     if (filtered.length === 0) {
         container.innerHTML = `<div class="empty-state"><i class="fa fa-users-slash" style="font-size:48px;"></i><p>No members found</p></div>`;
@@ -710,116 +951,108 @@ function renderDashboard() {
     
     container.innerHTML = filtered.map(m => {
         const isPaid = currentMonthPaidSet.has(m.id);
+        const isSelected = selectedMemberIds.has(m.id);
         return `
-            <div class="member-card">
+            <div class="member-card ${isSelected ? 'selected' : ''}" data-id="${m.id}">
+                <input type="checkbox" class="member-checkbox" data-id="${m.id}" ${isSelected ? 'checked' : ''}>
                 <div class="member-card-header">
                     <div class="member-avatar">${getInitials(m.fullName)}</div>
                     <div class="member-basic">
-                        <h3>${m.fullName || "Unknown"}</h3>
-                        <p>${m.email || "No email"}</p>
+                        <h3>${escapeHtml(m.fullName) || "Unknown"}</h3>
+                        <p>${escapeHtml(m.email) || "No email"}</p>
                     </div>
                     <div class="payment-status ${isPaid ? 'status-paid' : 'status-unpaid'}">
                         ${isPaid ? '✓ Paid' : '✗ Unpaid'}
                     </div>
                 </div>
                 <div class="member-details">
-                    <div class="detail-item"><i class="fa fa-phone"></i> ${m.phone || "-"}</div>
-                    <div class="detail-item"><i class="fab fa-telegram"></i> ${m.telegram || "-"}</div>
-                    <div class="detail-item"><i class="fa fa-building"></i> ${m.department || "-"}</div>
-                    <div class="detail-item"><i class="fa fa-calendar"></i> Batch ${m.batchYear || "-"}</div>
+                    <div class="detail-item"><i class="fa fa-phone"></i> ${escapeHtml(m.phone) || "-"}</div>
+                    <div class="detail-item"><i class="fab fa-telegram"></i> ${escapeHtml(m.telegram) || "-"}</div>
+                    <div class="detail-item"><i class="fa fa-building"></i> ${escapeHtml(m.department) || "-"}</div>
+                    <div class="detail-item"><i class="fa fa-calendar"></i> Batch ${escapeHtml(m.batchYear) || "-"}</div>
                 </div>
                 <div class="member-footer">
-                    <button class="action-btn edit" onclick="window.openEditModal('${m.id}')">
-                        <i class="fa fa-pen"></i> Edit Profile
-                    </button>
-                    <button class="action-btn reset" onclick="window.sendResetEmail('${m.id}')">
-                        <i class="fa fa-key"></i> Reset Password
-                    </button>
+                    <button class="action-btn edit" data-id="${m.id}"><i class="fa fa-pen"></i> Edit</button>
+                    <button class="action-btn delete" data-id="${m.id}" data-name="${escapeHtml(m.fullName)}"><i class="fa fa-trash"></i> Delete</button>
+                    <button class="action-btn reset" data-id="${m.id}" data-email="${escapeHtml(m.email)}"><i class="fa fa-key"></i> Reset</button>
                 </div>
             </div>
         `;
     }).join('');
+    
+    document.querySelectorAll('.member-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+            e.stopPropagation();
+            const id = cb.dataset.id;
+            if (cb.checked) selectedMemberIds.add(id);
+            else selectedMemberIds.delete(id);
+            updateBulkBar();
+            renderDashboard();
+        });
+    });
+    
+    document.querySelectorAll('.action-btn.edit').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditModal(btn.dataset.id);
+        });
+    });
+    
+    document.querySelectorAll('.action-btn.delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.id;
+            const name = btn.dataset.name;
+            showConfirmDialog(`Delete "${name}"? This action cannot be undone.`, async () => {
+                const success = await deleteMemberById(id);
+                if (success) {
+                    showToast(`🗑️ Deleted ${name}`);
+                    selectedMemberIds.delete(id);
+                    await loadData();
+                } else {
+                    showToast("❌ Failed to delete member", true);
+                }
+            });
+        });
+    });
+    
+    document.querySelectorAll('.action-btn.reset').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sendResetEmail(btn.dataset.id, btn.dataset.email);
+        });
+    });
+}
+
+function escapeHtml(str) {
+    if (!str) return str;
+    return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
 }
 
 function populateFilters() {
     const depts = [...new Set(allMembers.map(m => m.department).filter(Boolean))];
     const years = [...new Set(allMembers.map(m => m.batchYear).filter(Boolean))];
-    
     const deptSelect = document.getElementById("deptFilter");
-    deptSelect.innerHTML = '<option value="all">All Departments</option>' + 
-        depts.map(d => `<option value="${d}">${d}</option>`).join('');
-    
+    deptSelect.innerHTML = '<option value="all">All Departments</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
     const yearSelect = document.getElementById("yearFilter");
-    yearSelect.innerHTML = '<option value="all">All Years</option>' + 
-        years.sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+    yearSelect.innerHTML = '<option value="all">All Years</option>' + years.sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
 }
 
-// Open beautiful edit modal
-window.openEditModal = async (memberId) => {
-    const member = allMembers.find(m => m.id === memberId);
-    if (!member) return;
-    
-    currentEditingMember = member;
-    
-    document.getElementById("editFullName").value = member.fullName || "";
-    document.getElementById("editEmail").value = member.email || "";
-    document.getElementById("editPhone").value = member.phone || "";
-    document.getElementById("editTelegram").value = member.telegram || "";
-    document.getElementById("editDepartment").value = member.department || "";
-    document.getElementById("editBatchYear").value = member.batchYear || "";
-    
-    document.getElementById("editModal").classList.add("show");
-};
+function updateBulkBar() {
+    const bar = document.getElementById("bulkBar");
+    const count = selectedMemberIds.size;
+    document.getElementById("selectedCount").innerHTML = `${count} selected`;
+    if (count > 0) bar.classList.add("show");
+    else bar.classList.remove("show");
+}
 
-window.closeEditModal = () => {
-    document.getElementById("editModal").classList.remove("show");
-    currentEditingMember = null;
-};
-
-// Handle edit form submission
-document.getElementById("editMemberForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!currentEditingMember) return;
-    
-    const updatedData = {
-        fullName: document.getElementById("editFullName").value,
-        email: document.getElementById("editEmail").value,
-        phone: document.getElementById("editPhone").value,
-        telegram: document.getElementById("editTelegram").value,
-        department: document.getElementById("editDepartment").value,
-        batchYear: document.getElementById("editBatchYear").value
-    };
-    
-    try {
-        await updateDoc(doc(db, "members", currentEditingMember.id), updatedData);
-        showToast("✅ Member information updated successfully!");
-        closeEditModal();
-        await loadData();
-    } catch (error) {
-        showToast("❌ Error updating member: " + error.message, true);
-    }
-});
-
-// Send password reset email
-window.sendResetEmail = async (memberId) => {
-    const member = allMembers.find(m => m.id === memberId);
-    if (!member || !member.email) {
-        showToast("❌ Member has no email address", true);
-        return;
-    }
-    
-    try {
-        await sendPasswordResetEmail(auth, member.email);
-        showToast(`📧 Password reset email sent to ${member.email}`);
-    } catch (error) {
-        showToast("❌ Error sending reset email: " + error.message, true);
-    }
-};
-
-document.getElementById("sendResetEmailBtn")?.addEventListener("click", async () => {
-    if (!currentEditingMember) return;
-    const email = document.getElementById("editEmail").value;
-    if (!email) {
+async function sendResetEmail(memberId, email) {
+    if (!email || email === "undefined") {
         showToast("❌ Member has no email address", true);
         return;
     }
@@ -829,9 +1062,53 @@ document.getElementById("sendResetEmailBtn")?.addEventListener("click", async ()
     } catch (error) {
         showToast("❌ Error: " + error.message, true);
     }
+}
+
+function openEditModal(memberId) {
+    const member = allMembers.find(m => m.id === memberId);
+    if (!member) return;
+    currentEditingMember = member;
+    document.getElementById("editFullName").value = member.fullName || "";
+    document.getElementById("editEmail").value = member.email || "";
+    document.getElementById("editPhone").value = member.phone || "";
+    document.getElementById("editTelegram").value = member.telegram || "";
+    document.getElementById("editDepartment").value = member.department || "";
+    document.getElementById("editBatchYear").value = member.batchYear || "";
+    document.getElementById("editModal").classList.add("show");
+}
+
+window.closeEditModal = () => {
+    document.getElementById("editModal").classList.remove("show");
+    currentEditingMember = null;
+};
+
+document.getElementById("editMemberForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!currentEditingMember) return;
+    const updatedData = {
+        fullName: document.getElementById("editFullName").value,
+        email: document.getElementById("editEmail").value,
+        phone: document.getElementById("editPhone").value,
+        telegram: document.getElementById("editTelegram").value,
+        department: document.getElementById("editDepartment").value,
+        batchYear: document.getElementById("editBatchYear").value
+    };
+    try {
+        await updateDoc(doc(db, "members", currentEditingMember.id), updatedData);
+        showToast("✅ Member updated successfully!");
+        closeEditModal();
+        await loadData();
+    } catch (error) {
+        showToast("❌ Error: " + error.message, true);
+    }
 });
 
-// Event listeners for filters
+document.getElementById("sendResetEmailBtn")?.addEventListener("click", async () => {
+    if (!currentEditingMember) return;
+    const email = document.getElementById("editEmail").value;
+    await sendResetEmail(currentEditingMember.id, email);
+});
+
 document.getElementById("memberSearch")?.addEventListener("input", () => renderDashboard());
 document.getElementById("deptFilter")?.addEventListener("change", () => renderDashboard());
 document.getElementById("yearFilter")?.addEventListener("change", () => renderDashboard());
@@ -843,15 +1120,91 @@ document.getElementById("resetFiltersBtn")?.addEventListener("click", () => {
     document.getElementById("paymentStatusFilter").value = "all";
     renderDashboard();
 });
+document.getElementById("selectAllBtn")?.addEventListener("click", () => {
+    const searchTerm = document.getElementById("memberSearch")?.value.toLowerCase() || "";
+    const deptFilter = document.getElementById("deptFilter")?.value || "all";
+    const yearFilter = document.getElementById("yearFilter")?.value || "all";
+    const paymentFilter = document.getElementById("paymentStatusFilter")?.value || "all";
+    const visible = allMembers.filter(m => {
+        const matchSearch = m.fullName?.toLowerCase().includes(searchTerm) || m.email?.toLowerCase().includes(searchTerm);
+        const matchDept = deptFilter === "all" || m.department === deptFilter;
+        const matchYear = yearFilter === "all" || m.batchYear === yearFilter;
+        const matchPayment = paymentFilter === "all" || (paymentFilter === "paid" && currentMonthPaidSet.has(m.id)) || (paymentFilter === "unpaid" && !currentMonthPaidSet.has(m.id));
+        return matchSearch && matchDept && matchYear && matchPayment;
+    });
+    visible.forEach(m => selectedMemberIds.add(m.id));
+    updateBulkBar();
+    renderDashboard();
+});
+document.getElementById("deselectAllBtn")?.addEventListener("click", () => {
+    selectedMemberIds.clear();
+    updateBulkBar();
+    renderDashboard();
+});
+document.getElementById("bulkDeleteBtn")?.addEventListener("click", () => {
+    if (selectedMemberIds.size === 0) {
+        showToast("No members selected", true);
+        return;
+    }
+    showConfirmDialog(`Delete ${selectedMemberIds.size} selected member(s)? This action cannot be undone.`, async () => {
+        const ids = Array.from(selectedMemberIds);
+        const successCount = await performDelete(ids);
+        showToast(`🗑️ Deleted ${successCount} member(s)`);
+        selectedMemberIds.clear();
+        updateBulkBar();
+        await loadData();
+    });
+});
+document.getElementById("bulkDeleteSelectedBtn")?.addEventListener("click", () => {
+    if (selectedMemberIds.size === 0) return;
+    showConfirmDialog(`Delete ${selectedMemberIds.size} selected member(s)?`, async () => {
+        const ids = Array.from(selectedMemberIds);
+        const successCount = await performDelete(ids);
+        showToast(`🗑️ Deleted ${successCount} member(s)`);
+        selectedMemberIds.clear();
+        updateBulkBar();
+        await loadData();
+    });
+});
+document.getElementById("bulkCloseBtn")?.addEventListener("click", () => {
+    selectedMemberIds.clear();
+    updateBulkBar();
+    renderDashboard();
+});
 
-// Close modal on escape key
+async function exportToCSV() {
+    const searchTerm = document.getElementById("memberSearch")?.value.toLowerCase() || "";
+    const deptFilter = document.getElementById("deptFilter")?.value || "all";
+    const yearFilter = document.getElementById("yearFilter")?.value || "all";
+    const filtered = allMembers.filter(m => {
+        const matchSearch = m.fullName?.toLowerCase().includes(searchTerm) || m.email?.toLowerCase().includes(searchTerm);
+        const matchDept = deptFilter === "all" || m.department === deptFilter;
+        const matchYear = yearFilter === "all" || m.batchYear === yearFilter;
+        return matchSearch && matchDept && matchYear;
+    });
+    const rows = [["Full Name", "Email", "Phone", "Telegram", "Department", "Batch Year", "Payment Status"]];
+    filtered.forEach(m => {
+        const isPaid = currentMonthPaidSet.has(m.id);
+        rows.push([`"${m.fullName || ""}"`, `"${m.email || ""}"`, `"${m.phone || ""}"`, `"${m.telegram || ""}"`, `"${m.department || ""}"`, `"${m.batchYear || ""}"`, isPaid ? "Paid" : "Unpaid"]);
+    });
+    const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `members_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("✅ CSV exported");
+}
+document.getElementById("exportCsvBtn")?.addEventListener("click", exportToCSV);
+
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.getElementById("editModal").classList.contains("show")) {
-        closeEditModal();
+    if (e.key === "Escape") {
+        if (document.getElementById("editModal").classList.contains("show")) closeEditModal();
+        if (document.getElementById("confirmOverlay").classList.contains("show")) 
+            document.getElementById("confirmOverlay").classList.remove("show");
     }
 });
 
-// Auth check
 onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "login.html"; return; }
     const adminDoc = await getDoc(doc(db, "members", user.uid));
