@@ -13,7 +13,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="JUMJ Admin">
+    
+    <!-- Apple Touch Icons -->
     <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png">
     <script src="anticopy.js"></script>
     <style>
         * {
@@ -32,7 +36,19 @@
             padding-bottom: 80px;
         }
 
-        /* Native App Container */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+
         .app-container {
             max-width: 100%;
             margin: 0 auto;
@@ -40,7 +56,6 @@
             min-height: 100vh;
         }
 
-        /* Header - Native Style */
         .payments-header {
             margin-bottom: 20px;
             padding: 4px 0;
@@ -60,7 +75,7 @@
             font-size: 13px;
         }
 
-        /* Stats Row - Horizontal Scroll on Mobile */
+        /* Stats Row - Horizontal Scroll on Mobile (Native Style) */
         .stats-row {
             display: flex;
             gap: 12px;
@@ -105,7 +120,7 @@
             font-weight: 500;
         }
 
-        /* Filter Bar - Bottom Sheet Style */
+        /* Filter Bar */
         .filter-bar {
             background: white;
             border-radius: 24px;
@@ -118,7 +133,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
-            align-items: center;
+            align-items: flex-end;
         }
         .filter-group {
             flex: 1;
@@ -159,43 +174,29 @@
             background-position: 14px center;
             background-size: 18px;
         }
-        .reset-filters {
-            background: #f1f5f9;
-            border: none;
-            padding: 12px 18px;
-            border-radius: 14px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .reset-filters:active {
-            transform: scale(0.96);
-            background: #e2e8f0;
-        }
 
-        /* Kanban Board - Vertical Stack on Mobile */
+        /* Kanban Board */
         .kanban-board {
             display: flex;
-            flex-direction: column;
             gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            min-height: 500px;
+            -webkit-overflow-scrolling: touch;
         }
         .kanban-column {
-            background: white;
-            border-radius: 24px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            border: 1px solid #eef2f8;
+            flex: 1;
+            min-width: 300px;
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 14px;
         }
         .column-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px;
-            background: #fafbfc;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
             border-bottom: 2px solid;
         }
         .column-header.pending { border-bottom-color: #f59e0b; }
@@ -206,26 +207,31 @@
             align-items: center;
             gap: 8px;
             font-weight: 600;
-            font-size: 15px;
+            font-size: 14px;
         }
         .column-count {
             background: #e2e8f0;
             padding: 2px 8px;
             border-radius: 20px;
-            font-size: 12px;
+            font-size: 11px;
+        }
+        .bulk-select-column {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #64748b;
+            padding: 6px;
+            border-radius: 30px;
         }
 
         .payment-cards {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            padding: 12px;
-            max-height: 500px;
-            overflow-y: auto;
+            gap: 10px;
         }
         .payment-card {
             background: white;
-            border-radius: 18px;
+            border-radius: 16px;
             padding: 14px;
             transition: all 0.2s;
             border: 1px solid #eef2f8;
@@ -233,12 +239,13 @@
             animation: cardFadeIn 0.3s ease;
         }
         @keyframes cardFadeIn {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .payment-card.selected {
             background: #eff6ff;
             border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
         }
         .payment-card:active {
             transform: scale(0.99);
@@ -247,23 +254,23 @@
             position: absolute;
             top: 14px;
             right: 14px;
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             cursor: pointer;
+            z-index: 10;
             accent-color: #3b82f6;
-            z-index: 5;
         }
         .card-header {
             display: flex;
             align-items: center;
             gap: 12px;
             margin-bottom: 10px;
-            padding-right: 32px;
+            padding-right: 28px;
         }
         .member-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
             background: linear-gradient(135deg, #667eea, #764ba2);
             display: flex;
             align-items: center;
@@ -277,12 +284,12 @@
             flex: 1;
         }
         .member-info h4 {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
         .member-info p {
-            font-size: 12px;
+            font-size: 11px;
             color: #64748b;
         }
         .amount {
@@ -293,14 +300,14 @@
         .months-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 5px;
             margin: 10px 0;
         }
         .month-tag {
             background: #f1f5f9;
-            padding: 4px 10px;
+            padding: 3px 8px;
             border-radius: 20px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 500;
             color: #475569;
         }
@@ -313,16 +320,16 @@
             border-top: 1px solid #eef2f8;
         }
         .timestamp {
-            font-size: 11px;
+            font-size: 10px;
             color: #94a3b8;
         }
         .action-buttons {
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
         .action-btn {
-            padding: 6px 12px;
-            border-radius: 30px;
+            padding: 5px 10px;
+            border-radius: 10px;
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
@@ -336,7 +343,6 @@
         }
         .action-btn.approve:active {
             transform: scale(0.95);
-            background: #059669;
         }
         .action-btn.reject {
             background: #ef4444;
@@ -344,7 +350,6 @@
         }
         .action-btn.reject:active {
             transform: scale(0.95);
-            background: #dc2626;
         }
         .action-btn.history {
             background: #3b82f6;
@@ -352,7 +357,6 @@
         }
         .action-btn.history:active {
             transform: scale(0.95);
-            background: #2563eb;
         }
 
         /* Native Bottom Action Sheet for Bulk Operations */
@@ -416,7 +420,7 @@
             transform: scale(0.95);
         }
 
-        /* History Modal - Native Bottom Sheet */
+        /* History Modal - Native Bottom Sheet Style */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -496,6 +500,7 @@
             font-size: 22px;
             font-weight: 700;
             color: white;
+            flex-shrink: 0;
         }
         .member-stats {
             flex: 1;
@@ -522,7 +527,7 @@
         }
         .stat-badge .value.success { color: #10b981; }
         .history-filters {
-            padding: 16px 20px;
+            padding: 14px 20px;
             background: white;
             border-bottom: 1px solid #eef2f8;
         }
@@ -533,10 +538,10 @@
             margin-bottom: 10px;
         }
         .year-chip, .month-chip {
-            padding: 6px 14px;
+            padding: 5px 12px;
             border-radius: 20px;
             background: #f1f5f9;
-            font-size: 12px;
+            font-size: 11px;
             cursor: pointer;
             transition: all 0.2s;
         }
@@ -546,30 +551,30 @@
         }
         .month-chip.active { background: #10b981; }
         .history-list {
-            padding: 16px 20px;
+            padding: 14px 20px;
             overflow-y: auto;
-            max-height: 300px;
+            max-height: 350px;
         }
         .history-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 0;
+            padding: 12px 0;
             border-bottom: 1px solid #eef2f8;
         }
         .history-month .month-name {
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13px;
         }
         .history-month .year-name {
-            font-size: 11px;
+            font-size: 10px;
             color: #94a3b8;
         }
-        .history-amount.approved { color: #10b981; font-weight: 700; }
-        .history-amount.pending { color: #f59e0b; }
-        .history-amount.rejected { color: #ef4444; text-decoration: line-through; }
+        .history-amount.approved { color: #10b981; font-weight: 700; font-size: 14px; }
+        .history-amount.pending { color: #f59e0b; font-size: 14px; }
+        .history-amount.rejected { color: #ef4444; font-size: 14px; text-decoration: line-through; }
         .total-section {
-            padding: 16px 20px;
+            padding: 14px 20px;
             background: #f1f5f9;
             border-top: 1px solid #eef2f8;
             display: flex;
@@ -581,7 +586,6 @@
             font-weight: 800;
             color: #0f172a;
         }
-
         .empty-state {
             text-align: center;
             padding: 40px 20px;
@@ -647,18 +651,11 @@
             box-shadow: 0 4px 12px rgba(59,130,246,0.3);
         }
 
-        @media (min-width: 768px) {
-            .kanban-board {
-                display: flex;
-                flex-direction: row;
-                gap: 16px;
-            }
-            .kanban-column {
-                flex: 1;
-            }
-            .payment-cards {
-                max-height: 600px;
-            }
+        @media (max-width: 768px) {
+            .app-container { padding: 12px 12px 80px; }
+            .kanban-board { gap: 12px; }
+            .kanban-column { min-width: 280px; padding: 12px; }
+            .member-stats { flex-direction: column; gap: 8px; }
         }
     </style>
 </head>
@@ -667,11 +664,12 @@
 <div class="app-container">
     <div class="payments-header">
         <div class="header-title">
-            <h1>Payments</h1>
-            <p>Review, approve, and manage contributions</p>
+            <h1>Payment Management</h1>
+            <p>Review, approve, and explore member contribution history</p>
         </div>
     </div>
 
+    <!-- Native Horizontal Scroll Stats Cards -->
     <div class="stats-row" id="statsRow"></div>
 
     <div class="filter-bar">
@@ -681,7 +679,7 @@
                 <input type="text" id="globalSearch" placeholder="Member name...">
             </div>
             <div class="filter-group">
-                <label><i class="fa fa-calendar"></i> Date</label>
+                <label><i class="fa fa-calendar"></i> Date Range</label>
                 <select id="dateRangeFilter">
                     <option value="all">All Time</option>
                     <option value="today">Today</option>
@@ -689,14 +687,14 @@
                     <option value="month">This Month</option>
                 </select>
             </div>
-            <button class="reset-filters" id="resetFiltersBtn"><i class="fa fa-undo"></i> Reset</button>
         </div>
     </div>
 
     <div class="kanban-board">
         <div class="kanban-column">
             <div class="column-header pending">
-                <div class="column-title"><i class="fa fa-clock" style="color:#f59e0b;"></i><span>Pending</span><span class="column-count" id="pendingCount">0</span></div>
+                <div class="column-title"><i class="fa fa-clock" style="color:#f59e0b;"></i><span>Pending Review</span><span class="column-count" id="pendingCount">0</span></div>
+                <button class="bulk-select-column" data-column="pending" style="background:none; border:none; cursor:pointer; color:#64748b;"><i class="fa fa-check-double"></i></button>
             </div>
             <div class="payment-cards" id="pendingCards"></div>
         </div>
@@ -715,7 +713,7 @@
     </div>
 </div>
 
-<!-- Native Bottom Action Sheet -->
+<!-- Native Bottom Action Sheet for Bulk Operations -->
 <div class="bulk-actions-bar" id="bulkBar">
     <span class="bulk-selected" id="selectedCount">0 selected</span>
     <div style="display: flex; gap: 8px;">
@@ -725,7 +723,7 @@
     </div>
 </div>
 
-<!-- History Modal -->
+<!-- History Modal - Native Bottom Sheet -->
 <div class="modal-overlay" id="historyModal">
     <div class="history-modal">
         <div class="modal-header">
@@ -740,7 +738,7 @@
         </div>
         <div class="history-list" id="historyListContainer"><div class="empty-state">Loading history...</div></div>
         <div class="total-section" id="totalSection">
-            <span class="total-label">Total Paid</span>
+            <span class="total-label">Total Paid (filtered)</span>
             <span class="total-amount" id="totalAmount">0 ETB</span>
         </div>
     </div>
@@ -757,7 +755,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp, query, orderBy, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBXFcbQlTB1mXBsHd_bxnHdgS7dmHK_x3k",
@@ -786,7 +784,7 @@ function showToast(message, isError = false) {
     div.className = "toast";
     div.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${message}`;
     document.body.appendChild(div);
-    setTimeout(() => div.remove(), 2800);
+    setTimeout(() => div.remove(), 3000);
 }
 
 function getInitials(name) {
@@ -806,6 +804,7 @@ function renderStats() {
     const approved = allPayments.filter(p => p.status === "approved").length;
     const rejected = allPayments.filter(p => p.status === "rejected").length;
     const todayAmount = allPayments.filter(p => p.status === "approved" && p.submittedAt?.toDate?.()?.toDateString() === new Date().toDateString()).reduce((s, p) => s + (p.amount || 0), 0);
+    
     document.getElementById("statsRow").innerHTML = `
         <div class="stat-card"><div class="stat-icon" style="background:#fef3c7;"><i class="fa fa-clock" style="color:#f59e0b;"></i></div><h3>${pending}</h3><p>Pending</p></div>
         <div class="stat-card"><div class="stat-icon" style="background:#d1fae5;"><i class="fa fa-check-circle" style="color:#10b981;"></i></div><h3>${approved}</h3><p>Approved</p></div>
@@ -817,6 +816,27 @@ function renderStats() {
 function renderKanban() {
     const searchTerm = document.getElementById("globalSearch")?.value.toLowerCase() || "";
     let filtered = allPayments.filter(p => p.memberName?.toLowerCase().includes(searchTerm));
+    
+    // Apply date filter
+    const dateFilter = document.getElementById("dateRangeFilter")?.value;
+    if (dateFilter !== "all") {
+        const now = new Date();
+        filtered = filtered.filter(p => {
+            const date = p.submittedAt?.toDate();
+            if (!date) return false;
+            if (dateFilter === "today") return date.toDateString() === now.toDateString();
+            if (dateFilter === "week") {
+                const weekAgo = new Date(now.setDate(now.getDate() - 7));
+                return date >= weekAgo;
+            }
+            if (dateFilter === "month") {
+                const monthAgo = new Date(now.setMonth(now.getMonth() - 1));
+                return date >= monthAgo;
+            }
+            return true;
+        });
+    }
+    
     const pending = filtered.filter(p => p.status === "pending");
     const approved = filtered.filter(p => p.status === "approved");
     const rejected = filtered.filter(p => p.status === "rejected");
@@ -831,7 +851,7 @@ function renderKanban() {
 function renderColumn(containerId, payments, status) {
     const container = document.getElementById(containerId);
     if (payments.length === 0) {
-        container.innerHTML = `<div class="empty-state"><i class="fa fa-inbox" style="font-size:36px;"></i><p>No ${status} payments</p></div>`;
+        container.innerHTML = `<div class="empty-state"><i class="fa fa-inbox" style="font-size:48px;"></i><p>No ${status} payments</p></div>`;
         return;
     }
     container.innerHTML = payments.map(p => `
@@ -839,15 +859,15 @@ function renderColumn(containerId, payments, status) {
             <input type="checkbox" class="card-checkbox" data-id="${p.id}" ${selectedPaymentIds.has(p.id) ? 'checked' : ''}>
             <div class="card-header">
                 <div class="member-avatar">${getInitials(p.memberName)}</div>
-                <div class="member-info"><h4>${escapeHtml(p.memberName) || "Unknown"}</h4><p>${p.amount || 0} ETB</p></div>
+                <div class="member-info"><h4>${p.memberName || "Unknown"}</h4><p>${p.amount || 0} ETB</p></div>
                 <div class="amount">${p.amount || 0} ETB</div>
             </div>
-            <div class="months-tags">${(p.monthsPaid || []).map(month => `<span class="month-tag">📅 ${escapeHtml(month)}</span>`).join('')}</div>
+            <div class="months-tags">${(p.monthsPaid || []).map(month => `<span class="month-tag">📅 ${month}</span>`).join('')}</div>
             <div class="card-footer">
                 <div class="timestamp"><i class="fa fa-paper-plane"></i> ${p.submittedAt?.toDate ? formatRelativeTime(p.submittedAt.toDate()) : 'Pending'}</div>
                 <div class="action-buttons">
-                    ${status === "pending" ? `<button class="action-btn approve" data-id="${p.id}"><i class="fa fa-check"></i> Approve</button><button class="action-btn reject" data-id="${p.id}"><i class="fa fa-times"></i> Reject</button>` : ''}
-                    <button class="action-btn history" data-id="${p.id}" data-member-id="${p.memberId || p.uid}" data-member-name="${escapeHtml(p.memberName)}"><i class="fa fa-history"></i> History</button>
+                    ${status === "pending" ? `<button class="action-btn approve" onclick="event.stopPropagation(); window.approvePayment('${p.id}')"><i class="fa fa-check"></i> Approve</button><button class="action-btn reject" onclick="event.stopPropagation(); window.rejectPayment('${p.id}')"><i class="fa fa-times"></i> Reject</button>` : ''}
+                    <button class="action-btn history" onclick="event.stopPropagation(); window.showMemberHistory('${p.memberId || p.uid}', '${p.memberName}')"><i class="fa fa-history"></i> History</button>
                 </div>
             </div>
         </div>
@@ -863,37 +883,6 @@ function renderColumn(containerId, payments, status) {
             renderKanban();
         });
     });
-    
-    document.querySelectorAll('.action-btn.approve').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            approvePayment(btn.dataset.id);
-        });
-    });
-    
-    document.querySelectorAll('.action-btn.reject').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            rejectPayment(btn.dataset.id);
-        });
-    });
-    
-    document.querySelectorAll('.action-btn.history').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            showMemberHistory(btn.dataset.memberId, btn.dataset.memberName);
-        });
-    });
-}
-
-function escapeHtml(str) {
-    if (!str) return str;
-    return str.replace(/[&<>]/g, function(m) {
-        if (m === '&') return '&amp;';
-        if (m === '<') return '&lt;';
-        if (m === '>') return '&gt;';
-        return m;
-    });
 }
 
 function formatRelativeTime(date) {
@@ -904,21 +893,21 @@ function formatRelativeTime(date) {
     return `${Math.floor(seconds / 86400)} days ago`;
 }
 
-async function approvePayment(id) {
+window.approvePayment = async (id) => {
     await updateDoc(doc(db, "payments", id), { status: "approved", approvedAt: serverTimestamp() });
     showToast("✅ Payment approved");
     selectedPaymentIds.clear();
     updateBulkBar();
     await loadData();
-}
+};
 
-async function rejectPayment(id) {
+window.rejectPayment = async (id) => {
     await updateDoc(doc(db, "payments", id), { status: "rejected" });
     showToast("❌ Payment rejected");
     selectedPaymentIds.clear();
     updateBulkBar();
     await loadData();
-}
+};
 
 async function bulkApprove() {
     for (const id of selectedPaymentIds) {
@@ -948,6 +937,7 @@ function updateBulkBar() {
     else bar.classList.remove("show");
 }
 
+// History Modal Functions
 window.showMemberHistory = async (memberId, memberName) => {
     const memberPayments = allPayments.filter(p => (p.memberId === memberId || p.uid === memberId));
     const member = allMembers.find(m => m.id === memberId);
@@ -1057,13 +1047,9 @@ window.closeHistoryModal = () => {
     document.getElementById("historyModal").classList.remove("show");
 };
 
+// Event listeners
 document.getElementById("globalSearch")?.addEventListener("input", () => renderKanban());
 document.getElementById("dateRangeFilter")?.addEventListener("change", () => renderKanban());
-document.getElementById("resetFiltersBtn")?.addEventListener("click", () => {
-    document.getElementById("globalSearch").value = "";
-    document.getElementById("dateRangeFilter").value = "all";
-    renderKanban();
-});
 document.getElementById("bulkApproveBtn")?.addEventListener("click", bulkApprove);
 document.getElementById("bulkRejectBtn")?.addEventListener("click", bulkReject);
 document.getElementById("bulkCloseBtn")?.addEventListener("click", () => {
@@ -1078,19 +1064,8 @@ async function renderDashboard() {
     renderKanban();
 }
 
-document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.getElementById("historyModal").classList.contains("show")) {
-        closeHistoryModal();
-    }
-});
-
 onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "login.html"; return; }
-    const adminDoc = await getDoc(doc(db, "members", user.uid));
-    if (!adminDoc.exists() || adminDoc.data()?.role !== "admin") {
-        showToast("Admin access only", true);
-        return;
-    }
     renderDashboard();
 });
 </script>
