@@ -804,140 +804,178 @@ document.querySelectorAll(".nav-btn").forEach(btn=>{btn.addEventListener("click"
 document.getElementById("logoutBtn")?.addEventListener("click",async()=>{await signOut(auth);window.location.href="register";});
 onAuthStateChanged(auth,async(user)=>{if(!user){window.location.href="register";return;}currentUser=user;await loadMember(user.uid);loadProfile();});
 </script>
-  <!-- Add this before closing </body> tag in all your HTML files -->
-
-<!-- Service Worker Registration -->
+<!-- Add this before closing </body> tag in admin.html, members.html, etc. -->
 <script>
-// Register Service Worker
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js')
-        .then(registration => {
-            console.log('Service Worker registered successfully:', registration);
-        })
-        .catch(error => {
-            console.log('Service Worker registration failed:', error);
-        });
-}
-
-// Create and manage offline indicator
 (function() {
-    // Create offline indicator element
-    const indicator = document.createElement('div');
-    indicator.id = 'offlineIndicator';
-    indicator.innerHTML = `
-        <div class="offline-dot"></div>
-        <span class="offline-text">Offline</span>
-    `;
-    indicator.style.cssText = `
-        position: fixed;
-        top: 16px;
-        right: 16px;
-        z-index: 10001;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(0,0,0,0.75);
-        backdrop-filter: blur(8px);
-        padding: 6px 12px 6px 8px;
-        border-radius: 40px;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        pointer-events: none;
-    `;
-    
-    const dot = document.createElement('div');
-    dot.className = 'offline-dot';
-    dot.style.cssText = `
-        width: 10px;
-        height: 10px;
-        background: #f59e0b;
-        border-radius: 50%;
-        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
-        animation: offlinePulse 1.5s infinite;
-    `;
-    
-    const text = document.createElement('span');
-    text.className = 'offline-text';
-    text.textContent = 'Offline';
-    text.style.cssText = `
-        font-size: 12px;
-        font-weight: 500;
-        color: white;
-    `;
-    
-    indicator.appendChild(dot);
-    indicator.appendChild(text);
-    
-    // Add animation style
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes offlinePulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
-            }
-            70% {
-                box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
-            }
-        }
+    // ============================================
+    // SERVICE WORKER REGISTRATION
+    // ============================================
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            .then((registration) => {
+                console.log('[Page] Service Worker registered successfully:', registration.scope);
+                
+                // Check for updates
+                registration.addEventListener('updatefound', () => {
+                    const newWorker = registration.installing;
+                    console.log('[Page] New Service Worker installing');
+                    newWorker.addEventListener('statechange', () => {
+                        console.log('[Page] Service Worker state:', newWorker.state);
+                    });
+                });
+            })
+            .catch((error) => {
+                console.error('[Page] Service Worker registration failed:', error);
+            });
         
-        #offlineIndicator.show {
-            opacity: 1;
-            visibility: visible;
-        }
+        // Listen for messages from Service Worker
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data.type === 'OFFLINE') {
+                showOfflineIndicator();
+            } else if (event.data.type === 'ONLINE') {
+                hideOfflineIndicator();
+                showOnlineToast();
+            }
+        });
+    }
+    
+    // ============================================
+    // OFFLINE INDICATOR (Yellow Dot)
+    // ============================================
+    let indicatorElement = null;
+    
+    function createOfflineIndicator() {
+        if (indicatorElement) return;
         
-        /* Adjust for sidebar on desktop */
-        @media (min-width: 769px) {
-            body.sidebar-collapsed #offlineIndicator {
+        indicatorElement = document.createElement('div');
+        indicatorElement.id = 'offlineIndicator';
+        indicatorElement.innerHTML = `
+            <div class="offline-dot"></div>
+            <span class="offline-text">Offline</span>
+        `;
+        
+        // Add styles
+        const style = document.createElement('style');
+        style.textContent = `
+            #offlineIndicator {
+                position: fixed;
+                top: 16px;
                 right: 16px;
+                z-index: 10001;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                background: rgba(0, 0, 0, 0.8);
+                backdrop-filter: blur(8px);
+                padding: 8px 14px 8px 10px;
+                border-radius: 40px;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                pointer-events: none;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             }
-            #offlineIndicator {
-                right: 20px;
+            
+            #offlineIndicator.show {
+                opacity: 1;
+                visibility: visible;
             }
+            
+            .offline-dot {
+                width: 10px;
+                height: 10px;
+                background: #f59e0b;
+                border-radius: 50%;
+                animation: offlinePulse 1.5s infinite;
+            }
+            
+            .offline-text {
+                font-size: 12px;
+                font-weight: 600;
+                color: white;
+                letter-spacing: 0.3px;
+            }
+            
+            @keyframes offlinePulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+                }
+                70% {
+                    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+                }
+            }
+            
+            @media (max-width: 768px) {
+                #offlineIndicator {
+                    top: 12px;
+                    right: 12px;
+                    padding: 6px 12px 6px 8px;
+                }
+                .offline-dot {
+                    width: 8px;
+                    height: 8px;
+                }
+                .offline-text {
+                    font-size: 11px;
+                }
+            }
+            
+            /* Toast animation */
+            @keyframes slideUpFade {
+                from {
+                    opacity: 0;
+                    transform: translateX(-50%) translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(0);
+                }
+            }
+            
+            @keyframes slideDownFade {
+                from {
+                    opacity: 1;
+                    transform: translateX(-50%) translateY(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateX(-50%) translateY(-20px);
+                }
+            }
+        `;
+        
+        if (!document.querySelector('#offlineIndicatorStyle')) {
+            style.id = 'offlineIndicatorStyle';
+            document.head.appendChild(style);
         }
         
-        /* Adjust for mobile */
-        @media (max-width: 768px) {
-            #offlineIndicator {
-                top: 12px;
-                right: 12px;
-                padding: 5px 10px 5px 7px;
-            }
-        }
-    `;
-    document.head.appendChild(style);
-    document.body.appendChild(indicator);
+        document.body.appendChild(indicatorElement);
+    }
     
-    // Check initial connection status
-    function updateOfflineStatus() {
-        if (!navigator.onLine) {
-            indicator.classList.add('show');
-        } else {
-            indicator.classList.remove('show');
+    function showOfflineIndicator() {
+        createOfflineIndicator();
+        if (indicatorElement) {
+            indicatorElement.classList.add('show');
         }
     }
     
-    // Listen for online/offline events
-    window.addEventListener('online', () => {
-        indicator.classList.remove('show');
-        // Show a quick "Back Online" toast if you have one
-        showOnlineToast();
-    });
+    function hideOfflineIndicator() {
+        if (indicatorElement) {
+            indicatorElement.classList.remove('show');
+        }
+    }
     
-    window.addEventListener('offline', () => {
-        indicator.classList.add('show');
-    });
-    
-    // Initial check
-    updateOfflineStatus();
-    
-    // Optional: Show a brief "Back Online" notification
     function showOnlineToast() {
+        // Remove existing toast
+        const existingToast = document.querySelector('#onlineToast');
+        if (existingToast) existingToast.remove();
+        
         const toast = document.createElement('div');
+        toast.id = 'onlineToast';
         toast.innerHTML = `
             <div style="
                 position: fixed;
@@ -946,55 +984,78 @@ if ('serviceWorker' in navigator) {
                 transform: translateX(-50%);
                 background: #10b981;
                 color: white;
-                padding: 10px 20px;
-                border-radius: 40px;
-                font-size: 13px;
+                padding: 12px 24px;
+                border-radius: 48px;
+                font-size: 14px;
                 font-weight: 500;
-                z-index: 10001;
+                z-index: 10002;
                 display: flex;
                 align-items: center;
-                gap: 8px;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                gap: 10px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.15);
                 animation: slideUpFade 0.3s ease;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             ">
-                <i class="fa fa-check-circle"></i>
-                <span>Back online!</span>
+                <i class="fa fa-check-circle" style="font-size: 16px;"></i>
+                <span>Back online! Connection restored.</span>
             </div>
         `;
         document.body.appendChild(toast);
+        
         setTimeout(() => {
-            toast.style.opacity = '0';
-            setTimeout(() => toast.remove(), 300);
-        }, 2000);
+            const toastEl = document.querySelector('#onlineToast');
+            if (toastEl) {
+                toastEl.style.animation = 'slideDownFade 0.3s ease';
+                setTimeout(() => toastEl.remove(), 300);
+            }
+        }, 3000);
     }
     
-    // Add slide animation
-    const slideStyle = document.createElement('style');
-    slideStyle.textContent = `
-        @keyframes slideUpFade {
-            from {
-                opacity: 0;
-                transform: translateX(-50%) translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(-50%) translateY(0);
-            }
+    // Check initial connection status
+    function checkConnection() {
+        if (!navigator.onLine) {
+            showOfflineIndicator();
+        } else {
+            hideOfflineIndicator();
         }
-    `;
-    document.head.appendChild(slideStyle);
-    
-    // Listen for messages from Service Worker
-    if (navigator.serviceWorker) {
-        navigator.serviceWorker.addEventListener('message', (event) => {
-            if (event.data.type === 'OFFLINE') {
-                indicator.classList.add('show');
-            } else if (event.data.type === 'ONLINE') {
-                indicator.classList.remove('show');
-                showOnlineToast();
-            }
-        });
     }
+    
+    // Listen for online/offline events
+    window.addEventListener('online', () => {
+        console.log('[Page] Online event detected');
+        hideOfflineIndicator();
+        showOnlineToast();
+        // Reload to refresh data when coming back online
+        setTimeout(() => {
+            if (window.location.pathname !== '/offline.html') {
+                window.location.reload();
+            }
+        }, 500);
+    });
+    
+    window.addEventListener('offline', () => {
+        console.log('[Page] Offline event detected');
+        showOfflineIndicator();
+    });
+    
+    // Periodic check (every 3 seconds)
+    setInterval(() => {
+        if (!navigator.onLine) {
+            showOfflineIndicator();
+        } else {
+            hideOfflineIndicator();
+        }
+    }, 3000);
+    
+    // Initial check
+    checkConnection();
+    
+    // Also check when page becomes visible
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            checkConnection();
+        }
+    });
 })();
 </script>
 </body>
