@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-<title>JUMJ Social | Premium Member Portal</title>
+<title>JUMJ Social | Multi-Admin & Channel Portal</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
 <style>
@@ -44,7 +44,6 @@ body {
   padding-bottom: 100px;
 }
 
-/* subtle bg waves */
 .bg-soft {
   position: fixed;
   inset: 0;
@@ -60,7 +59,6 @@ body {
   z-index: 2;
 }
 
-/* modern glassmorphic cards (light) */
 .glass-card {
   background: var(--glass-light);
   backdrop-filter: blur(12px);
@@ -75,7 +73,6 @@ body {
   box-shadow: var(--shadow-md);
 }
 
-/* fade animations */
 @keyframes fadeSlideUp {
   0% { opacity: 0; transform: translateY(16px); }
   100% { opacity: 1; transform: translateY(0); }
@@ -87,7 +84,6 @@ body {
 }
 .screen { display: none; }
 
-/* header modern light */
 .header-modern {
   padding: 24px 24px;
   margin-bottom: 20px;
@@ -134,7 +130,6 @@ body {
   font-size: 0.85rem;
 }
 
-/* info grid tiles */
 .info-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -163,7 +158,6 @@ body {
   color: var(--text-dark);
 }
 
-/* status ring */
 .status-ring {
   display: flex;
   align-items: center;
@@ -214,7 +208,6 @@ body {
 .status-pending { color: var(--warning); font-weight: 700; }
 .status-unpaid { color: var(--danger); font-weight: 700; }
 
-/* modern form */
 .form-group {
   position: relative;
   margin-bottom: 20px;
@@ -312,7 +305,6 @@ body {
 }
 .btn-submit:hover { transform: translateY(-2px); filter: brightness(1.02); box-shadow: 0 8px 20px rgba(45,62,255,0.2); }
 
-/* history cards light */
 .history-list {
   display: flex;
   flex-direction: column;
@@ -341,7 +333,6 @@ body {
 .badge-pending { background: #FEF3C7; color: #B45309; }
 .badge-rejected { background: #FFE4E6; color: #BE123C; }
 
-/* messages light */
 .message-card-modern {
   background: white;
   border-radius: 1.3rem;
@@ -363,7 +354,6 @@ body {
   line-height: 1.4;
 }
 
-/* bottom navigation (light floating) */
 .bottom-nav {
   position: fixed;
   bottom: 18px;
@@ -401,7 +391,6 @@ body {
   box-shadow: 0 6px 12px rgba(45,62,255,0.2);
 }
 
-/* success overlay light */
 .success-overlay {
   position: fixed;
   inset: 0;
@@ -550,22 +539,266 @@ body {
 import { initializeApp } from "firebase/app";
 import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
 import { getFirestore, collection, query, where, getDocs, orderBy, serverTimestamp, doc, getDoc, addDoc, onSnapshot } from "firebase/firestore";
+
 const firebaseConfig = { apiKey: "AIzaSyBXFcbQlTB1mXBsHd_bxnHdgS7dmHK_x3k", authDomain: "exam-d9415.firebaseapp.com", projectId: "exam-d9415", storageBucket: "exam-d9415.firebasestorage.app", messagingSenderId: "258742955197", appId: "1:258742955197:web:a8e6a179f9e7c23c5b5bd4" };
-const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getFirestore(app);
-const BOT_TOKEN = "8406451940:AAEkPwXPFITX-IX1zozJctrWoZr4d7rHd5g", ADMIN_ID = "-1003456514621";
+const app = initializeApp(firebaseConfig); 
+const auth = getAuth(app); 
+const db = getFirestore(app);
+
+// ========== MULTI-DESTINATION TELEGRAM CONFIGURATION ==========
+const BOT_TOKEN = "8406451940:AAEkPwXPFITX-IX1zozJctrWoZr4d7rHd5g";
+// INDIVIDUAL ADMINS (personal chat IDs) - Add as many as you like
+const ADMIN_IDS = ["7897840965", "5148030214"];  // 👈 Add multiple admin personal IDs here
+// TELEGRAM CHANNEL ID (or group ID with @ or -100...)
+const CHANNEL_ID = "-1003456514621";  // 👈 Your channel/supergroup ID (negative for groups)
+
 let currentUser = null, userData = null, selectedMonths = [], receiptFile = null, msgAttach = null, unsubPayments = null;
-function toast(msg, isErr = false) { const c = document.getElementById("toastContainer"); const t = document.createElement("div"); t.className = "toast"; t.innerHTML = `<i class="fa ${isErr ? 'fa-exclamation-triangle' : 'fa-check-circle'}" style="margin-right:8px;"></i>${msg}`; c.appendChild(t); setTimeout(()=>t.remove(), 3300); }
-async function loadMember(uid) { const ref = doc(db, "members", uid); const snap = await getDoc(ref); if(snap.exists()){ userData = snap.data(); document.getElementById("memberNameCard").innerText = userData.fullName || "Member"; document.getElementById("memberName").value = userData.fullName || ""; document.getElementById("profileAvatar").innerText = (userData.fullName?.charAt(0)||"M").toUpperCase(); document.getElementById("welcomeText").innerHTML = `Welcome, ${userData.fullName?.split(" ")[0] || "Member"}`; document.getElementById("departmentCard").innerText = userData.department||"-"; document.getElementById("batchCard").innerText = userData.batchYear||"-"; document.getElementById("currentMonthChip").innerHTML = new Date().toLocaleString('default',{month:'long', year:'numeric'}); } const q = query(collection(db,"payments"), where("uid","==",uid), orderBy("submittedAt","desc")); if(unsubPayments) unsubPayments(); unsubPayments = onSnapshot(q, async (snap)=>{ const pays = snap.docs.map(d=>({id:d.id,...d.data()})); updateDashboard(pays); loadHistory(uid); }); }
-function updateDashboard(payments){ const approved = payments.filter(p=>p.status==="approved"); const pendingCurr = payments.filter(p=>p.status==="pending"); const totalAmt = approved.reduce((s,p)=>s+(p.amount||0),0); const totalMonths = approved.reduce((s,p)=>s+(p.paymentMonthCount||0),0); document.getElementById("totalContribution").innerHTML = `${totalAmt} ETB`; document.getElementById("coveredMonths").innerHTML = `${totalMonths} Months`; document.getElementById("monthsPaidDisplay").innerHTML = totalMonths; const percent = totalMonths>0?Math.min(100,Math.floor((totalMonths/12)*100)):0; document.getElementById("progressPercent").innerHTML = `${percent}%`; document.getElementById("progressRing").style.background = `conic-gradient(var(--success) 0deg ${percent*3.6}deg, #E2E8F0 ${percent*3.6}deg)`; const now = new Date(); const currPaid = approved.some(p=>p.monthsPaid?.some(m=>{ let abb = m.slice(0,3); let monIdx = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(abb); let yr = parseInt(m.match(/\d{4}/)?.[0]||now.getFullYear()); return monIdx===now.getMonth() && yr===now.getFullYear();})); const hasPending = pendingCurr.some(p=>p.monthsPaid?.some(m=>{ let abb=m.slice(0,3); let mi=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(abb); let yr=parseInt(m.match(/\d{4}/)?.[0]||now.getFullYear()); return mi===now.getMonth()&&yr===now.getFullYear();})); let statusEl=document.getElementById("statusText"); if(currPaid){statusEl.innerText="Paid ✓";statusEl.className="status-paid";}else if(hasPending){statusEl.innerText="Pending";statusEl.className="status-pending";}else{statusEl.innerText="Unpaid";statusEl.className="status-unpaid";}}
-async function loadHistory(uid){ const listDiv = document.getElementById("historyList"); listDiv.innerHTML = '<div class="skeleton"></div>'; const qr = query(collection(db,"payments"),where("uid","==",uid),orderBy("submittedAt","desc")); const snap = await getDocs(qr); if(snap.empty){ listDiv.innerHTML='<div class="empty-state"><i class="fas fa-receipt"></i><p>No payment history</p></div>'; return;} listDiv.innerHTML=""; snap.forEach(d=>{ const data=d.data(); const monthsShow=data.monthsPaid?.join(", ")||`${data.paymentMonthCount} month(s)`; const statCls=data.status==="approved"?"badge-approved":(data.status==="pending"?"badge-pending":"badge-rejected"); const statTxt=data.status==="approved"?"Approved":(data.status==="pending"?"Pending":"Rejected"); const html=`<div class="history-item"><div class="history-header"><strong>${data.amount} ETB</strong><span class="badge-pill ${statCls}">${statTxt}</span></div><div style="font-size:0.75rem; color:#475569;">📆 ${monthsShow}</div><div style="font-size:0.7rem; margin-top:8px;">🕒 ${data.submittedAt?.toDate?.()?.toLocaleDateString()||"pending"}</div></div>`; listDiv.innerHTML+=html; });}
-function loadProfile(){ if(!userData)return; document.getElementById("profileFullName").innerText=userData.fullName||"-"; document.getElementById("profilePhone").innerText=userData.phone||"-"; document.getElementById("profileTelegram").innerText=userData.telegram||"-"; document.getElementById("profileDept").innerText=userData.department||"-"; document.getElementById("profileBatch").innerText=userData.batchYear||"-"; document.getElementById("profileSince").innerText=new Date(userData.createdAt?.toDate?.()||Date.now()).toLocaleDateString();}
-function loadMsgHistory(){ const stored=JSON.parse(localStorage.getItem("jumj_messages")||"[]"); const container=document.getElementById("messageHistoryList"); if(stored.length===0){ container.innerHTML='<div class="empty-state"><i class="fas fa-inbox"></i><p>No messages yet</p></div>'; return; } container.innerHTML=stored.slice().reverse().map(m=>`<div class="message-card-modern"><div class="message-meta"><span><i class="fas fa-tag"></i> ${m.subject}</span><span>${m.date}</span></div><div class="message-text">${m.content}</div>${m.hasAttachment?'<i class="fas fa-paperclip" style="font-size:0.7rem; margin-top:6px; display:inline-block;"></i> Attachment sent':''}</div>`).join(''); }
-async function sendMessageTelegram(subj, content, file){ let caption=`📨 JUMJ MEMBER MESSAGE\n👤 ${userData?.fullName||"Member"}\n📞 ${userData?.phone||"-"}\n✏️ Subject: ${subj}\n━━━━━━━━━\n${content}\n🕐 ${new Date().toLocaleString()}`; if(file){ const fd=new FormData(); fd.append("chat_id",ADMIN_ID); fd.append("photo",file); fd.append("caption",caption); const res=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`,{method:"POST",body:fd}); return res.ok; }else{ const res=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:ADMIN_ID,text:caption})}); return res.ok; } }
-document.getElementById("uploadArea")?.addEventListener("click",()=>document.getElementById("receiptInput").click()); document.getElementById("receiptInput")?.addEventListener("change",(e)=>{if(e.target.files[0]){receiptFile=e.target.files[0];const reader=new FileReader();reader.onload=()=>{document.getElementById("previewBlock").style.display="block";document.getElementById("previewImg").src=reader.result;};reader.readAsDataURL(receiptFile);}});
-document.getElementById("amount")?.addEventListener("input",function(){ let val=Number(this.value); let errDiv=document.getElementById("amountError"); if(val<50||val%50!==0) errDiv.style.display="block"; else errDiv.style.display="none"; let monthsCount=val/50; if(val>=100){ document.getElementById("monthSelector").style.display="block"; document.getElementById("monthInfo").innerText=`Select ${monthsCount} months to cover`; let monthNames=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; let now=new Date(); let grid=document.getElementById("monthGrid"); grid.innerHTML=""; selectedMonths=[]; for(let i=0;i<monthsCount;i++){ let future=new Date(now.getFullYear(),now.getMonth()+i,1); let label=`${monthNames[future.getMonth()]} ${future.getFullYear()}`; let pill=document.createElement("div"); pill.className="month-pill"; pill.innerText=label; pill.onclick=()=>{ pill.classList.toggle("active"); if(selectedMonths.includes(label)) selectedMonths=selectedMonths.filter(x=>x!==label); else if(selectedMonths.length<monthsCount) selectedMonths.push(label); else toast(`Select exactly ${monthsCount} months`,true); }; grid.appendChild(pill); } } else { document.getElementById("monthSelector").style.display="none"; let now=new Date(); selectedMonths=[`${now.toLocaleString("default",{month:"short"})} ${now.getFullYear()}`]; } });
-document.getElementById("paymentForm")?.addEventListener("submit",async(e)=>{ e.preventDefault(); let amount=Number(document.getElementById("amount").value); let name=document.getElementById("memberName").value; if(amount<50||amount%50!==0){toast("Amount must be multiple of 50",true);return;} if(!receiptFile){toast("Upload receipt image",true);return;} let needed=amount/50; if(amount>=100 && selectedMonths.length!==needed){toast(`Select exactly ${needed} months`,true);return;} const btn=document.getElementById("submitBtn"); btn.classList.add("loading"); btn.innerHTML='<span class="spinner"></span> Processing...'; try{ let fd=new FormData(); fd.append("chat_id",ADMIN_ID); fd.append("photo",receiptFile); fd.append("caption",`JUMJ Payment\nMember: ${name}\nAmount: ${amount} ETB\nMonths: ${selectedMonths.join(", ")}`); let tg=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`,{method:"POST",body:fd}); if(!tg.ok)throw new Error("Telegram failed"); let docRef=await addDoc(collection(db,"payments"),{uid:currentUser.uid,memberName:name,amount,paymentMonthCount:needed,monthsPaid:selectedMonths,status:"pending",submittedAt:serverTimestamp()}); document.getElementById("receiptName").innerText=name; document.getElementById("receiptAmount").innerText=`${amount} ETB`; document.getElementById("receiptMonths").innerText=selectedMonths.join(", "); document.getElementById("receiptId").innerText=docRef.id.slice(0,8); document.getElementById("receiptDate").innerText=new Date().toLocaleString(); document.getElementById("successScreen").style.display="flex"; document.getElementById("paymentForm").reset(); document.getElementById("previewBlock").style.display="none"; receiptFile=null; toast("Payment submitted!"); }catch(err){toast("Error: "+err.message,true);}finally{btn.classList.remove("loading");btn.innerHTML='<i class="fas fa-paper-plane"></i> Submit Payment';}});
-document.getElementById("msgUploadZone")?.addEventListener("click",()=>document.getElementById("msgFile").click()); document.getElementById("msgFile")?.addEventListener("change",(e)=>{if(e.target.files[0]){msgAttach=e.target.files[0];const rd=new FileReader();rd.onload=()=>{document.getElementById("msgPreviewBlock").style.display="block";document.getElementById("msgPreviewImg").src=rd.result;};rd.readAsDataURL(msgAttach);}});
-document.getElementById("messageForm")?.addEventListener("submit",async(e)=>{ e.preventDefault(); let subj=document.getElementById("messageSubject").value.trim(); let cont=document.getElementById("messageContent").value.trim(); if(!subj||!cont){toast("Subject & message required",true);return;} const btn=document.getElementById("sendMsgBtn"); btn.classList.add("loading"); btn.innerHTML='<span class="spinner"></span> Sending...'; try{ let ok=await sendMessageTelegram(subj,cont,msgAttach); if(ok){ let msgs=JSON.parse(localStorage.getItem("jumj_messages")||"[]"); msgs.push({subject:subj,content:cont,date:new Date().toLocaleString(),hasAttachment:!!msgAttach}); localStorage.setItem("jumj_messages",JSON.stringify(msgs.slice(-20))); toast("Message sent to admin!"); document.getElementById("messageSubject").value="";document.getElementById("messageContent").value="";document.getElementById("msgPreviewBlock").style.display="none";msgAttach=null;document.getElementById("msgFile").value=""; loadMsgHistory();} else toast("Telegram send failed",true); }catch(err){toast(err.message,true);}finally{btn.classList.remove("loading");btn.innerHTML='<i class="fab fa-telegram"></i> Send to Admin';}});
+
+function toast(msg, isErr = false) { 
+  const c = document.getElementById("toastContainer"); 
+  const t = document.createElement("div"); 
+  t.className = "toast"; 
+  t.innerHTML = `<i class="fa ${isErr ? 'fa-exclamation-triangle' : 'fa-check-circle'}" style="margin-right:8px;"></i>${msg}`; 
+  c.appendChild(t); 
+  setTimeout(()=>t.remove(), 3300); 
+}
+
+// Universal sender: sends to multiple personal admins + one channel/group
+async function sendToAllDestinations(type, caption, file = null) {
+  const destinations = [];
+  // Add personal admins
+  for (const adminId of ADMIN_IDS) {
+    if (adminId && adminId.trim() !== "") destinations.push({ id: adminId, type: "admin" });
+  }
+  // Add channel/group if provided
+  if (CHANNEL_ID && CHANNEL_ID.trim() !== "") destinations.push({ id: CHANNEL_ID, type: "channel" });
+  
+  if (destinations.length === 0) {
+    console.warn("No destinations configured");
+    return { success: false, count: 0 };
+  }
+  
+  let successCount = 0;
+  for (const dest of destinations) {
+    try {
+      let response;
+      if (type === 'photo' && file) {
+        const fd = new FormData();
+        fd.append("chat_id", dest.id);
+        fd.append("photo", file);
+        fd.append("caption", caption);
+        response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: "POST", body: fd });
+      } else {
+        response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: dest.id, text: caption })
+        });
+      }
+      if (response.ok) {
+        successCount++;
+      } else {
+        const errText = await response.text();
+        console.error(`Failed to send to ${dest.id} (${dest.type}):`, errText);
+      }
+    } catch (err) {
+      console.error(`Error sending to ${dest.id}:`, err);
+    }
+  }
+  return { success: successCount > 0, count: successCount, total: destinations.length };
+}
+
+// Legacy wrapper for message screen (keeps compatibility)
+async function sendMessageTelegram(subj, content, file) {
+  let caption = `📨 JUMJ MEMBER MESSAGE\n👤 ${userData?.fullName||"Member"}\n📞 ${userData?.phone||"-"}\n✏️ Subject: ${subj}\n━━━━━━━━━\n${content}\n🕐 ${new Date().toLocaleString()}`;
+  const result = await sendToAllDestinations(file ? 'photo' : 'text', caption, file);
+  if (result.success) {
+    toast(`✅ Message sent to ${result.count}/${result.total} destinations (admins + channel)`);
+  } else {
+    toast("❌ Failed to send message to any destination", true);
+  }
+  return result.success;
+}
+
+async function loadMember(uid) { 
+  const ref = doc(db, "members", uid); 
+  const snap = await getDoc(ref); 
+  if(snap.exists()){ 
+    userData = snap.data(); 
+    document.getElementById("memberNameCard").innerText = userData.fullName || "Member"; 
+    document.getElementById("memberName").value = userData.fullName || ""; 
+    document.getElementById("profileAvatar").innerText = (userData.fullName?.charAt(0)||"M").toUpperCase(); 
+    document.getElementById("welcomeText").innerHTML = `Welcome, ${userData.fullName?.split(" ")[0] || "Member"}`; 
+    document.getElementById("departmentCard").innerText = userData.department||"-"; 
+    document.getElementById("batchCard").innerText = userData.batchYear||"-"; 
+    document.getElementById("currentMonthChip").innerHTML = new Date().toLocaleString('default',{month:'long', year:'numeric'}); 
+  } 
+  const q = query(collection(db,"payments"), where("uid","==",uid), orderBy("submittedAt","desc")); 
+  if(unsubPayments) unsubPayments(); 
+  unsubPayments = onSnapshot(q, async (snap)=>{ 
+    const pays = snap.docs.map(d=>({id:d.id,...d.data()})); 
+    updateDashboard(pays); 
+    loadHistory(uid); 
+  }); 
+}
+
+function updateDashboard(payments){ 
+  const approved = payments.filter(p=>p.status==="approved"); 
+  const pendingCurr = payments.filter(p=>p.status==="pending"); 
+  const totalAmt = approved.reduce((s,p)=>s+(p.amount||0),0); 
+  const totalMonths = approved.reduce((s,p)=>s+(p.paymentMonthCount||0),0); 
+  document.getElementById("totalContribution").innerHTML = `${totalAmt} ETB`; 
+  document.getElementById("coveredMonths").innerHTML = `${totalMonths} Months`; 
+  document.getElementById("monthsPaidDisplay").innerHTML = totalMonths; 
+  const percent = totalMonths>0?Math.min(100,Math.floor((totalMonths/12)*100)):0; 
+  document.getElementById("progressPercent").innerHTML = `${percent}%`; 
+  document.getElementById("progressRing").style.background = `conic-gradient(var(--success) 0deg ${percent*3.6}deg, #E2E8F0 ${percent*3.6}deg)`; 
+  const now = new Date(); 
+  const currPaid = approved.some(p=>p.monthsPaid?.some(m=>{ let abb = m.slice(0,3); let monIdx = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(abb); let yr = parseInt(m.match(/\d{4}/)?.[0]||now.getFullYear()); return monIdx===now.getMonth() && yr===now.getFullYear();})); 
+  const hasPending = pendingCurr.some(p=>p.monthsPaid?.some(m=>{ let abb=m.slice(0,3); let mi=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(abb); let yr=parseInt(m.match(/\d{4}/)?.[0]||now.getFullYear()); return mi===now.getMonth()&&yr===now.getFullYear();})); 
+  let statusEl=document.getElementById("statusText"); 
+  if(currPaid){statusEl.innerText="Paid ✓";statusEl.className="status-paid";}else if(hasPending){statusEl.innerText="Pending";statusEl.className="status-pending";}else{statusEl.innerText="Unpaid";statusEl.className="status-unpaid";}
+}
+
+async function loadHistory(uid){ 
+  const listDiv = document.getElementById("historyList"); 
+  listDiv.innerHTML = '<div class="skeleton"></div>'; 
+  const qr = query(collection(db,"payments"),where("uid","==",uid),orderBy("submittedAt","desc")); 
+  const snap = await getDocs(qr); 
+  if(snap.empty){ listDiv.innerHTML='<div class="empty-state"><i class="fas fa-receipt"></i><p>No payment history</p></div>'; return;} 
+  listDiv.innerHTML=""; 
+  snap.forEach(d=>{ 
+    const data=d.data(); 
+    const monthsShow=data.monthsPaid?.join(", ")||`${data.paymentMonthCount} month(s)`; 
+    const statCls=data.status==="approved"?"badge-approved":(data.status==="pending"?"badge-pending":"badge-rejected"); 
+    const statTxt=data.status==="approved"?"Approved":(data.status==="pending"?"Pending":"Rejected"); 
+    const html=`<div class="history-item"><div class="history-header"><strong>${data.amount} ETB</strong><span class="badge-pill ${statCls}">${statTxt}</span></div><div style="font-size:0.75rem; color:#475569;">📆 ${monthsShow}</div><div style="font-size:0.7rem; margin-top:8px;">🕒 ${data.submittedAt?.toDate?.()?.toLocaleDateString()||"pending"}</div></div>`; 
+    listDiv.innerHTML+=html; 
+  });
+}
+
+function loadProfile(){ 
+  if(!userData)return; 
+  document.getElementById("profileFullName").innerText=userData.fullName||"-"; 
+  document.getElementById("profilePhone").innerText=userData.phone||"-"; 
+  document.getElementById("profileTelegram").innerText=userData.telegram||"-"; 
+  document.getElementById("profileDept").innerText=userData.department||"-"; 
+  document.getElementById("profileBatch").innerText=userData.batchYear||"-"; 
+  document.getElementById("profileSince").innerText=new Date(userData.createdAt?.toDate?.()||Date.now()).toLocaleDateString();
+}
+
+function loadMsgHistory(){ 
+  const stored=JSON.parse(localStorage.getItem("jumj_messages")||"[]"); 
+  const container=document.getElementById("messageHistoryList"); 
+  if(stored.length===0){ container.innerHTML='<div class="empty-state"><i class="fas fa-inbox"></i><p>No messages yet</p></div>'; return; } 
+  container.innerHTML=stored.slice().reverse().map(m=>`<div class="message-card-modern"><div class="message-meta"><span><i class="fas fa-tag"></i> ${m.subject}</span><span>${m.date}</span></div><div class="message-text">${m.content}</div>${m.hasAttachment?'<i class="fas fa-paperclip" style="font-size:0.7rem; margin-top:6px; display:inline-block;"></i> Attachment sent':''}</div>`).join(''); 
+}
+
+// DOM event listeners
+document.getElementById("uploadArea")?.addEventListener("click",()=>document.getElementById("receiptInput").click()); 
+document.getElementById("receiptInput")?.addEventListener("change",(e)=>{if(e.target.files[0]){receiptFile=e.target.files[0];const reader=new FileReader();reader.onload=()=>{document.getElementById("previewBlock").style.display="block";document.getElementById("previewImg").src=reader.result;};reader.readAsDataURL(receiptFile);}});
+
+document.getElementById("amount")?.addEventListener("input",function(){ 
+  let val=Number(this.value); 
+  let errDiv=document.getElementById("amountError"); 
+  if(val<50||val%50!==0) errDiv.style.display="block"; 
+  else errDiv.style.display="none"; 
+  let monthsCount=val/50; 
+  if(val>=100){ 
+    document.getElementById("monthSelector").style.display="block"; 
+    document.getElementById("monthInfo").innerText=`Select ${monthsCount} months to cover`; 
+    let monthNames=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; 
+    let now=new Date(); 
+    let grid=document.getElementById("monthGrid"); 
+    grid.innerHTML=""; 
+    selectedMonths=[]; 
+    for(let i=0;i<monthsCount;i++){ 
+      let future=new Date(now.getFullYear(),now.getMonth()+i,1); 
+      let label=`${monthNames[future.getMonth()]} ${future.getFullYear()}`; 
+      let pill=document.createElement("div"); 
+      pill.className="month-pill"; 
+      pill.innerText=label; 
+      pill.onclick=()=>{ 
+        pill.classList.toggle("active"); 
+        if(selectedMonths.includes(label)) selectedMonths=selectedMonths.filter(x=>x!==label); 
+        else if(selectedMonths.length<monthsCount) selectedMonths.push(label); 
+        else toast(`Select exactly ${monthsCount} months`,true); 
+      }; 
+      grid.appendChild(pill); 
+    } 
+  } else { 
+    document.getElementById("monthSelector").style.display="none"; 
+    let now=new Date(); 
+    selectedMonths=[`${now.toLocaleString("default",{month:"short"})} ${now.getFullYear()}`]; 
+  } 
+});
+
+document.getElementById("paymentForm")?.addEventListener("submit", async(e)=>{ 
+  e.preventDefault(); 
+  let amount=Number(document.getElementById("amount").value); 
+  let name=document.getElementById("memberName").value; 
+  if(amount<50||amount%50!==0){toast("Amount must be multiple of 50",true);return;} 
+  if(!receiptFile){toast("Upload receipt image",true);return;} 
+  let needed=amount/50; 
+  if(amount>=100 && selectedMonths.length!==needed){toast(`Select exactly ${needed} months`,true);return;} 
+  const btn=document.getElementById("submitBtn"); 
+  btn.classList.add("loading"); 
+  btn.innerHTML='<span class="spinner"></span> Processing...'; 
+  try{ 
+    const caption = `💰 JUMJ Payment\nMember: ${name}\nAmount: ${amount} ETB\nMonths: ${selectedMonths.join(", ")}\n👤 Member ID: ${currentUser.uid}\n🕐 ${new Date().toLocaleString()}`;
+    const sendResult = await sendToAllDestinations('photo', caption, receiptFile);
+    if(!sendResult.success) throw new Error("Failed to send to any Telegram destination");
+    
+    let docRef=await addDoc(collection(db,"payments"),{
+      uid:currentUser.uid, memberName:name, amount, paymentMonthCount:needed,
+      monthsPaid:selectedMonths, status:"pending", submittedAt:serverTimestamp()
+    }); 
+    document.getElementById("receiptName").innerText=name; 
+    document.getElementById("receiptAmount").innerText=`${amount} ETB`; 
+    document.getElementById("receiptMonths").innerText=selectedMonths.join(", "); 
+    document.getElementById("receiptId").innerText=docRef.id.slice(0,8); 
+    document.getElementById("receiptDate").innerText=new Date().toLocaleString(); 
+    document.getElementById("successScreen").style.display="flex"; 
+    document.getElementById("paymentForm").reset(); 
+    document.getElementById("previewBlock").style.display="none"; 
+    receiptFile=null; 
+    toast(`✅ Payment submitted & sent to ${sendResult.count}/${sendResult.total} destinations`);
+  } catch(err){ 
+    toast("Error: "+err.message,true); 
+  } finally{ 
+    btn.classList.remove("loading"); 
+    btn.innerHTML='<i class="fas fa-paper-plane"></i> Submit Payment'; 
+  } 
+});
+
+document.getElementById("msgUploadZone")?.addEventListener("click",()=>document.getElementById("msgFile").click()); 
+document.getElementById("msgFile")?.addEventListener("change",(e)=>{if(e.target.files[0]){msgAttach=e.target.files[0];const rd=new FileReader();rd.onload=()=>{document.getElementById("msgPreviewBlock").style.display="block";document.getElementById("msgPreviewImg").src=rd.result;};rd.readAsDataURL(msgAttach);}});
+
+document.getElementById("messageForm")?.addEventListener("submit", async(e)=>{ 
+  e.preventDefault(); 
+  let subj=document.getElementById("messageSubject").value.trim(); 
+  let cont=document.getElementById("messageContent").value.trim(); 
+  if(!subj||!cont){toast("Subject & message required",true);return;} 
+  const btn=document.getElementById("sendMsgBtn"); 
+  btn.classList.add("loading"); 
+  btn.innerHTML='<span class="spinner"></span> Sending...'; 
+  try{ 
+    let ok=await sendMessageTelegram(subj,cont,msgAttach); 
+    if(ok){ 
+      let msgs=JSON.parse(localStorage.getItem("jumj_messages")||"[]"); 
+      msgs.push({subject:subj,content:cont,date:new Date().toLocaleString(),hasAttachment:!!msgAttach}); 
+      localStorage.setItem("jumj_messages",JSON.stringify(msgs.slice(-20))); 
+      document.getElementById("messageSubject").value="";
+      document.getElementById("messageContent").value=""; 
+      document.getElementById("msgPreviewBlock").style.display="none"; 
+      msgAttach=null; 
+      document.getElementById("msgFile").value=""; 
+      loadMsgHistory(); 
+    } else toast("Telegram send failed",true); 
+  } catch(err){ toast(err.message,true); } 
+  finally{ btn.classList.remove("loading"); btn.innerHTML='<i class="fab fa-telegram"></i> Send to Admin'; }
+});
+
 window.closeSuccess=()=>document.getElementById("successScreen").style.display="none";
 document.querySelectorAll(".nav-btn").forEach(btn=>{btn.addEventListener("click",()=>{ let scr=btn.dataset.screen; document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); document.getElementById(`${scr}Screen`).classList.add("active"); document.querySelectorAll(".nav-btn").forEach(n=>n.classList.remove("active")); btn.classList.add("active"); if(scr==="history")loadHistory(currentUser?.uid); if(scr==="profile")loadProfile(); if(scr==="messages")loadMsgHistory(); });});
 document.getElementById("logoutBtn")?.addEventListener("click",async()=>{await signOut(auth);window.location.href="register";});
