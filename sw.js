@@ -1,165 +1,238 @@
-// ============================================
-// JUMJ ADMIN - Service Worker v2
-// Complete offline support with yellow dot indicator
-// ============================================
+const APP_VERSION = '5.6.6'; // 🔁 Change this when deploying updates
+const STATIC_CACHE = `static-cache-v${APP_VERSION}`;
+const RUNTIME_CACHE = `runtime-cache-v${APP_VERSION}`;
+const NETWORK_TIMEOUT = 4000; // 4 seconds timeout
 
-const CACHE_NAME = 'jumj-admin-v2';
-const OFFLINE_URL = '/offline.html';
-
-// Files to cache immediately on install
-const PRECACHE_URLS = [
+// Core files that MUST be cached (only essential files)
+const CORE_FILES = [
   '/',
-  '/admin.html',
-  '/members.html',
-  '/unpaid.html',
-  '/reminders.html',
+  '/index.html',
+  '/dashboard.html',
+  '/login.html',
+  '/register.html',
+  '/profile.html',
+  '/upgrade.html',
+  '/payment.html',
   '/offline.html',
-  '/nav.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css'
+  '/manifest.json',
+  '/icon-152x152.png',
+  '/icon-192x192.png'
 ];
 
-// Install event - precache essential files
+// CSS files (only essential)
+const CSS_FILES = [
+  '/css/user.css'
+];
+
+// JS files (only essential)
+const JS_FILES = [
+  '/js/dashboard.js',
+  '/js/login.js',
+  '/js/register.js',
+  '/offline-sync.js'
+];
+
+// Combine all static assets
+const STATIC_ASSETS = [...CORE_FILES, ...CSS_FILES, ...JS_FILES];
+
+// File extensions to cache (whitelist)
+const CACHE_EXTENSIONS = ['.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp'];
+
+// Helper: Check if URL should be cached
+function shouldCache(url) {
+  const urlObj = new URL(url, self.location.origin);
+  
+  // Only cache same-origin requests
+  if (urlObj.origin !== self.location.origin) return false;
+  
+  // Don't cache Firebase endpoints
+  if (urlObj.pathname.includes('firestore') || 
+      urlObj.pathname.includes('firebase') ||
+      urlObj.pathname.includes('auth')) {
+    return false;
+  }
+  
+  // Don't cache API calls
+  if (urlObj.pathname.includes('/api/')) return false;
+  
+  // Check file extension
+  const ext = urlObj.pathname.split('.').pop().toLowerCase();
+  if (CACHE_EXTENSIONS.includes(`.${ext}`)) return true;
+  
+  // Cache HTML pages without extension
+  if (urlObj.pathname === '/' || urlObj.pathname.endsWith('.html')) return true;
+  
+  return false;
+}
+
+// ================= INSTALL =================
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing...');
+  console.log('[SW] Installing version:', APP_VERSION);
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW] Caching static assets');
-        return cache.addAll(PRECACHE_URLS);
-      })
-      .then(() => {
-        console.log('[SW] Install complete');
-        return self.skipWaiting();
-      })
-      .catch((error) => {
-        console.error('[SW] Install failed:', error);
-      })
+    caches.open(STATIC_CACHE).then(cache => {
+      console.log('[SW] Precaching static assets...');
+      return Promise.allSettled(
+        STATIC_ASSETS.map(url => 
+          cache.add(url).catch(err => console.warn(`[SW] Failed to cache: ${url}`, err))
+        )
+      );
+    }).then(() => {
+      // Force waiting worker to become active
+      return self.skipWaiting();
+    })
   );
 });
 
-// Activate event - clean up old caches and claim clients
+// ================= ACTIVATE =================
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating...');
+  console.log('[SW] Activating version:', APP_VERSION);
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
+    caches.keys().then(keys => {
       return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('[SW] Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
+        keys
+          .filter(key => key !== STATIC_CACHE && key !== RUNTIME_CACHE)
+          .map(key => {
+            console.log('[SW] Deleting old cache:', key);
+            return caches.delete(key);
+          })
       );
     }).then(() => {
-      console.log('[SW] Claiming clients');
+      console.log('[SW] Claiming clients...');
+      // Take control of all clients immediately
       return self.clients.claim();
     })
   );
 });
 
-// Helper: Check if request is for HTML
-function isHtmlRequest(request) {
-  return request.headers.get('accept')?.includes('text/html');
+// ================= UPDATE BUTTON SUPPORT =================
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    console.log('[SW] Skip waiting triggered');
+    self.skipWaiting();
+  }
+});
+
+// ================= FETCH WITH TIMEOUT =================
+function fetchWithTimeout(request, timeout) {
+  return Promise.race([
+    fetch(request),
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Network timeout')), timeout);
+    })
+  ]);
 }
 
-// Helper: Check if request is for Firebase/API (don't cache)
-function isApiRequest(url) {
-  return url.hostname.includes('firebase') || 
-         url.hostname.includes('googleapis') ||
-         url.hostname.includes('telegram.org') ||
-         url.pathname.includes('/api/');
-}
-
-// Fetch event - Handle offline gracefully
+// ================= FETCH EVENT =================
 self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  const url = new URL(request.url);
+  // Skip non-GET requests
+  if (event.request.method !== 'GET') return;
   
-  // Skip API requests - let them fail normally
-  if (isApiRequest(url)) {
-    event.respondWith(fetch(request));
+  // Skip Firebase/Firestore requests
+  const url = event.request.url;
+  if (url.includes('firestore.googleapis.com') || 
+      url.includes('firebase') ||
+      url.includes('auth')) {
     return;
   }
   
-  // For HTML pages - Network first, then cache, then offline page
-  if (isHtmlRequest(request)) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          // Cache the fresh response
-          if (response.status === 200) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
-          }
-          return response;
-        })
-        .catch(async () => {
-          // Try cache
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          // Return offline page
-          const offlineResponse = await caches.match(OFFLINE_URL);
-          if (offlineResponse) {
-            return offlineResponse;
-          }
-          // Fallback
-          return new Response('You are offline. Please check your connection.', {
-            status: 503,
-            headers: new Headers({ 'Content-Type': 'text/html' })
-          });
-        })
-    );
+  // Skip analytics
+  if (url.includes('analytics') || url.includes('telegram')) {
     return;
   }
   
-  // For static assets (CSS, JS, images) - Cache first, then network
-  event.respondWith(
-    caches.match(request)
-      .then((cachedResponse) => {
-        if (cachedResponse) {
-          // Return cached version
-          return cachedResponse;
+  event.respondWith((async () => {
+    const cachedResponse = await caches.match(event.request);
+    
+    // For HTML documents: Network-first with cache fallback (for updates)
+    if (event.request.destination === 'document' || 
+        event.request.url.endsWith('.html') ||
+        event.request.url === self.location.origin + '/') {
+      
+      try {
+        console.log('[SW] Fetching HTML:', event.request.url);
+        const response = await fetchWithTimeout(event.request, NETWORK_TIMEOUT);
+        const responseClone = response.clone();
+        
+        if (shouldCache(event.request.url)) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(event.request, responseClone);
         }
-        // Fetch from network and cache
-        return fetch(request).then((response) => {
-          if (response.status === 200) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
+        return response;
+      } catch (err) {
+        console.log('[SW] Network failed, using cached HTML:', event.request.url);
+        if (cachedResponse) return cachedResponse;
+        return caches.match('/offline.html');
+      }
+    }
+    
+    // For static assets (CSS, JS, Images): Cache-first with network update
+    if (shouldCache(event.request.url)) {
+      // Network request to update cache in background
+      fetchWithTimeout(event.request, NETWORK_TIMEOUT)
+        .then(response => {
+          if (response && response.ok) {
+            caches.open(RUNTIME_CACHE).then(cache => {
+              cache.put(event.request, response);
             });
           }
-          return response;
-        });
-      })
-      .catch(() => {
-        // For images, return a placeholder
-        if (request.url.match(/\.(jpg|jpeg|png|gif|svg)$/)) {
-          return new Response('Image offline', { status: 503 });
-        }
+        })
+        .catch(err => console.log('[SW] Background update failed:', err));
+      
+      // Return cached version immediately
+      if (cachedResponse) {
+        console.log('[SW] Static from cache:', event.request.url.split('/').pop());
+        return cachedResponse;
+      }
+      
+      try {
+        console.log('[SW] Fetching static (not cached):', event.request.url.split('/').pop());
+        const response = await fetchWithTimeout(event.request, NETWORK_TIMEOUT);
+        const responseClone = response.clone();
+        
+        const cache = await caches.open(RUNTIME_CACHE);
+        cache.put(event.request, responseClone);
+        return response;
+      } catch (err) {
+        console.log('[SW] Network failed for static:', event.request.url);
         return new Response('Resource not available offline', { status: 503 });
-      })
-  );
+      }
+    }
+    
+    // For everything else: Network-first with timeout
+    try {
+      const response = await fetchWithTimeout(event.request, NETWORK_TIMEOUT);
+      
+      // Cache successful responses
+      if (response.ok && shouldCache(event.request.url)) {
+        const cache = await caches.open(RUNTIME_CACHE);
+        cache.put(event.request, response.clone());
+      }
+      return response;
+    } catch (err) {
+      console.log('[SW] Network failed, falling back to cache:', event.request.url);
+      if (cachedResponse) return cachedResponse;
+      
+      if (event.request.destination === 'image') {
+        return new Response('Image not available offline', { status: 503 });
+      }
+      
+      return new Response('You are offline', { status: 503, statusText: 'Service Unavailable' });
+    }
+  })());
 });
 
-// Listen for online/offline events
-self.addEventListener('online', () => {
-  console.log('[SW] Online');
-  self.clients.matchAll().then((clients) => {
-    clients.forEach((client) => {
-      client.postMessage({ type: 'ONLINE' });
-    });
-  });
+// ================= BACKGROUND SYNC =================
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'sync-pending-writes') {
+    console.log('[SW] Background sync triggered');
+    event.waitUntil(syncPendingWrites());
+  }
 });
 
-self.addEventListener('offline', () => {
-  console.log('[SW] Offline');
-  self.clients.matchAll().then((clients) => {
-    clients.forEach((client) => {
-      client.postMessage({ type: 'OFFLINE' });
-    });
+async function syncPendingWrites() {
+  console.log('[SW] Syncing pending writes...');
+  const clients = await self.clients.matchAll();
+  clients.forEach(client => {
+    client.postMessage({ type: 'SYNC_TRIGGERED' });
   });
-});
+}
