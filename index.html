@@ -804,5 +804,198 @@ document.querySelectorAll(".nav-btn").forEach(btn=>{btn.addEventListener("click"
 document.getElementById("logoutBtn")?.addEventListener("click",async()=>{await signOut(auth);window.location.href="register";});
 onAuthStateChanged(auth,async(user)=>{if(!user){window.location.href="register";return;}currentUser=user;await loadMember(user.uid);loadProfile();});
 </script>
+  <!-- Add this before closing </body> tag in all your HTML files -->
+
+<!-- Service Worker Registration -->
+<script>
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+        .then(registration => {
+            console.log('Service Worker registered successfully:', registration);
+        })
+        .catch(error => {
+            console.log('Service Worker registration failed:', error);
+        });
+}
+
+// Create and manage offline indicator
+(function() {
+    // Create offline indicator element
+    const indicator = document.createElement('div');
+    indicator.id = 'offlineIndicator';
+    indicator.innerHTML = `
+        <div class="offline-dot"></div>
+        <span class="offline-text">Offline</span>
+    `;
+    indicator.style.cssText = `
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 10001;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(0,0,0,0.75);
+        backdrop-filter: blur(8px);
+        padding: 6px 12px 6px 8px;
+        border-radius: 40px;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        pointer-events: none;
+    `;
+    
+    const dot = document.createElement('div');
+    dot.className = 'offline-dot';
+    dot.style.cssText = `
+        width: 10px;
+        height: 10px;
+        background: #f59e0b;
+        border-radius: 50%;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+        animation: offlinePulse 1.5s infinite;
+    `;
+    
+    const text = document.createElement('span');
+    text.className = 'offline-text';
+    text.textContent = 'Offline';
+    text.style.cssText = `
+        font-size: 12px;
+        font-weight: 500;
+        color: white;
+    `;
+    
+    indicator.appendChild(dot);
+    indicator.appendChild(text);
+    
+    // Add animation style
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes offlinePulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+            }
+        }
+        
+        #offlineIndicator.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Adjust for sidebar on desktop */
+        @media (min-width: 769px) {
+            body.sidebar-collapsed #offlineIndicator {
+                right: 16px;
+            }
+            #offlineIndicator {
+                right: 20px;
+            }
+        }
+        
+        /* Adjust for mobile */
+        @media (max-width: 768px) {
+            #offlineIndicator {
+                top: 12px;
+                right: 12px;
+                padding: 5px 10px 5px 7px;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+    document.body.appendChild(indicator);
+    
+    // Check initial connection status
+    function updateOfflineStatus() {
+        if (!navigator.onLine) {
+            indicator.classList.add('show');
+        } else {
+            indicator.classList.remove('show');
+        }
+    }
+    
+    // Listen for online/offline events
+    window.addEventListener('online', () => {
+        indicator.classList.remove('show');
+        // Show a quick "Back Online" toast if you have one
+        showOnlineToast();
+    });
+    
+    window.addEventListener('offline', () => {
+        indicator.classList.add('show');
+    });
+    
+    // Initial check
+    updateOfflineStatus();
+    
+    // Optional: Show a brief "Back Online" notification
+    function showOnlineToast() {
+        const toast = document.createElement('div');
+        toast.innerHTML = `
+            <div style="
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #10b981;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 40px;
+                font-size: 13px;
+                font-weight: 500;
+                z-index: 10001;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideUpFade 0.3s ease;
+            ">
+                <i class="fa fa-check-circle"></i>
+                <span>Back online!</span>
+            </div>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 2000);
+    }
+    
+    // Add slide animation
+    const slideStyle = document.createElement('style');
+    slideStyle.textContent = `
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+    `;
+    document.head.appendChild(slideStyle);
+    
+    // Listen for messages from Service Worker
+    if (navigator.serviceWorker) {
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data.type === 'OFFLINE') {
+                indicator.classList.add('show');
+            } else if (event.data.type === 'ONLINE') {
+                indicator.classList.remove('show');
+                showOnlineToast();
+            }
+        });
+    }
+})();
+</script>
 </body>
 </html>
