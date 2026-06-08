@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
     <title>JUMJ | Payments Management</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="JUMJ Admin">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-192x192.png">
     <style>
         * {
             margin: 0;
@@ -18,12 +29,21 @@
             background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
             color: #1e293b;
             min-height: 100vh;
-            padding-bottom: 100px;
+            padding-bottom: 80px;
         }
 
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
 
         .app-container {
             max-width: 1600px;
@@ -31,7 +51,9 @@
             padding: 20px 24px 40px;
         }
 
-        .payments-header { margin-bottom: 32px; }
+        .payments-header {
+            margin-bottom: 32px;
+        }
         .header-title h1 {
             font-size: 28px;
             font-weight: 800;
@@ -40,7 +62,11 @@
             -webkit-background-clip: text;
             color: transparent;
         }
-        .header-title p { color: #64748b; margin-top: 4px; font-size: 14px; }
+        .header-title p {
+            color: #64748b;
+            margin-top: 4px;
+            font-size: 14px;
+        }
 
         .stats-row {
             display: grid;
@@ -53,10 +79,13 @@
             border-radius: 24px;
             padding: 20px;
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s;
             border: 1px solid rgba(0,0,0,0.05);
         }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1); }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
         .stat-icon {
             width: 48px;
             height: 48px;
@@ -67,8 +96,15 @@
             font-size: 24px;
             margin-bottom: 16px;
         }
-        .stat-card h3 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
-        .stat-card p { color: #64748b; font-size: 13px; }
+        .stat-card h3 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .stat-card p {
+            color: #64748b;
+            font-size: 13px;
+        }
 
         .filter-bar {
             background: white;
@@ -95,6 +131,7 @@
             color: #64748b;
             margin-bottom: 6px;
             text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .filter-group input, .filter-group select {
             width: 100%;
@@ -103,6 +140,7 @@
             border-radius: 12px;
             font-size: 14px;
             outline: none;
+            font-family: 'Inter', sans-serif;
         }
         .filter-group input:focus, .filter-group select:focus {
             border-color: #3b82f6;
@@ -177,12 +215,16 @@
             border-color: #3b82f6;
             box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
         }
+        .payment-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
         .card-checkbox {
             position: absolute;
             top: 16px;
             right: 16px;
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             cursor: pointer;
             z-index: 10;
             accent-color: #3b82f6;
@@ -192,7 +234,7 @@
             align-items: center;
             gap: 12px;
             margin-bottom: 12px;
-            padding-right: 28px;
+            padding-right: 32px;
         }
         .member-avatar {
             width: 44px;
@@ -206,10 +248,23 @@
             font-size: 18px;
             color: white;
         }
-        .member-info { flex: 1; }
-        .member-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-        .member-info p { font-size: 12px; color: #64748b; }
-        .amount { font-size: 20px; font-weight: 700; color: #0f172a; }
+        .member-info {
+            flex: 1;
+        }
+        .member-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .member-info p {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
         .months-tags {
             display: flex;
             flex-wrap: wrap;
@@ -232,8 +287,14 @@
             padding-top: 12px;
             border-top: 1px solid #eef2f8;
         }
-        .timestamp { font-size: 11px; color: #94a3b8; }
-        .action-buttons { display: flex; gap: 8px; }
+        .timestamp {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
         .action-btn {
             padding: 6px 12px;
             border-radius: 10px;
@@ -242,17 +303,41 @@
             cursor: pointer;
             transition: all 0.2s;
             border: none;
+            font-family: 'Inter', sans-serif;
         }
-        .action-btn.approve { background: #10b981; color: white; }
-        .action-btn.approve:hover { background: #059669; }
-        .action-btn.reject { background: #ef4444; color: white; }
-        .action-btn.reject:hover { background: #dc2626; }
-        .action-btn.delete { background: #ef4444; color: white; }
-        .action-btn.delete:hover { background: #dc2626; }
-        .action-btn.history { background: #3b82f6; color: white; }
-        .action-btn.history:hover { background: #2563eb; }
+        .action-btn.approve {
+            background: #10b981;
+            color: white;
+        }
+        .action-btn.approve:hover {
+            background: #059669;
+            transform: scale(1.02);
+        }
+        .action-btn.reject {
+            background: #ef4444;
+            color: white;
+        }
+        .action-btn.reject:hover {
+            background: #dc2626;
+            transform: scale(1.02);
+        }
+        .action-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+        .action-btn.delete:hover {
+            background: #dc2626;
+        }
+        .action-btn.history {
+            background: #3b82f6;
+            color: white;
+        }
+        .action-btn.history:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
 
-        /* BEAUTIFUL NATIVE-STYLE ACTION BAR */
+        /* Native-style Action Bar */
         .bulk-actions-bar {
             position: fixed;
             bottom: 24px;
@@ -280,6 +365,7 @@
             border-radius: 40px;
             font-size: 14px;
             font-weight: 600;
+            letter-spacing: -0.2px;
         }
         .bulk-btn {
             padding: 10px 20px;
@@ -292,15 +378,37 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
+            font-family: 'Inter', sans-serif;
         }
-        .bulk-btn.approve { background: #10b981; color: white; }
-        .bulk-btn.approve:hover { background: #059669; transform: scale(1.02); }
-        .bulk-btn.reject { background: #f59e0b; color: white; }
-        .bulk-btn.reject:hover { background: #d97706; }
-        .bulk-btn.delete { background: #ef4444; color: white; }
-        .bulk-btn.delete:hover { background: #dc2626; }
-        .bulk-btn.close { background: #475569; color: white; }
-        .bulk-btn.close:hover { background: #334155; }
+        .bulk-btn.approve {
+            background: #10b981;
+            color: white;
+        }
+        .bulk-btn.approve:hover {
+            background: #059669;
+            transform: scale(1.02);
+        }
+        .bulk-btn.reject {
+            background: #f59e0b;
+            color: white;
+        }
+        .bulk-btn.reject:hover {
+            background: #d97706;
+        }
+        .bulk-btn.delete {
+            background: #ef4444;
+            color: white;
+        }
+        .bulk-btn.delete:hover {
+            background: #dc2626;
+        }
+        .bulk-btn.close {
+            background: #475569;
+            color: white;
+        }
+        .bulk-btn.close:hover {
+            background: #334155;
+        }
         .bulk-divider {
             width: 1px;
             height: 30px;
@@ -346,8 +454,15 @@
             color: white;
             position: relative;
         }
-        .modal-header h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-        .modal-header p { font-size: 13px; opacity: 0.8; }
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .modal-header p {
+            font-size: 13px;
+            opacity: 0.8;
+        }
         .close-modal {
             position: absolute;
             top: 20px;
@@ -360,6 +475,7 @@
             color: white;
             cursor: pointer;
             font-size: 18px;
+            transition: all 0.2s;
         }
         .member-profile-card {
             display: flex;
@@ -381,16 +497,29 @@
             font-weight: 700;
             color: white;
         }
-        .member-stats { flex: 1; display: flex; gap: 16px; }
+        .member-stats {
+            flex: 1;
+            display: flex;
+            gap: 16px;
+        }
         .stat-badge {
             background: white;
             padding: 8px 12px;
             border-radius: 16px;
             text-align: center;
             flex: 1;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
-        .stat-badge .label { font-size: 10px; color: #64748b; margin-bottom: 4px; }
-        .stat-badge .value { font-size: 16px; font-weight: 700; color: #0f172a; }
+        .stat-badge .label {
+            font-size: 10px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+        .stat-badge .value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
         .stat-badge .value.success { color: #10b981; }
         .history-filters {
             padding: 16px 24px;
@@ -409,11 +538,13 @@
             background: #f1f5f9;
             font-size: 12px;
             cursor: pointer;
+            transition: all 0.2s;
         }
         .year-chip.active, .month-chip.active {
             background: #3b82f6;
             color: white;
         }
+        .month-chip.active { background: #10b981; }
         .history-list {
             padding: 16px 24px;
             overflow-y: auto;
@@ -426,19 +557,35 @@
             padding: 14px 0;
             border-bottom: 1px solid #eef2f8;
         }
-        .history-month .month-name { font-weight: 600; font-size: 14px; }
-        .history-month .year-name { font-size: 11px; color: #94a3b8; }
+        .history-month .month-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .history-month .year-name {
+            font-size: 11px;
+            color: #94a3b8;
+        }
         .history-amount.approved { color: #10b981; font-weight: 700; }
         .history-amount.pending { color: #f59e0b; }
+        .history-amount.rejected { color: #ef4444; text-decoration: line-through; }
         .total-section {
             padding: 16px 24px;
             background: #f1f5f9;
             border-top: 1px solid #eef2f8;
             display: flex;
             justify-content: space-between;
+            align-items: center;
         }
-        .total-amount { font-size: 20px; font-weight: 800; color: #0f172a; }
-        .empty-state { text-align: center; padding: 40px; color: #94a3b8; }
+        .total-amount {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
         .toast {
             position: fixed;
             bottom: 100px;
@@ -447,10 +594,12 @@
             background: #1e293b;
             color: white;
             text-align: center;
-            padding: 12px;
+            padding: 14px 20px;
             border-radius: 60px;
             z-index: 1001;
             animation: slideUp 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
         }
         @keyframes slideUp {
             from { transform: translateY(100px); opacity: 0; }
@@ -460,8 +609,10 @@
             .app-container { padding: 16px; }
             .stats-row { grid-template-columns: 1fr; }
             .kanban-board { flex-direction: column; }
-            .bulk-actions-bar { padding: 6px 16px; gap: 8px; width: calc(100% - 32px); }
+            .member-stats { flex-direction: column; gap: 8px; }
+            .bulk-actions-bar { padding: 6px 16px; gap: 8px; flex-wrap: wrap; width: calc(100% - 32px); border-radius: 48px; }
             .bulk-btn { padding: 8px 16px; font-size: 12px; }
+            .bulk-selected-count { font-size: 12px; padding: 4px 10px; }
         }
     </style>
 </head>
@@ -517,7 +668,7 @@
     </div>
 </div>
 
-<!-- BEAUTIFUL ACTION BAR WITH DELETE BUTTON -->
+<!-- Native Beautiful Action Bar -->
 <div class="bulk-actions-bar" id="bulkBar">
     <span class="bulk-selected-count" id="selectedCount">0 selected</span>
     <div class="bulk-divider"></div>
@@ -541,8 +692,8 @@
             <div class="month-filter" id="monthFilterContainer"></div>
         </div>
         <div class="history-list" id="historyListContainer"><div class="empty-state">Loading history...</div></div>
-        <div class="total-section">
-            <span>Total Paid (filtered)</span>
+        <div class="total-section" id="totalSection">
+            <span class="total-label">Total Paid (filtered)</span>
             <span class="total-amount" id="totalAmount">0 ETB</span>
         </div>
     </div>
@@ -685,9 +836,9 @@ window.rejectPayment = async (id) => {
 };
 
 window.deletePayment = async (id) => {
-    if (confirm("⚠️ Permanently delete this payment record?")) {
+    if (confirm("⚠️ Permanently delete this payment record? This action cannot be undone.")) {
         await deleteDoc(doc(db, "payments", id));
-        showToast("🗑️ Payment deleted");
+        showToast("🗑️ Payment deleted permanently");
         selectedPaymentIds.delete(id);
         updateBulkBar();
         await loadData();
@@ -714,17 +865,12 @@ async function bulkReject() {
     await loadData();
 }
 
-// NEW: Bulk Delete Function
 async function bulkDelete() {
-    if (confirm(`⚠️ Permanently delete ${selectedPaymentIds.size} payment(s)? This cannot be undone.`)) {
-        let successCount = 0;
+    if (confirm(`⚠️ Permanently delete ${selectedPaymentIds.size} payment(s)? This action cannot be undone.`)) {
         for (const id of selectedPaymentIds) {
-            try {
-                await deleteDoc(doc(db, "payments", id));
-                successCount++;
-            } catch(e) { console.error(e); }
+            await deleteDoc(doc(db, "payments", id));
         }
-        showToast(`🗑️ Deleted ${successCount} payments permanently`);
+        showToast(`🗑️ Deleted ${selectedPaymentIds.size} payments permanently`);
         selectedPaymentIds.clear();
         updateBulkBar();
         await loadData();
@@ -819,8 +965,10 @@ function renderFilteredHistory() {
     const container = document.getElementById("historyListContainer");
     if (filtered.length === 0) {
         container.innerHTML = '<div class="empty-state"><i class="fa fa-calendar"></i><p>No payments for selected filters</p></div>';
+        document.getElementById("totalSection").style.display = "none";
         return;
     }
+    document.getElementById("totalSection").style.display = "flex";
     const filteredTotal = filtered.filter(p => p.status === "approved").reduce((sum, p) => sum + (p.amount || 0), 0);
     document.getElementById("totalAmount").innerHTML = `${filteredTotal} ETB`;
     
@@ -847,12 +995,12 @@ window.closeHistoryModal = () => {
     document.getElementById("historyModal").classList.remove("show");
 };
 
-// Event Listeners
+// Event listeners
 document.getElementById("globalSearch")?.addEventListener("input", () => renderKanban());
 document.getElementById("dateRangeFilter")?.addEventListener("change", () => renderKanban());
 document.getElementById("bulkApproveBtn")?.addEventListener("click", bulkApprove);
 document.getElementById("bulkRejectBtn")?.addEventListener("click", bulkReject);
-document.getElementById("bulkDeleteBtn")?.addEventListener("click", bulkDelete); // NEW
+document.getElementById("bulkDeleteBtn")?.addEventListener("click", bulkDelete);
 document.getElementById("bulkCloseBtn")?.addEventListener("click", () => {
     selectedPaymentIds.clear();
     updateBulkBar();
