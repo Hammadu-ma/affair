@@ -9,6 +9,7 @@ const OFFLINE_PAGE = '/offline.html';
 // Assets to cache for offline access
 const STATIC_ASSETS = [
   '/',
+  '/index.html',
   '/admin.html',
   '/members.html',
   '/unpaid.html',
