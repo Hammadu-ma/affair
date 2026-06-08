@@ -159,8 +159,25 @@
             background-position: 14px center;
             background-size: 18px;
         }
+        .reset-filters {
+            background: #f1f5f9;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .reset-filters:active {
+            transform: scale(0.96);
+            background: #e2e8f0;
+        }
 
-        /* Kanban Board - Mobile Native */
+        /* Kanban Board - Vertical Stack on Mobile */
         .kanban-board {
             display: flex;
             flex-direction: column;
@@ -170,13 +187,14 @@
             background: white;
             border-radius: 24px;
             overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
             border: 1px solid #eef2f8;
         }
         .column-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px 20px;
+            padding: 16px;
             background: #fafbfc;
             border-bottom: 2px solid;
         }
@@ -192,17 +210,17 @@
         }
         .column-count {
             background: #e2e8f0;
-            padding: 2px 10px;
-            border-radius: 30px;
+            padding: 2px 8px;
+            border-radius: 20px;
             font-size: 12px;
-            font-weight: 600;
         }
+
         .payment-cards {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 12px;
             padding: 12px;
-            max-height: 60vh;
+            max-height: 500px;
             overflow-y: auto;
         }
         .payment-card {
@@ -261,10 +279,10 @@
         .member-info h4 {
             font-size: 15px;
             font-weight: 700;
-            margin-bottom: 3px;
+            margin-bottom: 4px;
         }
         .member-info p {
-            font-size: 11px;
+            font-size: 12px;
             color: #64748b;
         }
         .amount {
@@ -282,7 +300,7 @@
             background: #f1f5f9;
             padding: 4px 10px;
             border-radius: 20px;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 500;
             color: #475569;
         }
@@ -295,12 +313,12 @@
             border-top: 1px solid #eef2f8;
         }
         .timestamp {
-            font-size: 10px;
+            font-size: 11px;
             color: #94a3b8;
         }
         .action-buttons {
             display: flex;
-            gap: 6px;
+            gap: 8px;
         }
         .action-btn {
             padding: 6px 12px;
@@ -337,10 +355,10 @@
             background: #2563eb;
         }
 
-        /* Native Bottom Action Sheet */
+        /* Native Bottom Action Sheet for Bulk Operations */
         .bulk-actions-bar {
             position: fixed;
-            bottom: 80px;
+            bottom: 20px;
             left: 16px;
             right: 16px;
             background: rgba(30, 41, 59, 0.98);
@@ -504,7 +522,7 @@
         }
         .stat-badge .value.success { color: #10b981; }
         .history-filters {
-            padding: 14px 20px;
+            padding: 16px 20px;
             background: white;
             border-bottom: 1px solid #eef2f8;
         }
@@ -516,7 +534,7 @@
         }
         .year-chip, .month-chip {
             padding: 6px 14px;
-            border-radius: 30px;
+            border-radius: 20px;
             background: #f1f5f9;
             font-size: 12px;
             cursor: pointer;
@@ -536,22 +554,22 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 0;
+            padding: 14px 0;
             border-bottom: 1px solid #eef2f8;
         }
         .history-month .month-name {
             font-weight: 600;
-            font-size: 13px;
+            font-size: 14px;
         }
         .history-month .year-name {
-            font-size: 10px;
+            font-size: 11px;
             color: #94a3b8;
         }
         .history-amount.approved { color: #10b981; font-weight: 700; }
         .history-amount.pending { color: #f59e0b; }
         .history-amount.rejected { color: #ef4444; text-decoration: line-through; }
         .total-section {
-            padding: 14px 20px;
+            padding: 16px 20px;
             background: #f1f5f9;
             border-top: 1px solid #eef2f8;
             display: flex;
@@ -563,6 +581,7 @@
             font-weight: 800;
             color: #0f172a;
         }
+
         .empty-state {
             text-align: center;
             padding: 40px 20px;
@@ -627,6 +646,20 @@
             color: white;
             box-shadow: 0 4px 12px rgba(59,130,246,0.3);
         }
+
+        @media (min-width: 768px) {
+            .kanban-board {
+                display: flex;
+                flex-direction: row;
+                gap: 16px;
+            }
+            .kanban-column {
+                flex: 1;
+            }
+            .payment-cards {
+                max-height: 600px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -634,8 +667,8 @@
 <div class="app-container">
     <div class="payments-header">
         <div class="header-title">
-            <h1>Payment Management</h1>
-            <p>Review, approve, and explore member contribution history</p>
+            <h1>Payments</h1>
+            <p>Review, approve, and manage contributions</p>
         </div>
     </div>
 
@@ -648,7 +681,7 @@
                 <input type="text" id="globalSearch" placeholder="Member name...">
             </div>
             <div class="filter-group">
-                <label><i class="fa fa-calendar"></i> Date Range</label>
+                <label><i class="fa fa-calendar"></i> Date</label>
                 <select id="dateRangeFilter">
                     <option value="all">All Time</option>
                     <option value="today">Today</option>
@@ -656,13 +689,14 @@
                     <option value="month">This Month</option>
                 </select>
             </div>
+            <button class="reset-filters" id="resetFiltersBtn"><i class="fa fa-undo"></i> Reset</button>
         </div>
     </div>
 
     <div class="kanban-board">
         <div class="kanban-column">
             <div class="column-header pending">
-                <div class="column-title"><i class="fa fa-clock" style="color:#f59e0b;"></i><span>Pending Review</span><span class="column-count" id="pendingCount">0</span></div>
+                <div class="column-title"><i class="fa fa-clock" style="color:#f59e0b;"></i><span>Pending</span><span class="column-count" id="pendingCount">0</span></div>
             </div>
             <div class="payment-cards" id="pendingCards"></div>
         </div>
@@ -691,7 +725,7 @@
     </div>
 </div>
 
-<!-- History Modal - Bottom Sheet -->
+<!-- History Modal -->
 <div class="modal-overlay" id="historyModal">
     <div class="history-modal">
         <div class="modal-header">
@@ -706,7 +740,7 @@
         </div>
         <div class="history-list" id="historyListContainer"><div class="empty-state">Loading history...</div></div>
         <div class="total-section" id="totalSection">
-            <span class="total-label">Total Paid (filtered)</span>
+            <span class="total-label">Total Paid</span>
             <span class="total-amount" id="totalAmount">0 ETB</span>
         </div>
     </div>
@@ -723,7 +757,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp, query, orderBy, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBXFcbQlTB1mXBsHd_bxnHdgS7dmHK_x3k",
@@ -757,14 +791,6 @@ function showToast(message, isError = false) {
 
 function getInitials(name) {
     return name ? name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'M';
-}
-
-function formatRelativeTime(date) {
-    const seconds = Math.floor((new Date() - date) / 1000);
-    if (seconds < 60) return 'just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
-    return `${Math.floor(seconds / 86400)} days ago`;
 }
 
 async function loadData() {
@@ -805,7 +831,7 @@ function renderKanban() {
 function renderColumn(containerId, payments, status) {
     const container = document.getElementById(containerId);
     if (payments.length === 0) {
-        container.innerHTML = `<div class="empty-state"><i class="fa fa-inbox" style="font-size:40px;"></i><p>No ${status} payments</p></div>`;
+        container.innerHTML = `<div class="empty-state"><i class="fa fa-inbox" style="font-size:36px;"></i><p>No ${status} payments</p></div>`;
         return;
     }
     container.innerHTML = payments.map(p => `
@@ -870,6 +896,14 @@ function escapeHtml(str) {
     });
 }
 
+function formatRelativeTime(date) {
+    const seconds = Math.floor((new Date() - date) / 1000);
+    if (seconds < 60) return 'just now';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+    return `${Math.floor(seconds / 86400)} days ago`;
+}
+
 async function approvePayment(id) {
     await updateDoc(doc(db, "payments", id), { status: "approved", approvedAt: serverTimestamp() });
     showToast("✅ Payment approved");
@@ -914,7 +948,6 @@ function updateBulkBar() {
     else bar.classList.remove("show");
 }
 
-// History Modal Functions
 window.showMemberHistory = async (memberId, memberName) => {
     const memberPayments = allPayments.filter(p => (p.memberId === memberId || p.uid === memberId));
     const member = allMembers.find(m => m.id === memberId);
@@ -1008,7 +1041,7 @@ function renderFilteredHistory() {
         return `
             <div class="history-item">
                 <div class="history-month">
-                    <span class="month-name">${escapeHtml(monthsDisplay)}</span>
+                    <span class="month-name">${monthsDisplay}</span>
                     <span class="year-name">${date}</span>
                 </div>
                 <div>
@@ -1026,6 +1059,11 @@ window.closeHistoryModal = () => {
 
 document.getElementById("globalSearch")?.addEventListener("input", () => renderKanban());
 document.getElementById("dateRangeFilter")?.addEventListener("change", () => renderKanban());
+document.getElementById("resetFiltersBtn")?.addEventListener("click", () => {
+    document.getElementById("globalSearch").value = "";
+    document.getElementById("dateRangeFilter").value = "all";
+    renderKanban();
+});
 document.getElementById("bulkApproveBtn")?.addEventListener("click", bulkApprove);
 document.getElementById("bulkRejectBtn")?.addEventListener("click", bulkReject);
 document.getElementById("bulkCloseBtn")?.addEventListener("click", () => {
@@ -1040,8 +1078,19 @@ async function renderDashboard() {
     renderKanban();
 }
 
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.getElementById("historyModal").classList.contains("show")) {
+        closeHistoryModal();
+    }
+});
+
 onAuthStateChanged(auth, async (user) => {
     if (!user) { window.location.href = "login.html"; return; }
+    const adminDoc = await getDoc(doc(db, "members", user.uid));
+    if (!adminDoc.exists() || adminDoc.data()?.role !== "admin") {
+        showToast("Admin access only", true);
+        return;
+    }
     renderDashboard();
 });
 </script>
