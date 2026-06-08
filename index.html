@@ -745,7 +745,7 @@ document.getElementById("paymentForm")?.addEventListener("submit", async(e)=>{
   btn.classList.add("loading"); 
   btn.innerHTML='<span class="spinner"></span> Processing...'; 
   try{ 
-    const caption = `💰 JUMJ Payment\nMember: ${name}\nAmount: ${amount} ETB\nMonths: ${selectedMonths.join(", ")}\n👤 Member ID: ${currentUser.uid}\n🕐 ${new Date().toLocaleString()}`;
+    const caption = `💰 JUMJ Payment\nMember: ${name}\nAmount: ${amount} ETB\nMonths: ${selectedMonths.join(", ")}\n🕐 ${new Date().toLocaleString()}`;
     const sendResult = await sendToAllDestinations('photo', caption, receiptFile);
     if(!sendResult.success) throw new Error("Failed to send to any Telegram destination");
     
