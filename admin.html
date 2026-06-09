@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+8<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
@@ -935,5 +935,101 @@ onAuthStateChanged(auth, async (user) => {
     renderDashboard();
 });
 </script>
+    <script>
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      console.log('✅ SW registered with scope:', registration.scope);
+
+      let refreshing = false;
+      let updateBar = null;
+
+      if (registration.waiting) {
+        showUpdateNotification(registration.waiting);
+      }
+
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        if (!newWorker) return;
+
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            console.log('🔄 New version available');
+            showUpdateNotification(newWorker);
+          }
+        });
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        console.log('🔄 New SW activated, reloading...');
+        window.location.reload();
+      });
+
+      function showUpdateNotification(worker) {
+        if (updateBar) return;
+
+        updateBar = document.createElement('div');
+        updateBar.style.cssText = `
+          position: fixed;
+          bottom: 20px;
+          left: 20px;
+          background: #f97316;
+          color: white;
+          padding: 12px 20px;
+          border-radius: 12px;
+          font-size: 14px;
+          font-weight: 600;
+          z-index: 10000;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+          cursor: pointer;
+          animation: slideUp 0.3s ease;
+        `;
+        updateBar.innerHTML = `
+          <i class="fas fa-sync-alt"></i>
+          <span>New version available! Click to update</span>
+        `;
+        
+        updateBar.addEventListener('click', () => {
+          console.log('📦 Update clicked, sending SKIP_WAITING');
+          worker.postMessage({ type: 'SKIP_WAITING' });
+          updateBar.remove();
+          updateBar = null;
+        });
+
+        document.body.appendChild(updateBar);
+
+        setTimeout(() => {
+          if (updateBar) {
+            updateBar.style.opacity = '0';
+            setTimeout(() => {
+              if (updateBar) updateBar.remove();
+              updateBar = null;
+            }, 300);
+          }
+        }, 10000);
+      }
+
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes slideUp {
+          from { transform: translateY(100px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+      `;
+      document.head.appendChild(style);
+
+    } catch (error) {
+      console.error('❌ SW registration failed:', error);
+    }
+  });
+}
+    </script>
 </body>
 </html>
