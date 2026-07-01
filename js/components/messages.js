@@ -16,15 +16,30 @@ export class Messages {
   init() {
     this.setupForm();
     this.loadHistory();
+    this.setupScrollToBottom();
   }
 
   setupForm() {
     const form = getElement('messageForm');
-    const uploadZone = getElement('msgUploadZone');
+    const attachBtn = getElement('msgAttachBtn');
     const fileInput = getElement('msgFile');
+    const contentInput = getElement('messageContent');
+    const sendBtn = getElement('sendMsgBtn');
 
-    if (uploadZone && fileInput) {
-      uploadZone.addEventListener('click', () => fileInput.click());
+    // Check if elements exist
+    if (!form) {
+      console.warn('Message form not found');
+      return;
+    }
+
+    if (!contentInput) {
+      console.warn('Message content input not found');
+      return;
+    }
+
+    // Attach file
+    if (attachBtn && fileInput) {
+      attachBtn.addEventListener('click', () => fileInput.click());
       
       fileInput.addEventListener('change', (e) => {
         if (e.target.files[0]) {
@@ -33,9 +48,11 @@ export class Messages {
           reader.onload = () => {
             const previewBlock = getElement('msgPreviewBlock');
             const previewImg = getElement('msgPreviewImg');
-            if (previewBlock && previewImg) {
+            const previewName = getElement('msgPreviewName');
+            if (previewBlock && previewImg && previewName) {
               previewBlock.style.display = 'block';
               previewImg.src = reader.result;
+              previewName.textContent = this.attachment.name;
             }
           };
           reader.readAsDataURL(this.attachment);
@@ -43,64 +60,72 @@ export class Messages {
       });
     }
 
-    if (form) {
-      form.addEventListener('submit', (e) => this.handleSubmit(e));
+    // Remove attachment
+    const removeBtn = getElement('msgPreviewRemove');
+    if (removeBtn) {
+      removeBtn.addEventListener('click', () => {
+        this.attachment = null;
+        const previewBlock = getElement('msgPreviewBlock');
+        const fileInput = getElement('msgFile');
+        if (previewBlock) previewBlock.style.display = 'none';
+        if (fileInput) fileInput.value = '';
+      });
+    }
+
+    // Send message on Enter (Shift+Enter for new line)
+    contentInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.dispatchEvent(new Event('submit'));
+      }
+    });
+
+    form.addEventListener('submit', (e) => this.handleSubmit(e));
+  }
+
+  setupScrollToBottom() {
+    const container = getElement('messageHistoryList');
+    if (container) {
+      const observer = new MutationObserver(() => {
+        container.scrollTop = container.scrollHeight;
+      });
+      observer.observe(container, { childList: true, subtree: true });
     }
   }
 
   async handleSubmit(e) {
     e.preventDefault();
-    const btn = getElement('sendMsgBtn');
-    const originalText = btn ? btn.innerHTML : '';
     
-    if (!btn) return;
+    const btn = getElement('sendMsgBtn');
+    const contentInput = getElement('messageContent');
+    
+    if (!btn || !contentInput) {
+      showToast('Form elements not found. Please refresh the page.', true);
+      return;
+    }
+    
     if (this.isLoading) return;
     
+    const content = contentInput.value.trim();
+    
     try {
-      const subjectInput = getElement('messageSubject');
-      const contentInput = getElement('messageContent');
-      
-      if (!subjectInput || !contentInput) {
-        throw new Error('Form elements not found');
+      if (!content || content.length < 2) {
+        showToast('Please enter a message (min 2 characters)', true);
+        return;
       }
-      
-      const subject = subjectInput.value.trim();
-      const content = contentInput.value.trim();
-      
-      validateMessage(subject, content);
       
       if (this.attachment) {
         validateFile(this.attachment);
       }
       
       this.isLoading = true;
-      setLoading(btn, 'Sending...');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
       
-      // Test bot connection first
-      const botTest = await testBotConnection();
-      if (!botTest.success) {
-        showToast('⚠️ Telegram bot is not responding. Message will be saved locally.', true);
-        // Continue anyway to save locally
-      }
+      // Send to Telegram
+      const caption = this.generateTelegramCaption(content);
       
-      // Save to Firestore
-      const messageData = {
-        subject,
-        content,
-        hasAttachment: !!this.attachment
-      };
-      
-      try {
-        await saveMessage(this.userId, this.userData, messageData);
-      } catch (saveError) {
-        console.warn('Could not save to Firestore, saving locally:', saveError);
-        // Save to localStorage as fallback
-        this.saveLocalMessage(messageData);
-      }
-      
-      // Send to Telegram (with better error handling)
-      const caption = this.generateTelegramCaption(subject, content);
-      
+      let sendSuccess = false;
       try {
         const sendResult = await sendToAllDestinations(
           this.attachment ? 'photo' : 'text',
@@ -109,40 +134,73 @@ export class Messages {
         );
         
         if (sendResult.success) {
+          sendSuccess = true;
           showToast(`✅ Message sent to ${sendResult.count}/${sendResult.total} destinations`);
         } else {
-          const errorMsg = sendResult.errors?.map(e => e.error).join(', ') || 'Unknown error';
-          showToast(`⚠️ Message saved but not sent: ${errorMsg}`, true);
-          // Still success because message was saved
+          showToast('⚠️ Message sent but some destinations failed', true);
         }
       } catch (telegramError) {
         console.warn('Telegram send failed:', telegramError);
-        showToast('⚠️ Message saved but Telegram send failed', true);
+        showToast('⚠️ Message saved locally but send failed', true);
       }
       
-      // Reset form
-      this.resetForm();
+      // Save to Firestore
+      const messageData = {
+        subject: 'Chat Message',
+        content,
+        hasAttachment: !!this.attachment
+      };
       
-      // Reload history
-      await this.loadHistory();
+      try {
+        await saveMessage(this.userId, this.userData, messageData);
+      } catch (saveError) {
+        console.warn('Could not save to Firestore:', saveError);
+        this.saveLocalMessage(messageData);
+      }
+      
+      // Add message to UI immediately (as OUTGOING - accent color)
+      this.addMessageToUI({
+        content,
+        hasAttachment: !!this.attachment,
+        date: new Date().toLocaleString(),
+        isLocal: true,
+        status: 'sent',
+        type: 'outgoing' // Mark as outgoing
+      });
+      
+      // Reset form
+      contentInput.value = '';
+      this.attachment = null;
+      const previewBlock = getElement('msgPreviewBlock');
+      if (previewBlock) previewBlock.style.display = 'none';
+      const fileInput = getElement('msgFile');
+      if (fileInput) fileInput.value = '';
+      
+      // Scroll to bottom
+      const container = getElement('messageHistoryList');
+      if (container) {
+        setTimeout(() => {
+          container.scrollTop = container.scrollHeight;
+        }, 100);
+      }
       
     } catch (error) {
       handleError(error, 'Sending Message');
     } finally {
       this.isLoading = false;
-      if (originalText) {
-        setLoaded(btn, originalText);
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i>';
       }
     }
   }
 
-  generateTelegramCaption(subject, content) {
+  generateTelegramCaption(content) {
     const now = new Date();
     return `📨 JUMJ MEMBER MESSAGE
 👤 ${this.userData?.fullName || 'Member'}
 📞 ${this.userData?.phone || '-'}
 📱 Telegram: ${this.userData?.telegram || '-'}
-✏️ Subject: ${subject}
 ━━━━━━━━━
 ${content}
 🕐 ${now.toLocaleString()}`;
@@ -154,13 +212,38 @@ ${content}
       localMessages.push({
         ...messageData,
         date: new Date().toLocaleString(),
-        savedOffline: true
+        savedOffline: true,
+        status: 'sent',
+        type: 'outgoing'
       });
       localStorage.setItem('jumj_messages_offline', JSON.stringify(localMessages.slice(-50)));
-      showToast('💾 Message saved locally (offline mode)');
     } catch (error) {
       console.warn('Failed to save locally:', error);
     }
+  }
+
+  addMessageToUI(message) {
+    const container = getElement('messageHistoryList');
+    if (!container) return;
+    
+    const emptyState = container.querySelector('.chat-empty-state');
+    if (emptyState) emptyState.remove();
+    
+    const messageEl = document.createElement('div');
+    // Outgoing = user messages (accent color), Incoming = admin replies
+    const isOutgoing = message.type === 'outgoing' || message.status === 'sent';
+    messageEl.className = `chat-message ${isOutgoing ? 'outgoing' : 'incoming'}`;
+    
+    messageEl.innerHTML = `
+      <div class="message-bubble">
+        ${message.content}
+        ${message.hasAttachment ? `<div class="message-attachment"><i class="fas fa-paperclip"></i> Attachment</div>` : ''}
+        ${message.savedOffline ? `<div style="font-size:0.55rem; opacity:0.6; margin-top:4px;">📱 Saved offline</div>` : ''}
+      </div>
+      <div class="message-time">${message.date} ${isOutgoing ? '✓' : ''}</div>
+    `;
+    
+    container.appendChild(messageEl);
   }
 
   async loadHistory() {
@@ -168,84 +251,85 @@ ${content}
     if (!container) return;
     
     try {
-      container.innerHTML = '<div class="skeleton"></div>';
-      
       let messages = [];
       
-      // Try loading from Firestore first
       try {
         messages = await getUserMessages(this.userId);
       } catch (error) {
         console.warn('Could not load from Firestore, checking local storage:', error);
-        // Fallback to localStorage
         const localMessages = JSON.parse(localStorage.getItem('jumj_messages_offline') || '[]');
         messages = localMessages.map(msg => ({
           ...msg,
           id: 'local-' + Date.now(),
-          isLocal: true
+          isLocal: true,
+          status: 'sent',
+          type: 'outgoing'
         }));
       }
       
       if (messages.length === 0) {
         container.innerHTML = `
-          <div class="empty-state">
-            <i class="fas fa-inbox" style="font-size: 48px; opacity: 0.5;"></i>
-            <p style="margin-top: 12px;">No messages yet</p>
-            <p style="font-size: 0.8rem; color: var(--text-muted);">Send your first message to admins</p>
+          <div class="chat-empty-state">
+            <div class="chat-empty-icon">
+              <i class="fas fa-comment"></i>
+            </div>
+            <h3>No messages yet</h3>
+            <p>Start a conversation with the admin</p>
           </div>
         `;
         return;
       }
       
+      // Sort messages by time (oldest first for proper chat order)
+      messages.sort((a, b) => {
+        const timeA = a.createdAt?.toDate?.() || new Date(a.date || 0);
+        const timeB = b.createdAt?.toDate?.() || new Date(b.date || 0);
+        return timeA - timeB;
+      });
+      
       container.innerHTML = messages.map(msg => {
         const isLocal = msg.isLocal || msg.savedOffline;
+        const isOutgoing = msg.status === 'sent' || msg.type === 'outgoing' || msg.isLocal;
+        const isReply = msg.status === 'replied';
+        
+        // For admin replies, they are incoming
+        const messageType = isReply ? 'incoming' : (isOutgoing ? 'outgoing' : 'incoming');
+        
         return `
-          <div class="message-card-modern ${msg.status === 'replied' ? 'replied' : ''}">
-            <div class="message-meta">
-              <span><i class="fas fa-tag"></i> ${msg.subject || 'No subject'}</span>
-              <span>${msg.date || 'Just now'} ${isLocal ? '📱' : ''}</span>
+          <div class="chat-message ${messageType}">
+            <div class="message-bubble">
+              ${isReply ? `<div class="reply-label"><i class="fas fa-reply"></i> Admin Reply</div>` : ''}
+              ${msg.content}
+              ${msg.hasAttachment ? `<div class="message-attachment"><i class="fas fa-paperclip"></i> Attachment</div>` : ''}
+              ${isLocal ? `<div style="font-size:0.55rem; opacity:0.6; margin-top:4px;">📱 Saved locally</div>` : ''}
+              ${isReply && msg.replyContent ? `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(0,0,0,0.05); font-size:0.85rem;">${msg.replyContent}</div>` : ''}
             </div>
-            <div class="message-text">${msg.content || 'No content'}</div>
-            ${msg.hasAttachment ? '<i class="fas fa-paperclip" style="font-size:0.7rem; margin-top:6px; display:inline-block; color: var(--primary);"></i> <span style="font-size:0.7rem; color: var(--text-muted);">Attachment sent</span>' : ''}
-            ${isLocal ? '<div style="margin-top:6px; font-size:0.7rem; color: var(--warning);"><i class="fas fa-save"></i> Saved offline</div>' : ''}
-            ${msg.status === 'replied' ? `
-              <div class="message-reply">
-                <strong><i class="fas fa-reply"></i> Admin Reply:</strong>
-                ${msg.replyContent || 'No reply content'}
-              </div>
-            ` : ''}
+            <div class="message-time">${msg.date || 'Just now'} ${isOutgoing ? '✓' : ''}</div>
           </div>
         `;
       }).join('');
       
+      // Scroll to bottom (newest messages)
+      setTimeout(() => {
+        container.scrollTop = container.scrollHeight;
+      }, 100);
+      
     } catch (error) {
       console.error('Failed to load message history:', error);
       container.innerHTML = `
-        <div class="empty-state">
-          <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: var(--warning);"></i>
-          <p style="margin-top: 12px;">Could not load messages</p>
-          <button onclick="window.loadMessages()" class="btn-submit" style="margin-top: 12px; max-width: 200px; display: inline-block;">
+        <div class="chat-empty-state">
+          <div class="chat-empty-icon" style="background: #FEE2E2; color: #EF4444;">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <h3>Could not load messages</h3>
+          <p style="font-size: 0.8rem;">Please try again</p>
+          <button onclick="window.loadMessages()" style="margin-top: 12px; padding: 8px 24px; background: var(--grad-primary); color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: 600;">
             <i class="fas fa-sync-alt"></i> Retry
           </button>
         </div>
       `;
       
-      // Add retry function
       window.loadMessages = () => this.loadHistory();
     }
-  }
-
-  resetForm() {
-    const subjectInput = getElement('messageSubject');
-    const contentInput = getElement('messageContent');
-    const previewBlock = getElement('msgPreviewBlock');
-    const fileInput = getElement('msgFile');
-    
-    if (subjectInput) subjectInput.value = '';
-    if (contentInput) contentInput.value = '';
-    if (previewBlock) previewBlock.style.display = 'none';
-    if (fileInput) fileInput.value = '';
-    
-    this.attachment = null;
   }
 }

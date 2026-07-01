@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+  <title>JUMJ Admin | Chat Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-page: #F4F7FC;
+      --card-white: #FFFFFF;
+      --primary: #2D3EFF;
+      --primary-light: #E9ECFF;
+      --primary-dark: #1A2BCC;
+      --grad-primary: linear-gradient(135deg, #2D3EFF 0%, #6C4EFF 100%);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --text-dark: #1E293B;
+      --text-soft: #475569;
+      --text-muted: #64748B;
+      --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.04), 0 2px 4px rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.08);
+      --shadow-glow: 0 4px 20px rgba(45, 62, 255, 0.25);
+      --radius-xl: 2rem;
+      --radius-lg: 1.5rem;
+      --radius-md: 1rem;
+      --radius-sm: 0.75rem;
+      --radius-full: 9999px;
+      --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background: var(--bg-page);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    .bg-soft {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at 10% 20%, rgba(45, 62, 255, 0.03) 0%, rgba(184, 69, 255, 0.02) 100%);
+    }
+
+    /* Admin Layout */
+    .admin-container {
+      display: flex;
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .admin-sidebar {
+      width: 380px;
+      min-width: 380px;
+      background: white;
+      border-right: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      background: var(--grad-primary);
+      color: white;
+    }
+
+    .sidebar-header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-header h1 i {
+      font-size: 1.2rem;
+    }
+
+    .sidebar-header p {
+      font-size: 0.7rem;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    /* Tabs */
+    .sidebar-tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      background: #F8FAFE;
+    }
+
+    .sidebar-tabs .tab-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      font-family: 'Inter', sans-serif;
+      position: relative;
+    }
+
+    .sidebar-tabs .tab-btn:hover {
+      color: var(--text-dark);
+      background: rgba(45, 62, 255, 0.03);
+    }
+
+    .sidebar-tabs .tab-btn.active {
+      color: var(--primary);
+    }
+
+    .sidebar-tabs .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 3px;
+      background: var(--grad-primary);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .sidebar-tabs .tab-btn .badge {
+      background: var(--primary);
+      color: white;
+      font-size: 0.55rem;
+      padding: 1px 8px;
+      border-radius: var(--radius-full);
+      margin-left: 4px;
+    }
+
+    /* Search */
+    .sidebar-search {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 14px 8px 36px;
+      border: 1.5px solid #E2E8F0;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      outline: none;
+      transition: all 0.3s var(--transition-smooth);
+      font-family: 'Inter', sans-serif;
+      background: #F8FAFE;
+      color: var(--text-dark);
+    }
+
+    .sidebar-search input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(45, 62, 255, 0.06);
+      background: white;
+    }
+
+    .sidebar-search .search-icon {
+      position: absolute;
+      left: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .sidebar-search-wrapper {
+      position: relative;
+    }
+
+    /* Stats */
+    .sidebar-stats {
+      display: flex;
+      gap: 8px;
+      padding: 8px 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      background: #FAFBFF;
+    }
+
+    .sidebar-stats .stat-item {
+      flex: 1;
+      text-align: center;
+    }
+
+    .sidebar-stats .stat-item .number {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .sidebar-stats .stat-item .label {
+      font-size: 0.55rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-stats .stat-item .number.unread {
+      color: var(--primary);
+    }
+
+    /* List Container */
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+    }
+
+    .list-container::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .list-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .list-container::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 10px;
+    }
+
+    /* Contact/Chat Items */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      border: 1px solid transparent;
+      margin-bottom: 2px;
+    }
+
+    .list-item:hover {
+      background: #F8FAFE;
+      border-color: rgba(0, 0, 0, 0.04);
+    }
+
+    .list-item.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .list-item .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--grad-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .list-item .avatar .online-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      background: var(--success);
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    .list-item .avatar-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .list-item .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-item .info .name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .list-item .info .sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-item .info .sub i {
+      margin-right: 4px;
+      font-size: 0.6rem;
+    }
+
+    .list-item .meta {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .list-item .meta .time {
+      font-size: 0.55rem;
+      color: var(--text-muted);
+    }
+
+    .list-item .meta .unread-badge {
+      background: var(--primary);
+      color: white;
+      font-size: 0.5rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      margin-top: 2px;
+      display: inline-block;
+    }
+
+    .list-item .meta .status-badge {
+      font-size: 0.5rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .list-item .meta .status-badge.has-chat {
+      background: #D1FAE5;
+      color: #047857;
+    }
+
+    .list-item .meta .status-badge.no-chat {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .list-item .start-chat-btn {
+      padding: 4px 12px;
+      border: none;
+      background: var(--grad-primary);
+      color: white;
+      border-radius: var(--radius-full);
+      font-size: 0.6rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .list-item .start-chat-btn:hover {
+      transform: scale(1.05);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      background: #F8FAFE;
+    }
+
+    .pagination button {
+      padding: 4px 10px;
+      border: 1px solid #E2E8F0;
+      background: white;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      font-family: 'Inter', sans-serif;
+      color: var(--text-soft);
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pagination button.active {
+      background: var(--grad-primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .pagination button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .pagination .page-info {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 0 8px;
+    }
+
+    /* Chat Main */
+    .admin-chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .chat-main-header {
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chat-main-header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-main-header .user-info .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--grad-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .chat-main-header .user-info .details .name {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .chat-main-header .user-info .details .phone {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .chat-main-header .user-info .details .telegram {
+      font-size: 0.7rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .chat-main-header .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chat-main-header .actions button {
+      padding: 5px 12px;
+      border: none;
+      border-radius: var(--radius-full);
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      background: #F1F5F9;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .chat-main-header .actions button:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .chat-main-header .actions button.danger:hover {
+      background: #FEE2E2;
+      color: var(--danger);
+    }
+
+    /* Chat Messages Area */
+    .chat-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-messages-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chat-messages-area::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-messages-area::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 10px;
+    }
+
+    .chat-empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .chat-empty-state i {
+      font-size: 48px;
+      opacity: 0.3;
+      margin-bottom: 12px;
+    }
+
+    .chat-empty-state h3 {
+      font-size: 1.1rem;
+      color: var(--text-dark);
+    }
+
+    .chat-empty-state p {
+      font-size: 0.85rem;
+    }
+
+    /* Message Bubbles */
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 75%;
+      animation: messageIn 0.3s var(--transition-smooth);
+      position: relative;
+    }
+
+    @keyframes messageIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.received {
+      align-self: flex-start;
+    }
+
+    .msg.sent {
+      align-self: flex-end;
+    }
+
+    .msg .bubble {
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+      position: relative;
+    }
+
+    .msg.received .bubble {
+      background: white;
+      color: var(--text-dark);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .msg.sent .bubble {
+      background: var(--grad-primary);
+      color: white;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 2px 8px rgba(45, 62, 255, 0.15);
+    }
+
+    .msg .time {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 0 4px;
+      opacity: 0.7;
+    }
+
+    .msg.sent .time {
+      text-align: right;
+    }
+
+    .msg .attachment-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      margin-top: 6px;
+      padding: 4px 12px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+    }
+
+    .msg.received .attachment-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .msg .attachment-badge:hover {
+      transform: scale(1.03);
+    }
+
+    .msg .reply-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .msg.sent .reply-label {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .msg .delete-msg-btn {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: #FEE2E2;
+      color: var(--danger);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .msg:hover .delete-msg-btn {
+      display: flex;
+    }
+
+    .msg .delete-msg-btn:hover {
+      background: var(--danger);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    /* Attachment Modal */
+    .attachment-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      animation: overlayIn 0.3s var(--transition-smooth);
+    }
+
+    .attachment-modal.show {
+      display: flex;
+    }
+
+    @keyframes overlayIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .attachment-modal .modal-content {
+      max-width: 90%;
+      max-height: 90vh;
+      position: relative;
+      animation: modalIn 0.3s var(--transition-smooth);
+    }
+
+    @keyframes modalIn {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .attachment-modal .modal-content img {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .attachment-modal .modal-content .close-modal {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+    }
+
+    .attachment-modal .modal-content .close-modal:hover {
+      transform: scale(1.1) rotate(90deg);
+    }
+
+    .attachment-modal .modal-content .attachment-info {
+      color: white;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+
+    /* Delete Modal */
+    .delete-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .delete-modal.show {
+      display: flex;
+    }
+
+    .delete-modal .delete-box {
+      background: white;
+      border-radius: 24px;
+      padding: 32px 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      animation: modalIn 0.3s var(--transition-smooth);
+    }
+
+    .delete-modal .delete-box .icon {
+      width: 64px;
+      height: 64px;
+      background: #FEE2E2;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 28px;
+      color: var(--danger);
+    }
+
+    .delete-modal .delete-box h3 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .delete-modal .delete-box p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    .delete-modal .delete-box .btn-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .delete-modal .delete-box .btn-group button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s var(--transition-smooth);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .delete-modal .delete-box .btn-group .btn-cancel {
+      background: #F1F5F9;
+      color: var(--text-soft);
+    }
+
+    .delete-modal .delete-box .btn-group .btn-cancel:hover {
+      background: #E2E8F0;
+    }
+
+    .delete-modal .delete-box .btn-group .btn-delete {
+      background: var(--danger);
+      color: white;
+    }
+
+    .delete-modal .delete-box .btn-group .btn-delete:hover {
+      background: #DC2626;
+      transform: scale(1.02);
+    }
+
+    /* No Chat Selected */
+    .no-chat-selected {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      padding: 40px;
+      text-align: center;
+    }
+
+    .no-chat-selected i {
+      font-size: 64px;
+      opacity: 0.2;
+      margin-bottom: 16px;
+    }
+
+    .no-chat-selected h2 {
+      font-size: 1.3rem;
+      color: var(--text-dark);
+    }
+
+    .no-chat-selected p {
+      font-size: 0.9rem;
+    }
+
+    /* Chat Input */
+    .chat-input-area {
+      padding: 12px 24px 16px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .chat-input-area .input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 4px 4px 4px 16px;
+      transition: all 0.3s var(--transition-smooth);
+    }
+
+    .chat-input-area .input-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(45, 62, 255, 0.06);
+    }
+
+    .chat-input-area .input-wrapper input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 10px 0;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-dark);
+      background: transparent;
+    }
+
+    .chat-input-area .input-wrapper input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    .chat-input-area .input-wrapper .send-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--grad-primary);
+      color: white;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 2px 12px rgba(45, 62, 255, 0.2);
+    }
+
+    .chat-input-area .input-wrapper .send-btn:hover {
+      transform: scale(1.08) rotate(-8deg);
+      box-shadow: 0 4px 20px rgba(45, 62, 255, 0.3);
+    }
+
+    .chat-input-area .input-wrapper .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .chat-input-area .input-wrapper .send-btn .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .chat-input-area .info-text {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding-left: 4px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: white;
+      backdrop-filter: blur(12px);
+      padding: 12px 20px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+      border-left: 4px solid var(--success);
+      color: #1F2937;
+      animation: slideIn 0.3s var(--transition-smooth);
+    }
+
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+
+    @keyframes slideIn {
+      0% { opacity: 0; transform: translateX(40px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .admin-sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: 45vh;
+        border-right: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      }
+
+      .admin-container {
+        flex-direction: column;
+      }
+
+      .admin-chat-main {
+        height: 55vh;
+      }
+
+      .chat-messages-area {
+        padding: 12px 16px;
+      }
+
+      .chat-input-area {
+        padding: 8px 16px 12px;
+      }
+
+      .chat-main-header {
+        padding: 10px 16px;
+      }
+
+      .chat-main-header .actions button {
+        padding: 4px 10px;
+        font-size: 0.6rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .admin-sidebar {
+        height: 40vh;
+      }
+
+      .admin-chat-main {
+        height: 60vh;
+      }
+
+      .sidebar-header {
+        padding: 10px 14px;
+      }
+
+      .sidebar-header h1 {
+        font-size: 0.9rem;
+      }
+
+      .list-item {
+        padding: 8px 10px;
+      }
+
+      .list-item .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 10px;
+      }
+
+      .list-item .info .name {
+        font-size: 0.75rem;
+      }
+
+      .list-item .info .sub {
+        font-size: 0.6rem;
+      }
+
+      .msg {
+        max-width: 90%;
+      }
+
+      .msg .bubble {
+        font-size: 0.8rem;
+        padding: 8px 12px;
+      }
+
+      .chat-input-area .input-wrapper {
+        padding: 2px 2px 2px 12px;
+      }
+
+      .chat-input-area .input-wrapper .send-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+      }
+
+      .attachment-modal {
+        padding: 20px;
+      }
+
+      .attachment-modal .modal-content img {
+        max-height: 70vh;
+      }
+
+      .delete-modal .delete-box {
+        padding: 24px 16px;
+      }
+
+      .delete-modal .delete-box .btn-group {
+        flex-direction: column;
+      }
+
+      .pagination button {
+        padding: 3px 8px;
+        font-size: 0.6rem;
+      }
+
+      .sidebar-tabs .tab-btn {
+        font-size: 0.65rem;
+        padding: 8px 12px;
+      }
+
+      .sidebar-stats .stat-item .number {
+        font-size: 0.8rem;
+      }
+
+      .sidebar-stats .stat-item .label {
+        font-size: 0.5rem;
+      }
+
+      .list-item .start-chat-btn {
+        font-size: 0.5rem;
+        padding: 3px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-soft"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Attachment Preview Modal -->
+<div class="attachment-modal" id="attachmentModal">
+  <div class="modal-content">
+    <button class="close-modal" onclick="closeAttachment()">
+      <i class="fas fa-times"></i>
+    </button>
+    <img id="attachmentImage" src="" alt="Attachment" />
+    <div class="attachment-info" id="attachmentInfo">Loading...</div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="delete-modal" id="deleteModal">
+  <div class="delete-box">
+    <div class="icon">
+      <i class="fas fa-trash-alt"></i>
+    </div>
+    <h3 id="deleteModalTitle">Delete Message?</h3>
+    <p id="deleteModalDesc">This action cannot be undone. Are you sure?</p>
+    <div class="btn-group">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-delete" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-container">
+  <!-- Sidebar -->
+  <div class="admin-sidebar">
+    <div class="sidebar-header">
+      <h1><i class="fas fa-comment-dots"></i> JUMJ Admin</h1>
+      <p>Manage conversations & members</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="sidebar-tabs">
+      <button class="tab-btn active" data-tab="chats" onclick="switchTab('chats')">
+        <i class="fas fa-comments"></i> Chats <span class="badge" id="chatBadge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="contacts" onclick="switchTab('contacts')">
+        <i class="fas fa-users"></i> Contacts <span class="badge" id="contactBadge">0</span>
+      </button>
+    </div>
+
+    <!-- Search -->
+    <div class="sidebar-search">
+      <div class="sidebar-search-wrapper">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search members..." oninput="handleSearch()" />
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="sidebar-stats">
+      <div class="stat-item">
+        <div class="number" id="totalUsers">0</div>
+        <div class="label">Members</div>
+      </div>
+      <div class="stat-item">
+        <div class="number unread" id="unreadCount">0</div>
+        <div class="label">Unread</div>
+      </div>
+      <div class="stat-item">
+        <div class="number" id="totalMessages">0</div>
+        <div class="label">Messages</div>
+      </div>
+    </div>
+
+    <!-- List Container -->
+    <div class="list-container" id="listContainer">
+      <!-- Items rendered here -->
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination">
+      <button onclick="prevPage()" id="prevBtn" disabled><i class="fas fa-chevron-left"></i></button>
+      <span class="page-info" id="pageInfo">Page 1 of 1</span>
+      <button onclick="nextPage()" id="nextBtn" disabled><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <!-- Chat Main -->
+  <div class="admin-chat-main">
+    <!-- Chat Header -->
+    <div class="chat-main-header" id="chatHeader" style="display: none;">
+      <div class="user-info">
+        <div class="avatar" id="chatAvatar">U</div>
+        <div class="details">
+          <div class="name" id="chatUserName">User Name</div>
+          <div>
+            <span class="phone" id="chatUserPhone">📱 +251...</span>
+            <span class="telegram" id="chatUserTelegram">💬 @username</span>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button onclick="markAllRead()"><i class="fas fa-check-double"></i> Mark Read</button>
+        <button onclick="deleteAllUserMessages()" class="danger"><i class="fas fa-trash-alt"></i> Delete All</button>
+        <button onclick="refreshChat()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+    </div>
+
+    <!-- No Chat Selected -->
+    <div class="no-chat-selected" id="noChatSelected">
+      <i class="fas fa-comment"></i>
+      <h2>Select a conversation</h2>
+      <p>Choose a user from the sidebar to start chatting</p>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="chat-messages-area" id="chatMessagesArea" style="display: none;">
+      <!-- Messages will be loaded here -->
+    </div>
+
+    <!-- Chat Input -->
+    <div class="chat-input-area" id="chatInputArea" style="display: none;">
+      <div class="input-wrapper">
+        <input type="text" id="adminReplyInput" placeholder="Type your reply..." autocomplete="off"/>
+        <button class="send-btn" id="sendReplyBtn">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+      <div class="info-text">
+        <i class="fas fa-info-circle"></i> Reply will be sent to user's Telegram
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+    "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  }
+}
+</script>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { 
+  getFirestore, 
+  collection, 
+  query, 
+  orderBy, 
+  getDocs, 
+  onSnapshot, 
+  doc, 
+  updateDoc, 
+  deleteDoc,
+  serverTimestamp,
+  addDoc,
+  getDoc,
+  limit,
+  startAfter,
+  where
+} from "firebase/firestore";
+
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyBXFcbQlTB1mXBsHd_bxnHdgS7dmHK_x3k",
+  authDomain: "exam-d9415.firebaseapp.com",
+  projectId: "exam-d9415",
+  storageBucket: "exam-d9415.firebasestorage.app",
+  messagingSenderId: "258742955197",
+  appId: "1:258742955197:web:a8e6a179f9e7c23c5b5bd4"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Telegram Bot Config
+const BOT_TOKEN = "8406451940:AAEkPwXPFITX-IX1zozJctrWoZr4d7rHd5g";
+
+// State
+let currentUserId = null;
+let currentUserData = null;
+let allUsers = [];
+let allMembers = [];
+let allMessages = {};
+let currentTab = 'chats';
+let currentPage = 1;
+let pageSize = 20;
+let totalPages = 1;
+let filteredUsers = [];
+let searchQuery = '';
+let deleteTarget = null;
+let membersCache = [];
+
+// Toast
+function showToast(message, isError = false) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${isError ? 'error' : ''}`;
+  toast.innerHTML = `<i class="fa ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}" style="margin-right:8px;"></i>${message}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// Get user initials
+function getInitials(name) {
+  if (!name) return 'U';
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+// Format time
+function formatTime(timestamp) {
+  if (!timestamp) return '';
+  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+  const now = new Date();
+  const diff = now - date;
+  
+  if (diff < 60000) return 'Just now';
+  if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+  if (diff < 86400000) return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (diff < 604800000) return date.toLocaleDateString([], { weekday: 'short' });
+  return date.toLocaleDateString();
+}
+
+// Send message to user via Telegram
+async function sendTelegramMessage(chatId, message) {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+        parse_mode: 'HTML'
+      })
+    });
+    
+    const result = await response.json();
+    if (result.ok) {
+      return { success: true };
+    } else {
+      console.error('Telegram error:', result);
+      return { success: false, error: result.description };
+    }
+  } catch (error) {
+    console.error('Failed to send Telegram message:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+// Load all members from Firestore
+async function loadAllMembers() {
+  try {
+    const membersQuery = query(collection(db, 'members'));
+    const snapshot = await getDocs(membersQuery);
+    
+    membersCache = [];
+    snapshot.docs.forEach(doc => {
+      const data = doc.data();
+      membersCache.push({
+        id: doc.id,
+        uid: doc.id,
+        fullName: data.fullName || 'Unknown',
+        phone: data.phone || '-',
+        telegram: data.telegram || '-',
+        department: data.department || '',
+        batchYear: data.batchYear || '',
+        email: data.email || '',
+        ...data
+      });
+    });
+    
+    // Sort by name
+    membersCache.sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
+    
+    document.getElementById('contactBadge').textContent = membersCache.length;
+    
+  } catch (error) {
+    console.error('Failed to load members:', error);
+  }
+}
+
+// Load all users with messages
+async function loadUsers() {
+  try {
+    const messagesQuery = query(
+      collection(db, 'messages'),
+      orderBy('createdAt', 'desc')
+    );
+    
+    const snapshot = await getDocs(messagesQuery);
+    const userMap = new Map();
+    
+    snapshot.docs.forEach(doc => {
+      const data = doc.data();
+      const uid = data.uid;
+      
+      if (!userMap.has(uid)) {
+        userMap.set(uid, {
+          uid: uid,
+          userName: data.userName || 'User',
+          userPhone: data.userPhone || '-',
+          userTelegram: data.userTelegram || '-',
+          messages: [],
+          unread: 0,
+          lastMessage: null,
+          lastMessageTime: null
+        });
+      }
+      
+      const user = userMap.get(uid);
+      user.messages.push({
+        id: doc.id,
+        ...data
+      });
+      
+      if (data.status === 'sent') {
+        user.unread++;
+      }
+      
+      const msgTime = data.createdAt?.toDate?.() || new Date();
+      if (!user.lastMessageTime || msgTime > user.lastMessageTime) {
+        user.lastMessage = data.content;
+        user.lastMessageTime = msgTime;
+      }
+    });
+    
+    allUsers = Array.from(userMap.values());
+    allUsers.sort((a, b) => {
+      const timeA = a.lastMessageTime || new Date(0);
+      const timeB = b.lastMessageTime || new Date(0);
+      return timeB - timeA;
+    });
+    
+    allMessages = {};
+    allUsers.forEach(user => {
+      allMessages[user.uid] = user.messages;
+    });
+    
+    document.getElementById('chatBadge').textContent = allUsers.length;
+    
+    // Update stats
+    updateStats();
+    
+    // Render current view
+    renderCurrentView();
+    
+    if (currentUserId) {
+      const user = allUsers.find(u => u.uid === currentUserId);
+      if (user) {
+        currentUserData = user;
+        renderMessages(currentUserId);
+      } else {
+        // Check if user exists in members
+        const member = membersCache.find(m => m.uid === currentUserId);
+        if (member) {
+          currentUserData = {
+            uid: member.uid,
+            userName: member.fullName,
+            userPhone: member.phone,
+            userTelegram: member.telegram,
+            messages: []
+          };
+          allMessages[currentUserId] = [];
+          renderMessages(currentUserId);
+        } else {
+          currentUserId = null;
+          currentUserData = null;
+          document.getElementById('chatHeader').style.display = 'none';
+          document.getElementById('chatMessagesArea').style.display = 'none';
+          document.getElementById('chatInputArea').style.display = 'none';
+          document.getElementById('noChatSelected').style.display = 'flex';
+        }
+      }
+    }
+    
+  } catch (error) {
+    console.error('Failed to load users:', error);
+    showToast('Failed to load messages', true);
+  }
+}
+
+// Switch tabs
+window.switchTab = function(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  currentPage = 1;
+  renderCurrentView();
+};
+
+// Handle search
+window.handleSearch = function() {
+  searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+  currentPage = 1;
+  renderCurrentView();
+};
+
+// Render current view (chats or contacts)
+function renderCurrentView() {
+  if (currentTab === 'chats') {
+    renderChats();
+  } else {
+    renderContacts();
+  }
+}
+
+// Render chats list
+function renderChats() {
+  const container = document.getElementById('listContainer');
+  const search = searchQuery;
+  
+  let users = allUsers;
+  if (search) {
+    users = users.filter(u => 
+      u.userName.toLowerCase().includes(search) ||
+      (u.userPhone && u.userPhone.includes(search))
+    );
+  }
+  
+  filteredUsers = users;
+  totalPages = Math.ceil(users.length / pageSize) || 1;
+  const start = (currentPage - 1) * pageSize;
+  const end = start + pageSize;
+  const pageItems = users.slice(start, end);
+  
+  if (pageItems.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+        <i class="fas fa-comments" style="font-size: 32px; opacity: 0.3; display: block; margin-bottom: 8px;"></i>
+        <p>${search ? 'No chats match your search' : 'No chats yet'}</p>
+        <p style="font-size: 0.75rem;">${search ? 'Try a different search term' : 'Messages will appear here when users contact you'}</p>
+      </div>
+    `;
+    updatePagination();
+    return;
+  }
+  
+  container.innerHTML = pageItems.map(user => `
+    <div class="list-item ${currentUserId === user.uid ? 'active' : ''}" onclick="selectUser('${user.uid}')" data-uid="${user.uid}">
+      <div class="avatar-wrapper">
+        <div class="avatar">${getInitials(user.userName)}</div>
+      </div>
+      <div class="info">
+        <div class="name">${user.userName}</div>
+        <div class="sub">${user.lastMessage || 'No messages'}</div>
+      </div>
+      <div class="meta">
+        <div class="time">${formatTime(user.lastMessageTime)}</div>
+        ${user.unread > 0 ? `<div class="unread-badge">${user.unread}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+  
+  updatePagination();
+}
+
+// Render contacts list with pagination
+function renderContacts() {
+  const container = document.getElementById('listContainer');
+  const search = searchQuery;
+  
+  let contacts = [...membersCache];
+  if (search) {
+    contacts = contacts.filter(m => 
+      (m.fullName || '').toLowerCase().includes(search) ||
+      (m.phone || '').includes(search) ||
+      (m.department || '').toLowerCase().includes(search) ||
+      (m.email || '').toLowerCase().includes(search)
+    );
+  }
+  
+  // Sort by name
+  contacts.sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
+  
+  filteredUsers = contacts;
+  totalPages = Math.ceil(contacts.length / pageSize) || 1;
+  const start = (currentPage - 1) * pageSize;
+  const end = start + pageSize;
+  const pageItems = contacts.slice(start, end);
+  
+  if (pageItems.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+        <i class="fas fa-users" style="font-size: 32px; opacity: 0.3; display: block; margin-bottom: 8px;"></i>
+        <p>${search ? 'No members match your search' : 'No members found'}</p>
+      </div>
+    `;
+    updatePagination();
+    return;
+  }
+  
+  container.innerHTML = pageItems.map(member => {
+    const hasChat = allUsers.some(u => u.uid === member.uid);
+    const isActive = currentUserId === member.uid;
+    
+    return `
+      <div class="list-item ${isActive ? 'active' : ''}" onclick="selectUser('${member.uid}')" data-uid="${member.uid}">
+        <div class="avatar-wrapper">
+          <div class="avatar">${getInitials(member.fullName)}</div>
+        </div>
+        <div class="info">
+          <div class="name">${member.fullName || 'Unknown'}</div>
+          <div class="sub">
+            <i class="fas fa-building"></i> ${member.department || 'No department'}
+            ${member.batchYear ? ` • ${member.batchYear}` : ''}
+          </div>
+        </div>
+        <div class="meta">
+          ${hasChat ? `
+            <span class="status-badge has-chat"><i class="fas fa-comment"></i> Has Chat</span>
+          ` : `
+            <button class="start-chat-btn" onclick="event.stopPropagation(); startChat('${member.uid}')">
+              <i class="fas fa-plus"></i> Start Chat
+            </button>
+          `}
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  updatePagination();
+}
+
+// Start a new chat with a member
+window.startChat = async function(uid) {
+  try {
+    const member = membersCache.find(m => m.uid === uid);
+    if (!member) {
+      showToast('Member not found', true);
+      return;
+    }
+    
+    // Check if chat already exists
+    const existingChat = allUsers.find(u => u.uid === uid);
+    if (existingChat) {
+      selectUser(uid);
+      return;
+    }
+    
+    // Create a new chat entry
+    const newUser = {
+      uid: member.uid,
+      userName: member.fullName || 'User',
+      userPhone: member.phone || '-',
+      userTelegram: member.telegram || '-',
+      messages: [],
+      unread: 0,
+      lastMessage: null,
+      lastMessageTime: new Date()
+    };
+    
+    allUsers.unshift(newUser);
+    allMessages[uid] = [];
+    
+    // Switch to chats tab
+    switchTab('chats');
+    
+    // Select the user
+    selectUser(uid);
+    
+    showToast(`💬 Chat started with ${member.fullName}`);
+    
+    // Send a welcome message via Telegram
+    if (member.telegram && member.telegram !== '-') {
+      const welcomeMsg = `👋 <b>Hello ${member.fullName}!</b>\n\nI'm the JUMJ Admin. How can I help you today?\n\n💬 You can reply to this message directly here.`;
+      await sendTelegramMessage(member.telegram, welcomeMsg);
+    }
+    
+  } catch (error) {
+    console.error('Failed to start chat:', error);
+    showToast('Failed to start chat', true);
+  }
+};
+
+// Select a user
+window.selectUser = function(uid) {
+  currentUserId = uid;
+  
+  // Find user in chats or members
+  let user = allUsers.find(u => u.uid === uid);
+  if (!user) {
+    const member = membersCache.find(m => m.uid === uid);
+    if (member) {
+      user = {
+        uid: member.uid,
+        userName: member.fullName,
+        userPhone: member.phone,
+        userTelegram: member.telegram,
+        messages: [],
+        unread: 0,
+        lastMessage: null,
+        lastMessageTime: null
+      };
+      allUsers.unshift(user);
+      allMessages[uid] = [];
+    }
+  }
+  
+  if (!user) {
+    showToast('User not found', true);
+    return;
+  }
+  
+  currentUserData = user;
+  
+  // Update UI
+  document.querySelectorAll('.list-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.uid === uid);
+  });
+  
+  document.getElementById('chatHeader').style.display = 'flex';
+  document.getElementById('chatAvatar').textContent = getInitials(user.userName);
+  document.getElementById('chatUserName').textContent = user.userName;
+  document.getElementById('chatUserPhone').textContent = `📱 ${user.userPhone || '-'}`;
+  document.getElementById('chatUserTelegram').textContent = `💬 ${user.userTelegram || 'No Telegram'}`;
+  
+  document.getElementById('noChatSelected').style.display = 'none';
+  document.getElementById('chatMessagesArea').style.display = 'flex';
+  document.getElementById('chatInputArea').style.display = 'block';
+  
+  renderMessages(uid);
+  markUserMessagesRead(uid);
+};
+
+// Render messages for a user
+function renderMessages(uid) {
+  const container = document.getElementById('chatMessagesArea');
+  const messages = allMessages[uid] || [];
+  
+  if (messages.length === 0) {
+    container.innerHTML = `
+      <div class="chat-empty-state">
+        <i class="fas fa-comment"></i>
+        <h3>No messages yet</h3>
+        <p>Start the conversation by sending a message</p>
+      </div>
+    `;
+    return;
+  }
+  
+  const sorted = [...messages].sort((a, b) => {
+    const timeA = a.createdAt?.toDate?.() || new Date(0);
+    const timeB = b.createdAt?.toDate?.() || new Date(0);
+    return timeA - timeB;
+  });
+  
+  container.innerHTML = sorted.map(msg => {
+    const isAdmin = msg.status === 'replied';
+    const isUser = !isAdmin;
+    
+    return `
+      <div class="msg ${isAdmin ? 'sent' : 'received'}" data-msgid="${msg.id}">
+        ${isAdmin ? `<div class="reply-label"><i class="fas fa-reply"></i> Admin Reply</div>` : ''}
+        <div class="bubble">
+          ${msg.content}
+          ${msg.hasAttachment ? `<div class="attachment-badge" onclick="viewAttachment('${msg.id}')"><i class="fas fa-paperclip"></i> View Attachment</div>` : ''}
+        </div>
+        <div class="time">${formatTime(msg.createdAt)} ${isAdmin ? '✓' : ''}</div>
+        <button class="delete-msg-btn" onclick="deleteMessage('${msg.id}')" title="Delete this message">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    `;
+  }).join('');
+  
+  setTimeout(() => {
+    container.scrollTop = container.scrollHeight;
+  }, 100);
+}
+
+// View attachment
+window.viewAttachment = function(messageId) {
+  const messages = allMessages[currentUserId] || [];
+  const msg = messages.find(m => m.id === messageId);
+  
+  if (!msg || !msg.hasAttachment) {
+    showToast('No attachment found', true);
+    return;
+  }
+  
+  const modal = document.getElementById('attachmentModal');
+  const img = document.getElementById('attachmentImage');
+  const info = document.getElementById('attachmentInfo');
+  
+  if (msg.attachmentUrl) {
+    img.src = msg.attachmentUrl;
+    info.textContent = `Attachment from ${msg.userName || 'User'} - ${formatTime(msg.createdAt)}`;
+  } else {
+    img.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 24 24" fill="none" stroke="%2364748B" stroke-width="2"%3E%3Crect x="2" y="2" width="20" height="20" rx="2.18"/%3E%3Cline x1="8" y1="2" x2="8" y2="22"/%3E%3Cline x1="16" y1="2" x2="16" y2="22"/%3E%3Cline x1="2" y1="8" x2="22" y2="8"/%3E%3Cline x1="2" y1="16" x2="22" y2="16"/%3E%3C/svg%3E';
+    info.textContent = '📎 Attachment available but URL not stored. Check Firebase Storage.';
+  }
+  
+  modal.classList.add('show');
+};
+
+// Close attachment modal
+window.closeAttachment = function() {
+  document.getElementById('attachmentModal').classList.remove('show');
+};
+
+// Delete a single message
+window.deleteMessage = function(messageId) {
+  deleteTarget = { type: 'message', id: messageId };
+  document.getElementById('deleteModalTitle').textContent = 'Delete Message?';
+  document.getElementById('deleteModalDesc').textContent = 'This action cannot be undone. Are you sure you want to delete this message?';
+  document.getElementById('deleteModal').classList.add('show');
+};
+
+// Delete all messages from current user
+window.deleteAllUserMessages = function() {
+  if (!currentUserId) {
+    showToast('No user selected', true);
+    return;
+  }
+  
+  const user = allUsers.find(u => u.uid === currentUserId);
+  if (!user) return;
+  
+  deleteTarget = { type: 'chat', uid: currentUserId, userName: user.userName };
+  document.getElementById('deleteModalTitle').textContent = `Delete All Messages from ${user.userName}?`;
+  document.getElementById('deleteModalDesc').textContent = 'This will delete ALL messages from this user. This action cannot be undone.';
+  document.getElementById('deleteModal').classList.add('show');
+};
+
+// Close delete modal
+window.closeDeleteModal = function() {
+  document.getElementById('deleteModal').classList.remove('show');
+  deleteTarget = null;
+};
+
+// Confirm delete
+document.getElementById('confirmDeleteBtn').addEventListener('click', async function() {
+  if (!deleteTarget) return;
+  
+  try {
+    if (deleteTarget.type === 'message') {
+      await deleteDoc(doc(db, 'messages', deleteTarget.id));
+      showToast('✅ Message deleted successfully');
+    } else if (deleteTarget.type === 'chat') {
+      const messages = allMessages[deleteTarget.uid] || [];
+      for (const msg of messages) {
+        await deleteDoc(doc(db, 'messages', msg.id));
+      }
+      showToast(`✅ All messages from ${deleteTarget.userName} deleted`);
+      
+      if (deleteTarget.uid === currentUserId) {
+        currentUserId = null;
+        currentUserData = null;
+        document.getElementById('chatHeader').style.display = 'none';
+        document.getElementById('chatMessagesArea').style.display = 'none';
+        document.getElementById('chatInputArea').style.display = 'none';
+        document.getElementById('noChatSelected').style.display = 'flex';
+      }
+    }
+    
+    await loadUsers();
+    await loadAllMembers();
+    
+  } catch (error) {
+    console.error('Delete failed:', error);
+    showToast('Failed to delete', true);
+  } finally {
+    closeDeleteModal();
+  }
+});
+
+// Mark user messages as read
+async function markUserMessagesRead(uid) {
+  try {
+    const messages = allMessages[uid] || [];
+    const unreadMessages = messages.filter(m => m.status === 'sent');
+    
+    for (const msg of unreadMessages) {
+      await updateDoc(doc(db, 'messages', msg.id), {
+        status: 'read'
+      });
+    }
+    
+    const user = allUsers.find(u => u.uid === uid);
+    if (user) {
+      user.unread = 0;
+      renderCurrentView();
+      updateStats();
+    }
+  } catch (error) {
+    console.error('Failed to mark messages as read:', error);
+  }
+}
+
+// Mark all as read
+window.markAllRead = function() {
+  if (currentUserId) {
+    markUserMessagesRead(currentUserId);
+    showToast('✅ All messages marked as read');
+  }
+};
+
+// Refresh chat
+window.refreshChat = function() {
+  loadUsers();
+  loadAllMembers();
+  showToast('🔄 Refreshed');
+};
+
+// Update stats
+function updateStats() {
+  const totalUsers = allUsers.length;
+  const totalUnread = allUsers.reduce((sum, user) => sum + user.unread, 0);
+  const totalMessages = Object.values(allMessages).reduce((sum, msgs) => sum + msgs.length, 0);
+  
+  document.getElementById('totalUsers').textContent = membersCache.length || totalUsers;
+  document.getElementById('unreadCount').textContent = totalUnread;
+  document.getElementById('totalMessages').textContent = totalMessages;
+}
+
+// Pagination
+function updatePagination() {
+  document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+  document.getElementById('prevBtn').disabled = currentPage <= 1;
+  document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+}
+
+window.prevPage = function() {
+  if (currentPage > 1) {
+    currentPage--;
+    renderCurrentView();
+  }
+};
+
+window.nextPage = function() {
+  if (currentPage < totalPages) {
+    currentPage++;
+    renderCurrentView();
+  }
+};
+
+// Send reply
+async function sendReply() {
+  const input = document.getElementById('adminReplyInput');
+  const btn = document.getElementById('sendReplyBtn');
+  const content = input.value.trim();
+  
+  if (!content) {
+    showToast('Please enter a reply', true);
+    return;
+  }
+  
+  if (!currentUserId || !currentUserData) {
+    showToast('No user selected', true);
+    return;
+  }
+  
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  
+  try {
+    const replyData = {
+      uid: currentUserId,
+      userName: 'Admin',
+      userPhone: '-',
+      userTelegram: 'Admin',
+      subject: 'Admin Reply',
+      content: content,
+      hasAttachment: false,
+      status: 'replied',
+      replyContent: content,
+      createdAt: serverTimestamp()
+    };
+    
+    const replyRef = await addDoc(collection(db, 'messages'), replyData);
+    
+    if (!allMessages[currentUserId]) {
+      allMessages[currentUserId] = [];
+    }
+    allMessages[currentUserId].push({
+      id: replyRef.id,
+      ...replyData,
+      createdAt: new Date()
+    });
+    
+    if (currentUserData.userTelegram && currentUserData.userTelegram !== '-') {
+      const telegramMsg = `📨 <b>JUMJ Admin Reply</b>\n\n${content}\n\n🕐 ${new Date().toLocaleString()}\n\n💬 Reply to this message by sending a new message in the app.`;
+      
+      const result = await sendTelegramMessage(currentUserData.userTelegram, telegramMsg);
+      
+      if (result.success) {
+        showToast(`✅ Reply sent to ${currentUserData.userName}'s Telegram`);
+      } else {
+        showToast(`⚠️ Reply saved but Telegram send failed: ${result.error}`, true);
+      }
+    } else {
+      showToast('💾 Reply saved (no Telegram handle)');
+    }
+    
+    input.value = '';
+    renderMessages(currentUserId);
+    
+    const user = allUsers.find(u => u.uid === currentUserId);
+    if (user) {
+      user.lastMessage = content;
+      user.lastMessageTime = new Date();
+    }
+    renderCurrentView();
+    updateStats();
+    
+  } catch (error) {
+    console.error('Failed to send reply:', error);
+    showToast('Failed to send reply', true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+  }
+}
+
+// Setup real-time listeners
+function setupListeners() {
+  const messagesQuery = query(
+    collection(db, 'messages'),
+    orderBy('createdAt', 'desc')
+  );
+  
+  onSnapshot(messagesQuery, () => {
+    console.log('📨 New messages detected');
+    loadUsers();
+  }, (error) => {
+    console.error('Listener error:', error);
+  });
+}
+
+// Handle Enter key
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('adminReplyInput');
+  const sendBtn = document.getElementById('sendReplyBtn');
+  
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendReply();
+    }
+  });
+  
+  sendBtn.addEventListener('click', sendReply);
+  
+  // Close modals on escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAttachment();
+      closeDeleteModal();
+    }
+  });
+  
+  // Close modals on overlay click
+  document.getElementById('attachmentModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeAttachment();
+  });
+  
+  document.getElementById('deleteModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeDeleteModal();
+  });
+  
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      showToast('Please login as admin', true);
+      return;
+    }
+    console.log('👤 Admin logged in:', user.uid);
+    loadAllMembers();
+    loadUsers();
+    setupListeners();
+  });
+});
+
+// Make functions available globally
+window.sendReply = sendReply;
+window.selectUser = selectUser;
+window.markAllRead = markAllRead;
+window.refreshChat = refreshChat;
+window.deleteMessage = deleteMessage;
+window.deleteAllUserMessages = deleteAllUserMessages;
+window.viewAttachment = viewAttachment;
+window.closeAttachment = closeAttachment;
+window.closeDeleteModal = closeDeleteModal;
+window.switchTab = switchTab;
+window.handleSearch = handleSearch;
+window.startChat = startChat;
+window.prevPage = prevPage;
+window.nextPage = nextPage;
+
+console.log('🚀 JUMJ Admin Chat Dashboard loaded');
+</script>
+</body>
+</html>

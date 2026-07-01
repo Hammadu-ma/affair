@@ -9,286 +9,6 @@
 <!-- Main CSS -->
 <link rel="stylesheet" href="css/styles.css" />
 <style>
-/* Additional styles for confirmation modal and extra features */
-.confirmation-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 300;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  animation: fadeSlideUp 0.3s ease;
-}
-
-.confirmation-modal {
-  background: white;
-  border-radius: 24px;
-  padding: 32px 24px;
-  max-width: 420px;
-  width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-  animation: scaleIn 0.3s ease;
-}
-
-.confirmation-modal .warning-icon {
-  width: 64px;
-  height: 64px;
-  background: #FEF3C7;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 16px;
-  font-size: 32px;
-  color: #F59E0B;
-}
-
-.confirmation-modal .success-icon {
-  width: 64px;
-  height: 64px;
-  background: #D1FAE5;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 16px;
-  font-size: 32px;
-  color: #10B981;
-}
-
-.confirmation-modal .summary-box {
-  margin: 20px 0;
-  padding: 16px;
-  background: #F8FAFE;
-  border-radius: 16px;
-}
-
-.confirmation-modal .summary-box .row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  font-size: 0.95rem;
-}
-
-.confirmation-modal .summary-box .row:last-child {
-  margin-bottom: 0;
-  padding-top: 10px;
-  border-top: 1px solid #E2E8F0;
-}
-
-.confirmation-modal .summary-box .label {
-  color: var(--text-muted);
-}
-
-.confirmation-modal .summary-box .value {
-  font-weight: 600;
-  color: var(--text-dark);
-}
-
-.confirmation-modal .summary-box .value.primary {
-  color: var(--primary);
-}
-
-.confirmation-modal .summary-box .value.warning {
-  color: var(--warning);
-}
-
-.confirmation-modal .info-box {
-  padding: 12px 16px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  font-size: 0.9rem;
-}
-
-.confirmation-modal .info-box.warning {
-  background: #FFF7ED;
-  border-left: 4px solid #F59E0B;
-  color: #78350F;
-}
-
-.confirmation-modal .info-box.success {
-  background: #D1FAE5;
-  border-left: 4px solid #10B981;
-  color: #065F46;
-}
-
-.confirmation-modal .info-box i {
-  margin-right: 8px;
-}
-
-.confirmation-modal .btn-group {
-  display: flex;
-  gap: 12px;
-}
-
-.confirmation-modal .btn-group .btn-cancel {
-  flex: 1;
-  padding: 12px;
-  border: 1.5px solid #E2E8F0;
-  background: white;
-  border-radius: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-  font-family: var(--font-family);
-}
-
-.confirmation-modal .btn-group .btn-cancel:hover {
-  background: #F8FAFE;
-}
-
-.confirmation-modal .btn-group .btn-confirm {
-  flex: 1;
-  padding: 12px;
-  border: none;
-  background: var(--grad-primary);
-  color: white;
-  border-radius: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-  box-shadow: var(--shadow-glow);
-  font-family: var(--font-family);
-}
-
-.confirmation-modal .btn-group .btn-confirm:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(45, 62, 255, 0.3);
-}
-
-.confirmation-modal .btn-select-all {
-  width: 100%;
-  margin-top: 10px;
-  padding: 10px;
-  border: none;
-  background: #F1F5F9;
-  color: var(--text-soft);
-  border-radius: 12px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: 0.2s;
-  font-family: var(--font-family);
-}
-
-.confirmation-modal .btn-select-all:hover {
-  background: #E2E8F0;
-}
-
-/* Month selector improvements */
-.month-info-extra {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  display: block;
-  margin-top: 4px;
-}
-
-.month-pill.available {
-  border-color: var(--primary-light);
-}
-
-.month-pill.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
-  box-shadow: var(--shadow-glow);
-}
-
-.month-pill.selected-less {
-  background: #FEF3C7;
-  border-color: #F59E0B;
-}
-
-/* Payment amount indicator */
-.amount-indicator {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.amount-indicator .badge {
-  background: var(--primary-light);
-  color: var(--primary);
-  padding: 2px 10px;
-  border-radius: var(--radius-full);
-  font-weight: 600;
-  font-size: 0.7rem;
-}
-
-/* Responsive */
-@media (max-width: 480px) {
-  .confirmation-modal {
-    padding: 24px 16px;
-  }
-  
-  .confirmation-modal .btn-group {
-    flex-direction: column;
-  }
-  
-  .confirmation-modal .btn-group .btn-cancel,
-  .confirmation-modal .btn-group .btn-confirm {
-    width: 100%;
-  }
-  /* Simple Status Styles */
-.status-display {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 1rem;
-  padding: 4px 0;
-}
-
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.status-dot.paid {
-  background: #10B981;
-}
-
-.status-dot.pending {
-  background: #F59E0B;
-  animation: pulse-dot 1.5s infinite;
-}
-
-.status-dot.unpaid {
-  background: #EF4444;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.8); }
-}
-
-.status-text {
-  font-weight: 700;
-}
-
-.status-text.paid {
-  color: #10B981;
-}
-
-.status-text.pending {
-  color: #F59E0B;
-}
-
-.status-text.unpaid {
-  color: #EF4444;
-}
-}
 </style>
 </head>
 <body>
@@ -397,51 +117,69 @@
     </div>
   </div>
 
-  <!-- MESSAGES SCREEN -->
-  <div id="messagesScreen" class="screen">
-    <div class="glass-card header-modern">
-      <div class="top-bar">
-        <div>
-          <small>Reach JUMJ Amirs</small>
-          <h2>Messages</h2>
-        </div>
-        <div class="profile-avatar">💬</div>
-      </div>
-    </div>
-
-    <div class="glass-card" style="padding:22px; margin-top:20px;">
-      <h3 style="margin-bottom: 12px;"><i class="fas fa-edit"></i> New message</h3>
-      <form id="messageForm">
-        <div class="form-group">
-          <i class="fas fa-tag form-icon"></i>
-          <input type="text" class="input" id="messageSubject" placeholder="Subject"/>
-        </div>
-        <div class="form-group">
-          <textarea class="textarea" id="messageContent" placeholder="Write your message here..."></textarea>
-        </div>
-        <div class="upload-zone" id="msgUploadZone" style="padding:12px;">
-          <input type="file" accept="image/*" hidden id="msgFile"/>
-          <i class="fas fa-image"></i> Attach screenshot (optional)
-        </div>
-        <div class="preview-img" id="msgPreviewBlock">
-          <img id="msgPreviewImg"/>
-        </div>
-        <button class="btn-submit" id="sendMsgBtn" style="margin-top:12px;">
-          <i class="fab fa-telegram"></i> Send to Admin
-        </button>
-      </form>
-    </div>
-
-    <div class="glass-card" style="padding:22px; margin-top:16px;">
-      <h3><i class="fas fa-history"></i> Recent messages</h3>
-      <div id="messageHistoryList" class="history-list">
-        <div class="empty-state">
+<!-- MESSAGES SCREEN -->
+<div id="messagesScreen" class="screen">
+  <div class="glass-card header-modern" style="padding: 16px 20px; margin-bottom: 0; border-radius: 0 0 2rem 2rem;">
+    <div class="top-bar">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 44px; height: 44px; background: var(--grad-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px;">
           <i class="fas fa-comment-dots"></i>
-          <p>No messages yet</p>
         </div>
+        <div>
+          <h2 style="font-size: 1.1rem; font-weight: 700;">Messages</h2>
+          <p style="font-size: 0.7rem; color: var(--text-muted);">Chat with JUMJ Admin</p>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="background: #D1FAE5; padding: 4px 10px; border-radius: 20px; font-size: 0.6rem; color: #047857; font-weight: 600;">
+          <i class="fas fa-circle" style="font-size: 6px; color: #10B981; margin-right: 4px;"></i>
+          Online
+        </span>
       </div>
     </div>
   </div>
+
+  <!-- Chat Container -->
+  <div class="chat-container">
+    <!-- Chat Messages -->
+    <div class="chat-messages" id="messageHistoryList">
+      <!-- Messages will be rendered here -->
+      <div class="chat-empty-state">
+        <div class="chat-empty-icon">
+          <i class="fas fa-comment"></i>
+        </div>
+        <h3>No messages yet</h3>
+        <p>Start a conversation with the admin</p>
+      </div>
+    </div>
+
+    <!-- Chat Input -->
+    <div class="chat-input-container">
+      <form id="messageForm" class="chat-form">
+        <div class="chat-input-wrapper">
+          <button type="button" class="chat-attach-btn" id="msgAttachBtn" title="Attach file">
+            <i class="fas fa-paperclip"></i>
+          </button>
+          <input type="file" accept="image/*" hidden id="msgFile"/>
+          <input type="text" class="chat-input" id="messageContent" placeholder="Type a message..." autocomplete="off"/>
+          <button type="submit" class="chat-send-btn" id="sendMsgBtn">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+        <div class="chat-preview" id="msgPreviewBlock" style="display: none;">
+          <div class="chat-preview-content">
+            <i class="fas fa-image"></i>
+            <span id="msgPreviewName">image.jpg</span>
+            <button type="button" class="chat-preview-remove" id="msgPreviewRemove">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <img id="msgPreviewImg" class="chat-preview-img"/>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 
   <!-- PROFILE SCREEN -->
 <div id="profileScreen" class="screen">
