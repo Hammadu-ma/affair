@@ -19,7 +19,7 @@ let unsubPayments = null;
 
 // Navigation setup
 function setupNavigation() {
-  const navBtns = document.querySelectorAll('.nav-btn:not(.admin-only):not(.user-only)');
+  const navBtns = document.querySelectorAll('.nav-btn');
   
   navBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -33,7 +33,7 @@ function setupNavigation() {
       if (screenEl) screenEl.classList.add('active');
       
       // Update nav buttons
-      document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+      navBtns.forEach(n => n.classList.remove('active'));
       btn.classList.add('active');
       
       // Refresh data when switching screens
@@ -46,24 +46,6 @@ function setupNavigation() {
       }
     });
   });
-}
-
-// Update navigation based on user role
-function updateNavigation(role) {
-  const messagesNav = document.getElementById('messagesNav');
-  const adminNav = document.getElementById('adminNav');
-  
-  if (role === 'admin') {
-    // Show Admin button, hide Messages button
-    if (messagesNav) messagesNav.style.display = 'none';
-    if (adminNav) adminNav.style.display = 'flex';
-    console.log('👑 Admin navigation enabled');
-  } else {
-    // Show Messages button, hide Admin button
-    if (messagesNav) messagesNav.style.display = 'flex';
-    if (adminNav) adminNav.style.display = 'none';
-    console.log('👤 User navigation enabled');
-  }
 }
 
 // Load member data and setup real-time listeners
@@ -81,10 +63,6 @@ async function loadMember(uid) {
       userData.uid = uid;
       
       console.log('✅ Member data loaded:', userData);
-      console.log('👤 User role:', userData.role || 'member');
-      
-      // Update navigation based on role
-      updateNavigation(userData.role || 'member');
       
       // Initialize components with proper data
       dashboard = new Dashboard(uid, userData);
@@ -121,15 +99,13 @@ async function loadMember(uid) {
         telegram: '-',
         department: '',
         batchYear: '',
-        role: 'member',
         createdAt: new Date(),
         uid: uid
       };
       
+      // Optionally create the document here
+      // await setDoc(ref, defaultData);
       userData = defaultData;
-      
-      // Update navigation (default to member)
-      updateNavigation('member');
       
       // Still initialize components with default data
       dashboard = new Dashboard(uid, userData);
@@ -178,10 +154,12 @@ onAuthStateChanged(auth, async (user) => {
   if (!user) {
     console.log('🔄 Redirecting to login page...');
     try {
+      // Check if register.html exists
       const response = await fetch('/register.html');
       if (response.ok) {
         window.location.href = 'register.html';
       } else {
+        // Fallback - try to reload with login parameter
         window.location.href = '?login=required';
       }
     } catch (error) {
@@ -208,6 +186,7 @@ if ('serviceWorker' in navigator) {
       
       let refreshing = false;
       
+      // Check for waiting service worker
       if (registration.waiting) {
         showUpdateNotification(registration.waiting);
       }
@@ -232,6 +211,7 @@ if ('serviceWorker' in navigator) {
       });
       
       function showUpdateNotification(worker) {
+        // Check if notification already exists
         if (document.querySelector('.update-notification')) return;
         
         const updateBar = document.createElement('div');
@@ -269,6 +249,7 @@ if ('serviceWorker' in navigator) {
         
         document.body.appendChild(updateBar);
         
+        // Auto-remove after 10 seconds
         setTimeout(() => {
           if (updateBar.parentNode) {
             updateBar.style.opacity = '0';
@@ -279,6 +260,7 @@ if ('serviceWorker' in navigator) {
         }, 10000);
       }
       
+      // Add animation style if not exists
       if (!document.querySelector('#sw-animation-style')) {
         const style = document.createElement('style');
         style.id = 'sw-animation-style';
