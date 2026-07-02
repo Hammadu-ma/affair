@@ -275,15 +275,6 @@
   color: #EF4444;
 }
 
-/* Admin Only - Hide Messages tab on admin view */
-.nav-btn.admin-only {
-  display: none;
-}
-
-.nav-btn.user-only {
-  display: flex;
-}
-
 /* Responsive */
 @media (max-width: 480px) {
   .confirmation-modal {
@@ -298,14 +289,6 @@
   .confirmation-modal .btn-group .btn-confirm {
     width: 100%;
   }
-}
-
-/* Navigation container for dynamic buttons */
-.nav-container {
-  display: flex;
-  justify-content: space-around;
-  width: 100%;
-  padding: 0 4px;
 }
 </style>
 </head>
@@ -412,7 +395,7 @@
     </div>
   </div>
 
-  <!-- MESSAGES SCREEN (User) -->
+  <!-- MESSAGES SCREEN -->
   <div id="messagesScreen" class="screen">
     <div class="glass-card header-modern" style="padding: 16px 20px; margin-bottom: 0; border-radius: 0 0 2rem 2rem;">
       <div class="top-bar">
@@ -436,7 +419,9 @@
 
     <!-- Chat Container -->
     <div class="chat-container">
+      <!-- Chat Messages -->
       <div class="chat-messages" id="messageHistoryList">
+        <!-- Messages will be rendered here -->
         <div class="chat-empty-state">
           <div class="chat-empty-icon">
             <i class="fas fa-comment"></i>
@@ -446,6 +431,7 @@
         </div>
       </div>
 
+      <!-- Chat Input -->
       <div class="chat-input-container">
         <form id="messageForm" class="chat-form">
           <div class="chat-input-wrapper">
@@ -490,6 +476,7 @@
     </div>
     
     <div class="glass-card" style="padding:22px;">
+      <!-- Edit Mode Toggle -->
       <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
         <button id="editToggleBtn" class="edit-toggle-btn">
           <i class="fas fa-pen"></i> Edit Profile
@@ -497,37 +484,45 @@
       </div>
 
       <form id="profileForm">
+        <!-- Display Mode -->
         <div id="profileDisplayMode">
           <div class="profile-display-field">
             <span class="display-label">Full Name</span>
             <span class="display-value" id="displayFullName">-</span>
           </div>
+
           <div class="profile-display-field">
             <span class="display-label">Email</span>
             <span class="display-value" id="displayEmail">-</span>
           </div>
+
           <div class="profile-display-field">
             <span class="display-label">Phone</span>
             <span class="display-value" id="displayPhone">-</span>
           </div>
+
           <div class="profile-display-field">
             <span class="display-label">Telegram</span>
             <span class="display-value" id="displayTelegram">-</span>
           </div>
+
           <div class="profile-display-field">
             <span class="display-label">Department</span>
             <span class="display-value" id="displayDept">-</span>
           </div>
+
           <div class="profile-display-field">
             <span class="display-label">Batch</span>
             <span class="display-value" id="displayBatch">-</span>
           </div>
+
           <div class="profile-display-field">
             <span class="display-label">Member Since</span>
             <span class="display-value" id="displaySince">-</span>
           </div>
         </div>
 
+        <!-- Edit Mode (Hidden by default) -->
         <div id="profileEditMode" style="display: none;">
           <div class="profile-field">
             <label for="profileFullName">Full Name</label>
@@ -536,6 +531,7 @@
               <input type="text" id="profileFullName" class="profile-input" placeholder="Full name" />
             </div>
           </div>
+
           <div class="profile-field">
             <label for="profileEmail">Email</label>
             <div class="profile-input-group">
@@ -544,6 +540,7 @@
             </div>
             <span class="field-hint">Email cannot be changed</span>
           </div>
+
           <div class="profile-field">
             <label for="profilePhone">Phone Number</label>
             <div class="profile-input-group">
@@ -551,6 +548,7 @@
               <input type="tel" id="profilePhone" class="profile-input" placeholder="Phone number" />
             </div>
           </div>
+
           <div class="profile-field">
             <label for="profileTelegram">Telegram Chat ID</label>
             <div class="profile-input-group">
@@ -559,6 +557,7 @@
             </div>
             <span class="field-hint">Your numeric Telegram Chat ID (e.g., 6348887298)</span>
           </div>
+
           <div class="profile-field">
             <label for="profileDept">Department</label>
             <div class="profile-input-group">
@@ -566,6 +565,7 @@
               <input type="text" id="profileDept" class="profile-input" placeholder="Department" />
             </div>
           </div>
+
           <div class="profile-field">
             <label for="profileBatch">Batch Year</label>
             <div class="profile-input-group">
@@ -573,6 +573,7 @@
               <input type="text" id="profileBatch" class="profile-input" placeholder="e.g., 2023" />
             </div>
           </div>
+
           <div class="profile-field">
             <label>Member Since</label>
             <div class="profile-input-group" style="background: #F8FAFE;">
@@ -581,6 +582,7 @@
             </div>
             <span class="field-hint">Read only</span>
           </div>
+
           <div style="display: flex; gap: 12px; margin-top: 20px;">
             <button type="submit" class="btn-submit" id="saveProfileBtn" style="flex: 2;">
               <i class="fas fa-save"></i> Save Changes
@@ -602,30 +604,27 @@
 </div>
 
 <!-- Bottom Navigation -->
-<div class="bottom-nav" id="bottomNav">
-  <div class="nav-container" id="navContainer">
-    <div class="nav-btn active" data-screen="home">
-      <i class="fas fa-home"></i>
-      <span>Home</span>
-    </div>
-    <div class="nav-btn" data-screen="history">
-      <i class="fas fa-chart-simple"></i>
-      <span>History</span>
-    </div>
-    <!-- Messages Button (User Only) -->
-    <div class="nav-btn user-only" data-screen="messages" id="messagesNav">
-      <i class="fas fa-comment"></i>
-      <span>Messages</span>
-    </div>
-    <!-- Admin Button (Admin Only) -->
-    <div class="nav-btn admin-only" data-screen="admin" id="adminNav" onclick="window.location.href='adminchats.html'">
-      <i class="fas fa-user-shield"></i>
-      <span>Admin</span>
-    </div>
-    <div class="nav-btn" data-screen="profile">
-      <i class="fas fa-user"></i>
-      <span>Profile</span>
-    </div>
+<div class="bottom-nav">
+  <div class="nav-btn active" data-screen="home">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </div>
+  <div class="nav-btn" data-screen="history">
+    <i class="fas fa-chart-simple"></i>
+    <span>History</span>
+  </div>
+  <div class="nav-btn" data-screen="messages">
+    <i class="fas fa-comment"></i>
+    <span>Messages</span>
+  </div>
+  <div class="nav-btn" data-screen="profile">
+    <i class="fas fa-user"></i>
+    <span>Profile</span>
+  </div>
+  <!-- Admin Chat Button -->
+  <div class="nav-btn" onclick="window.location.href='admin-chats.html'">
+    <i class="fas fa-user-shield"></i>
+    <span>Admin</span>
   </div>
 </div>
 
@@ -667,29 +666,6 @@
 <script type="module" src="js/app.js"></script>
 
 <script>
-// Admin check - Hide/Show navigation buttons based on admin status
-document.addEventListener('DOMContentLoaded', function() {
-  // Check if user is admin (you can add your own logic here)
-  // For now, we'll check if the user has a specific email or role
-  // You can also check a Firestore document for admin status
-  
-  // Example: Check if email matches admin email
-  // const userEmail = "admin@jumj.com"; // Set this from your auth state
-  
-  // For demo purposes, we'll show both buttons and let the user click
-  // In production, you should check the user's role from Firestore
-  
-  // If you want to check admin status from Firestore:
-  // 1. In your members collection, add a field "role": "admin"
-  // 2. Then check: if (userData?.role === 'admin') { show admin button }
-});
-
-// Close success modal function
-window.closeSuccess = function() {
-  const modal = document.getElementById('successScreen');
-  if (modal) modal.style.display = 'none';
-};
-
 // Register Service Worker
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
