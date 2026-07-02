@@ -9,6 +9,304 @@
 <!-- Main CSS -->
 <link rel="stylesheet" href="css/styles.css" />
 <style>
+/* Additional styles for confirmation modal and extra features */
+.confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeSlideUp 0.3s ease;
+}
+
+.confirmation-modal {
+  background: white;
+  border-radius: 24px;
+  padding: 32px 24px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+  animation: scaleIn 0.3s ease;
+}
+
+.confirmation-modal .warning-icon {
+  width: 64px;
+  height: 64px;
+  background: #FEF3C7;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 32px;
+  color: #F59E0B;
+}
+
+.confirmation-modal .success-icon {
+  width: 64px;
+  height: 64px;
+  background: #D1FAE5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 32px;
+  color: #10B981;
+}
+
+.confirmation-modal .summary-box {
+  margin: 20px 0;
+  padding: 16px;
+  background: #F8FAFE;
+  border-radius: 16px;
+}
+
+.confirmation-modal .summary-box .row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
+}
+
+.confirmation-modal .summary-box .row:last-child {
+  margin-bottom: 0;
+  padding-top: 10px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.confirmation-modal .summary-box .label {
+  color: var(--text-muted);
+}
+
+.confirmation-modal .summary-box .value {
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.confirmation-modal .summary-box .value.primary {
+  color: var(--primary);
+}
+
+.confirmation-modal .summary-box .value.warning {
+  color: var(--warning);
+}
+
+.confirmation-modal .info-box {
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+.confirmation-modal .info-box.warning {
+  background: #FFF7ED;
+  border-left: 4px solid #F59E0B;
+  color: #78350F;
+}
+
+.confirmation-modal .info-box.success {
+  background: #D1FAE5;
+  border-left: 4px solid #10B981;
+  color: #065F46;
+}
+
+.confirmation-modal .info-box i {
+  margin-right: 8px;
+}
+
+.confirmation-modal .btn-group {
+  display: flex;
+  gap: 12px;
+}
+
+.confirmation-modal .btn-group .btn-cancel {
+  flex: 1;
+  padding: 12px;
+  border: 1.5px solid #E2E8F0;
+  background: white;
+  border-radius: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  font-family: var(--font-family);
+}
+
+.confirmation-modal .btn-group .btn-cancel:hover {
+  background: #F8FAFE;
+}
+
+.confirmation-modal .btn-group .btn-confirm {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: var(--grad-primary);
+  color: white;
+  border-radius: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  box-shadow: var(--shadow-glow);
+  font-family: var(--font-family);
+}
+
+.confirmation-modal .btn-group .btn-confirm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(45, 62, 255, 0.3);
+}
+
+.confirmation-modal .btn-select-all {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border: none;
+  background: #F1F5F9;
+  color: var(--text-soft);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.2s;
+  font-family: var(--font-family);
+}
+
+.confirmation-modal .btn-select-all:hover {
+  background: #E2E8F0;
+}
+
+/* Month selector improvements */
+.month-info-extra {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 4px;
+}
+
+.month-pill.available {
+  border-color: var(--primary-light);
+}
+
+.month-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  box-shadow: var(--shadow-glow);
+}
+
+.month-pill.selected-less {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+}
+
+/* Payment amount indicator */
+.amount-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.amount-indicator .badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.7rem;
+}
+
+/* Status Badge Styles */
+.status-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 4px 0;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-dot.paid {
+  background: #10B981;
+}
+
+.status-dot.pending {
+  background: #F59E0B;
+  animation: pulse-dot 1.5s infinite;
+}
+
+.status-dot.unpaid {
+  background: #EF4444;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.status-text {
+  font-weight: 700;
+}
+
+.status-text.paid {
+  color: #10B981;
+}
+
+.status-text.pending {
+  color: #F59E0B;
+}
+
+.status-text.unpaid {
+  color: #EF4444;
+}
+
+/* Admin Only - Hide Messages tab on admin view */
+.nav-btn.admin-only {
+  display: none;
+}
+
+.nav-btn.user-only {
+  display: flex;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .confirmation-modal {
+    padding: 24px 16px;
+  }
+  
+  .confirmation-modal .btn-group {
+    flex-direction: column;
+  }
+  
+  .confirmation-modal .btn-group .btn-cancel,
+  .confirmation-modal .btn-group .btn-confirm {
+    width: 100%;
+  }
+}
+
+/* Navigation container for dynamic buttons */
+.nav-container {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  padding: 0 4px;
+}
 </style>
 </head>
 <body>
@@ -25,7 +323,7 @@
       </div>
       <div class="greeting">
         <h1 id="welcomeText">Welcome Back</h1>
-        <p>To Al-Ihsan monthly contributions</p>
+        <p>Track & manage social contributions</p>
       </div>
     </div>
 
@@ -40,13 +338,10 @@
           </div>
         </div>
         <div class="stats-mini">
-          <!-- In Contribution Status section -->
-<div class="stat-mini-block">
-  <small>Current status</small>
-  <div class="status-label">
-    <span id="statusText" class="status-text status-unpaid">Unpaid</span>
-  </div>
-</div>
+          <div class="stat-mini-block">
+            <small>Current status</small>
+            <strong id="statusText" class="status-unpaid">Unpaid</strong>
+          </div>
           <div class="stat-mini-block"><small>Total paid</small><strong id="totalContribution">0 ETB</strong></div>
           <div class="stat-mini-block"><small>Covered months</small><strong id="coveredMonths">0 Months</strong></div>
         </div>
@@ -100,14 +395,14 @@
     <div class="glass-card header-modern">
       <div class="top-bar">
         <div>
-          <small></small>
-          <h2> History</h2>
+          <small>Records</small>
+          <h2>Transaction History</h2>
         </div>
         <div class="profile-avatar">📜</div>
       </div>
       <div class="greeting">
-        <h1></h1>
-        <p></p>
+        <h1>Payment Log</h1>
+        <p>All your contributions</p>
       </div>
     </div>
     <div class="glass-card" style="padding:22px; margin-top:20px;">
@@ -117,229 +412,220 @@
     </div>
   </div>
 
-<!-- MESSAGES SCREEN -->
-<div id="messagesScreen" class="screen">
-  <div class="glass-card header-modern" style="padding: 16px 20px; margin-bottom: 0; border-radius: 0 0 2rem 2rem;">
-    <div class="top-bar">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 44px; height: 44px; background: var(--grad-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px;">
-          <i class="fas fa-comment-dots"></i>
+  <!-- MESSAGES SCREEN (User) -->
+  <div id="messagesScreen" class="screen">
+    <div class="glass-card header-modern" style="padding: 16px 20px; margin-bottom: 0; border-radius: 0 0 2rem 2rem;">
+      <div class="top-bar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 44px; height: 44px; background: var(--grad-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px;">
+            <i class="fas fa-comment-dots"></i>
+          </div>
+          <div>
+            <h2 style="font-size: 1.1rem; font-weight: 700;">Messages</h2>
+            <p style="font-size: 0.7rem; color: var(--text-muted);">Chat with JUMJ Admin</p>
+          </div>
         </div>
-        <div>
-          <h2 style="font-size: 1.1rem; font-weight: 700;">Messages</h2>
-          <p style="font-size: 0.7rem; color: var(--text-muted);">Chat with JUMJ Admin</p>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="background: #D1FAE5; padding: 4px 10px; border-radius: 20px; font-size: 0.6rem; color: #047857; font-weight: 600;">
+            <i class="fas fa-circle" style="font-size: 6px; color: #10B981; margin-right: 4px;"></i>
+            Online
+          </span>
         </div>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="background: #D1FAE5; padding: 4px 10px; border-radius: 20px; font-size: 0.6rem; color: #047857; font-weight: 600;">
-          <i class="fas fa-circle" style="font-size: 6px; color: #10B981; margin-right: 4px;"></i>
-          Online
-        </span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Chat Container -->
-  <div class="chat-container">
-    <!-- Chat Messages -->
-    <div class="chat-messages" id="messageHistoryList">
-      <!-- Messages will be rendered here -->
-      <div class="chat-empty-state">
-        <div class="chat-empty-icon">
-          <i class="fas fa-comment"></i>
-        </div>
-        <h3>No messages yet</h3>
-        <p>Start a conversation with the admin</p>
       </div>
     </div>
 
-    <!-- Chat Input -->
-    <div class="chat-input-container">
-      <form id="messageForm" class="chat-form">
-        <div class="chat-input-wrapper">
-          <button type="button" class="chat-attach-btn" id="msgAttachBtn" title="Attach file">
-            <i class="fas fa-paperclip"></i>
-          </button>
-          <input type="file" accept="image/*" hidden id="msgFile"/>
-          <input type="text" class="chat-input" id="messageContent" placeholder="Type a message..." autocomplete="off"/>
-          <button type="submit" class="chat-send-btn" id="sendMsgBtn">
-            <i class="fas fa-paper-plane"></i>
-          </button>
+    <!-- Chat Container -->
+    <div class="chat-container">
+      <div class="chat-messages" id="messageHistoryList">
+        <div class="chat-empty-state">
+          <div class="chat-empty-icon">
+            <i class="fas fa-comment"></i>
+          </div>
+          <h3>No messages yet</h3>
+          <p>Start a conversation with the admin</p>
         </div>
-        <div class="chat-preview" id="msgPreviewBlock" style="display: none;">
-          <div class="chat-preview-content">
-            <i class="fas fa-image"></i>
-            <span id="msgPreviewName">image.jpg</span>
-            <button type="button" class="chat-preview-remove" id="msgPreviewRemove">
-              <i class="fas fa-times"></i>
+      </div>
+
+      <div class="chat-input-container">
+        <form id="messageForm" class="chat-form">
+          <div class="chat-input-wrapper">
+            <button type="button" class="chat-attach-btn" id="msgAttachBtn" title="Attach file">
+              <i class="fas fa-paperclip"></i>
+            </button>
+            <input type="file" accept="image/*" hidden id="msgFile"/>
+            <input type="text" class="chat-input" id="messageContent" placeholder="Type a message..." autocomplete="off"/>
+            <button type="submit" class="chat-send-btn" id="sendMsgBtn">
+              <i class="fas fa-paper-plane"></i>
             </button>
           </div>
-          <img id="msgPreviewImg" class="chat-preview-img"/>
-        </div>
-      </form>
+          <div class="chat-preview" id="msgPreviewBlock" style="display: none;">
+            <div class="chat-preview-content">
+              <i class="fas fa-image"></i>
+              <span id="msgPreviewName">image.jpg</span>
+              <button type="button" class="chat-preview-remove" id="msgPreviewRemove">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <img id="msgPreviewImg" class="chat-preview-img"/>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
-</div>
 
   <!-- PROFILE SCREEN -->
-<div id="profileScreen" class="screen">
-  <div class="glass-card header-modern">
-    <div class="top-bar">
-      <div>
-        <small></small>
-        <h2>Profile</h2>
+  <div id="profileScreen" class="screen">
+    <div class="glass-card header-modern">
+      <div class="top-bar">
+        <div>
+          <small>Account</small>
+          <h2>My Profile</h2>
+        </div>
+        <div class="profile-avatar">👤</div>
       </div>
-      <div class="profile-avatar" id="profileAvatar" style="cursor: default;">👤</div>
+      <div class="greeting">
+        <h1>Personal Details</h1>
+        <p>Manage your info</p>
+      </div>
     </div>
-    <div class="greeting">
-      <h1></h1>
-      <p></p>
-    </div>
-  </div>
-  
-  <div class="glass-card" style="padding:22px;">
-    <!-- Edit Mode Toggle -->
-    <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
-      <button id="editToggleBtn" class="edit-toggle-btn">
-        <i class="fas fa-pen"></i> Edit Profile
-      </button>
-    </div>
-
-    <form id="profileForm">
-      <!-- Display Mode -->
-      <div id="profileDisplayMode">
-        <div class="profile-display-field">
-          <span class="display-label">Full Name</span>
-          <span class="display-value" id="displayFullName">-</span>
-        </div>
-
-        <div class="profile-display-field">
-          <span class="display-label">Email</span>
-          <span class="display-value" id="displayEmail">-</span>
-        </div>
-
-        <div class="profile-display-field">
-          <span class="display-label">Phone</span>
-          <span class="display-value" id="displayPhone">-</span>
-        </div>
-
-        <div class="profile-display-field">
-          <span class="display-label">Telegram</span>
-          <span class="display-value" id="displayTelegram">-</span>
-        </div>
-
-        <div class="profile-display-field">
-          <span class="display-label">Department</span>
-          <span class="display-value" id="displayDept">-</span>
-        </div>
-
-        <div class="profile-display-field">
-          <span class="display-label">Batch</span>
-          <span class="display-value" id="displayBatch">-</span>
-        </div>
-
-        <div class="profile-display-field">
-          <span class="display-label">Member Since</span>
-          <span class="display-value" id="displaySince">-</span>
-        </div>
+    
+    <div class="glass-card" style="padding:22px;">
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
+        <button id="editToggleBtn" class="edit-toggle-btn">
+          <i class="fas fa-pen"></i> Edit Profile
+        </button>
       </div>
 
-      <!-- Edit Mode (Hidden by default) -->
-      <div id="profileEditMode" style="display: none;">
-        <div class="profile-field">
-          <label for="profileFullName">Full Name</label>
-          <div class="profile-input-group">
-            <i class="fas fa-user"></i>
-            <input type="text" id="profileFullName" class="profile-input" placeholder="Full name" />
+      <form id="profileForm">
+        <div id="profileDisplayMode">
+          <div class="profile-display-field">
+            <span class="display-label">Full Name</span>
+            <span class="display-value" id="displayFullName">-</span>
+          </div>
+          <div class="profile-display-field">
+            <span class="display-label">Email</span>
+            <span class="display-value" id="displayEmail">-</span>
+          </div>
+          <div class="profile-display-field">
+            <span class="display-label">Phone</span>
+            <span class="display-value" id="displayPhone">-</span>
+          </div>
+          <div class="profile-display-field">
+            <span class="display-label">Telegram</span>
+            <span class="display-value" id="displayTelegram">-</span>
+          </div>
+          <div class="profile-display-field">
+            <span class="display-label">Department</span>
+            <span class="display-value" id="displayDept">-</span>
+          </div>
+          <div class="profile-display-field">
+            <span class="display-label">Batch</span>
+            <span class="display-value" id="displayBatch">-</span>
+          </div>
+          <div class="profile-display-field">
+            <span class="display-label">Member Since</span>
+            <span class="display-value" id="displaySince">-</span>
           </div>
         </div>
 
-        <div class="profile-field">
-          <label for="profileEmail">Email</label>
-          <div class="profile-input-group">
-            <i class="fas fa-envelope"></i>
-            <input type="email" id="profileEmail" class="profile-input" placeholder="Email" disabled />
+        <div id="profileEditMode" style="display: none;">
+          <div class="profile-field">
+            <label for="profileFullName">Full Name</label>
+            <div class="profile-input-group">
+              <i class="fas fa-user"></i>
+              <input type="text" id="profileFullName" class="profile-input" placeholder="Full name" />
+            </div>
           </div>
-          <span class="field-hint">Email cannot be changed</span>
-        </div>
-
-        <div class="profile-field">
-          <label for="profilePhone">Phone Number</label>
-          <div class="profile-input-group">
-            <i class="fas fa-phone"></i>
-            <input type="tel" id="profilePhone" class="profile-input" placeholder="Phone number" />
+          <div class="profile-field">
+            <label for="profileEmail">Email</label>
+            <div class="profile-input-group">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="profileEmail" class="profile-input" placeholder="Email" disabled />
+            </div>
+            <span class="field-hint">Email cannot be changed</span>
+          </div>
+          <div class="profile-field">
+            <label for="profilePhone">Phone Number</label>
+            <div class="profile-input-group">
+              <i class="fas fa-phone"></i>
+              <input type="tel" id="profilePhone" class="profile-input" placeholder="Phone number" />
+            </div>
+          </div>
+          <div class="profile-field">
+            <label for="profileTelegram">Telegram Chat ID</label>
+            <div class="profile-input-group">
+              <i class="fab fa-telegram"></i>
+              <input type="text" id="profileTelegram" class="profile-input" placeholder="Telegram Chat ID" />
+            </div>
+            <span class="field-hint">Your numeric Telegram Chat ID (e.g., 6348887298)</span>
+          </div>
+          <div class="profile-field">
+            <label for="profileDept">Department</label>
+            <div class="profile-input-group">
+              <i class="fas fa-building"></i>
+              <input type="text" id="profileDept" class="profile-input" placeholder="Department" />
+            </div>
+          </div>
+          <div class="profile-field">
+            <label for="profileBatch">Batch Year</label>
+            <div class="profile-input-group">
+              <i class="fas fa-calendar"></i>
+              <input type="text" id="profileBatch" class="profile-input" placeholder="e.g., 2023" />
+            </div>
+          </div>
+          <div class="profile-field">
+            <label>Member Since</label>
+            <div class="profile-input-group" style="background: #F8FAFE;">
+              <i class="fas fa-clock"></i>
+              <input type="text" id="profileSince" class="profile-input" style="background: #F8FAFE;" disabled />
+            </div>
+            <span class="field-hint">Read only</span>
+          </div>
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button type="submit" class="btn-submit" id="saveProfileBtn" style="flex: 2;">
+              <i class="fas fa-save"></i> Save Changes
+            </button>
+            <button type="button" class="btn-submit" id="cancelEditBtn" style="flex: 1; background: #E2E8F0; color: var(--text-dark); box-shadow: none;">
+              <i class="fas fa-times"></i> Cancel
+            </button>
           </div>
         </div>
+      </form>
 
-        <div class="profile-field">
-          <label for="profileTelegram">Telegram Username</label>
-          <div class="profile-input-group">
-            <i class="fab fa-telegram"></i>
-            <input type="text" id="profileTelegram" class="profile-input" placeholder="@username" />
-          </div>
-        </div>
-
-        <div class="profile-field">
-          <label for="profileDept">Department</label>
-          <div class="profile-input-group">
-            <i class="fas fa-building"></i>
-            <input type="text" id="profileDept" class="profile-input" placeholder="Department" />
-          </div>
-        </div>
-
-        <div class="profile-field">
-  <label for="profileBatch">Batch / Class <span style="color: var(--text-muted); font-weight: 400; font-size: 0.7rem;">(e.g., 2023, 3rd Year, Senior)</span></label>
-  <div class="profile-input-group">
-    <i class="fas fa-calendar"></i>
-    <input type="text" id="profileBatch" class="profile-input" placeholder="e.g., 2023, 3rd Year, Senior" />
-  </div>
-</div>
-
-        <div class="profile-field">
-          <label>Member Since</label>
-          <div class="profile-input-group" style="background: #F8FAFE;">
-            <i class="fas fa-clock"></i>
-            <input type="text" id="profileSince" class="profile-input" style="background: #F8FAFE;" disabled />
-          </div>
-          <span class="field-hint">Read only</span>
-        </div>
-
-        <div style="display: flex; gap: 12px; margin-top: 20px;">
-          <button type="submit" class="btn-submit" id="saveProfileBtn" style="flex: 2;">
-            <i class="fas fa-save"></i> Save Changes
-          </button>
-          <button type="button" class="btn-submit" id="cancelEditBtn" style="flex: 1; background: #E2E8F0; color: var(--text-dark); box-shadow: none;">
-            <i class="fas fa-times"></i> Cancel
-          </button>
-        </div>
+      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-soft);">
+        <button class="btn-submit" id="logoutBtn" style="background: linear-gradient(135deg, #EF4444, #DC2626);">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
       </div>
-    </form>
-
-    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-soft);">
-      <button class="btn-submit" id="logoutBtn" style="background: linear-gradient(135deg, #EF4444, #DC2626);">
-        <i class="fas fa-sign-out-alt"></i> Logout
-      </button>
     </div>
   </div>
 </div>
 
 <!-- Bottom Navigation -->
-<div class="bottom-nav">
-  <div class="nav-btn active" data-screen="home">
-    <i class="fas fa-home"></i>
-    <span>Home</span>
-  </div>
-  <div class="nav-btn" data-screen="history">
-    <i class="fas fa-chart-simple"></i>
-    <span>History</span>
-  </div>
-  <div class="nav-btn" data-screen="messages">
-    <i class="fas fa-comment"></i>
-    <span>Messages</span>
-  </div>
-  <div class="nav-btn" data-screen="profile">
-    <i class="fas fa-user"></i>
-    <span>Profile</span>
+<div class="bottom-nav" id="bottomNav">
+  <div class="nav-container" id="navContainer">
+    <div class="nav-btn active" data-screen="home">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </div>
+    <div class="nav-btn" data-screen="history">
+      <i class="fas fa-chart-simple"></i>
+      <span>History</span>
+    </div>
+    <!-- Messages Button (User Only) -->
+    <div class="nav-btn user-only" data-screen="messages" id="messagesNav">
+      <i class="fas fa-comment"></i>
+      <span>Messages</span>
+    </div>
+    <!-- Admin Button (Admin Only) -->
+    <div class="nav-btn admin-only" data-screen="admin" id="adminNav" onclick="window.location.href='adminchats.html'">
+      <i class="fas fa-user-shield"></i>
+      <span>Admin</span>
+    </div>
+    <div class="nav-btn" data-screen="profile">
+      <i class="fas fa-user"></i>
+      <span>Profile</span>
+    </div>
   </div>
 </div>
 
@@ -379,5 +665,126 @@
 
 <!-- Main App -->
 <script type="module" src="js/app.js"></script>
+
+<script>
+// Admin check - Hide/Show navigation buttons based on admin status
+document.addEventListener('DOMContentLoaded', function() {
+  // Check if user is admin (you can add your own logic here)
+  // For now, we'll check if the user has a specific email or role
+  // You can also check a Firestore document for admin status
+  
+  // Example: Check if email matches admin email
+  // const userEmail = "admin@jumj.com"; // Set this from your auth state
+  
+  // For demo purposes, we'll show both buttons and let the user click
+  // In production, you should check the user's role from Firestore
+  
+  // If you want to check admin status from Firestore:
+  // 1. In your members collection, add a field "role": "admin"
+  // 2. Then check: if (userData?.role === 'admin') { show admin button }
+});
+
+// Close success modal function
+window.closeSuccess = function() {
+  const modal = document.getElementById('successScreen');
+  if (modal) modal.style.display = 'none';
+};
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      console.log('✅ SW registered with scope:', registration.scope);
+
+      let refreshing = false;
+      let updateBar = null;
+
+      if (registration.waiting) {
+        showUpdateNotification(registration.waiting);
+      }
+
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        if (!newWorker) return;
+
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            console.log('🔄 New version available');
+            showUpdateNotification(newWorker);
+          }
+        });
+      });
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        console.log('🔄 New SW activated, reloading...');
+        window.location.reload();
+      });
+
+      function showUpdateNotification(worker) {
+        if (updateBar) return;
+
+        updateBar = document.createElement('div');
+        updateBar.style.cssText = `
+          position: fixed;
+          bottom: 80px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: #f97316;
+          color: white;
+          padding: 12px 20px;
+          border-radius: 12px;
+          font-size: 14px;
+          font-weight: 600;
+          z-index: 10000;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+          cursor: pointer;
+          animation: slideUp 0.3s ease;
+        `;
+        updateBar.innerHTML = `
+          <i class="fas fa-sync-alt"></i>
+          <span>New version available! Click to update</span>
+        `;
+        
+        updateBar.addEventListener('click', () => {
+          console.log('📦 Update clicked, sending SKIP_WAITING');
+          worker.postMessage({ type: 'SKIP_WAITING' });
+          updateBar.remove();
+          updateBar = null;
+        });
+
+        document.body.appendChild(updateBar);
+
+        setTimeout(() => {
+          if (updateBar) {
+            updateBar.style.opacity = '0';
+            setTimeout(() => {
+              if (updateBar) updateBar.remove();
+              updateBar = null;
+            }, 300);
+          }
+        }, 10000);
+      }
+
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes slideUp {
+          from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+          to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+      `;
+      document.head.appendChild(style);
+
+    } catch (error) {
+      console.error('❌ SW registration failed:', error);
+    }
+  });
+}
+</script>
 </body>
 </html>
