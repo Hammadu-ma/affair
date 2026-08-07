@@ -16,6 +16,7 @@ let history = null;
 let messages = null;
 let profile = null;
 let unsubPayments = null;
+let autoRefreshInterval = null;
 
 // Navigation setup
 function setupNavigation() {
@@ -38,10 +39,13 @@ function setupNavigation() {
       
       // Refresh data when switching screens
       if (screen === 'history' && history) {
-        history.reset();
+        console.log('📊 History screen activated - refreshing data');
+        history.refresh();
       } else if (screen === 'messages' && messages) {
+        console.log('💬 Messages screen activated - loading history');
         messages.loadHistory();
       } else if (screen === 'profile' && profile) {
+        console.log('👤 Profile screen activated - refreshing');
         profile.refresh();
       }
     });
@@ -70,7 +74,7 @@ async function loadMember(uid) {
       messages = new Messages(uid, userData);
       profile = new Profile(userData, uid);
       
-      // Setup real-time payment listener
+      // Setup real-time payment listener for dashboard updates
       if (unsubPayments) unsubPayments();
       
       const q = query(
@@ -82,11 +86,21 @@ async function loadMember(uid) {
       unsubPayments = onSnapshot(q, (snap) => {
         const payments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (dashboard) {
+          console.log('💰 Payments updated - updating dashboard');
           dashboard.updatePaymentStatus(payments);
         }
+        
+        // Also refresh history if it's visible
+        if (history && isScreenActive('history')) {
+          console.log('💰 Payments updated - refreshing history');
+          history.refresh();
+        }
       }, (error) => {
-        console.warn('Payment listener error:', error);
+        console.warn('⚠️ Payment listener error:', error);
       });
+      
+      // Setup auto-refresh for history (every 30 seconds if visible)
+      setupAutoRefresh();
       
       return true;
     } else {
@@ -103,8 +117,6 @@ async function loadMember(uid) {
         uid: uid
       };
       
-      // Optionally create the document here
-      // await setDoc(ref, defaultData);
       userData = defaultData;
       
       // Still initialize components with default data
@@ -112,6 +124,8 @@ async function loadMember(uid) {
       history = new History(uid);
       messages = new Messages(uid, userData);
       profile = new Profile(userData, uid);
+      
+      setupAutoRefresh();
       
       return true;
     }
@@ -122,9 +136,41 @@ async function loadMember(uid) {
   }
 }
 
+// Check if a screen is currently active
+function isScreenActive(screenName) {
+  const screen = document.getElementById(`${screenName}Screen`);
+  return screen && screen.classList.contains('active');
+}
+
+// Setup auto-refresh for real-time updates
+function setupAutoRefresh() {
+  // Clear existing interval
+  if (autoRefreshInterval) {
+    clearInterval(autoRefreshInterval);
+  }
+  
+  // Auto-refresh history every 30 seconds if it's the active screen
+  autoRefreshInterval = setInterval(() => {
+    if (history && isScreenActive('history')) {
+      console.log('🔄 Auto-refreshing history data');
+      history.refresh();
+    }
+  }, 30000); // 30 seconds
+}
+
+// Manual refresh function for debugging
+window.manualRefreshHistory = function() {
+  if (history) {
+    console.log('🔄 Manual refresh triggered');
+    history.refresh();
+  } else {
+    showToast('History not initialized', true);
+  }
+};
+
 // Main app initialization
 function initApp() {
-  console.log('🚀 Initializing JUMJ Social App...');
+  console.log('🚀 Initializing JUMJ Social App with Enhanced History...');
   setupNavigation();
   
   // Close success modal on outside click
@@ -139,11 +185,29 @@ function initApp() {
   
   // Handle offline/online status
   window.addEventListener('online', () => {
+    console.log('🌐 App is online');
     showToast('🌐 Back online!');
+    // Refresh all data when coming back online
+    if (history) {
+      setTimeout(() => history.refresh(), 1000);
+    }
   });
   
   window.addEventListener('offline', () => {
+    console.log('📡 App is offline');
     showToast('📡 You are offline. Some features may not work.', true);
+  });
+  
+  // Handle visibility changes to refresh when app comes to foreground
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      console.log('👁️ App hidden');
+    } else {
+      console.log('👁️ App visible - refreshing data');
+      if (history && isScreenActive('history')) {
+        history.refresh();
+      }
+    }
   });
 }
 
@@ -279,7 +343,18 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Export for debugging
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+  console.log('👋 App unloading - cleaning up');
+  if (autoRefreshInterval) {
+    clearInterval(autoRefreshInterval);
+  }
+  if (unsubPayments) {
+    unsubPayments();
+  }
+});
+
+// Export for debugging and external access
 window.__app = {
   currentUser,
   userData,
@@ -287,12 +362,62 @@ window.__app = {
   history,
   messages,
   profile,
+  
+  // Refresh methods
   refresh: () => {
+    console.log('🔄 Manual app refresh triggered');
     if (currentUser) {
       loadMember(currentUser.uid);
     }
+  },
+  
+  refreshHistory: () => {
+    console.log('🔄 Manual history refresh triggered');
+    if (history) {
+      history.refresh();
+    }
+  },
+  
+  refreshDashboard: () => {
+    console.log('🔄 Manual dashboard refresh triggered');
+    if (dashboard) {
+      dashboard.refresh?.();
+    }
+  },
+  
+  // Debug info
+  getAppState: () => ({
+    hasUser: !!currentUser,
+    userId: currentUser?.uid,
+    hasHistory: !!history,
+    historyActive: document.getElementById('historyScreen')?.classList.contains('active'),
+    autoRefreshActive: !!autoRefreshInterval
+  }),
+  
+  // Get paid months data
+  getPaidMonthsData: () => {
+    if (history) {
+      return history.paidMonthsData;
+    }
+    return null;
+  },
+  
+  // Get all payments
+  getAllPayments: () => {
+    if (history) {
+      return history.allPayments;
+    }
+    return [];
+  },
+  
+  // Force screen switch
+  switchScreen: (screenName) => {
+    const btn = document.querySelector(`[data-screen="${screenName}"]`);
+    if (btn) btn.click();
   }
 };
 
-console.log('🚀 JUMJ Social App initialized successfully');
-console.log('📱 Debug: window.__app contains app state');
+console.log('✅ JUMJ Social App initialized successfully');
+console.log('📱 Debug: window.__app contains app state and methods');
+console.log('🔄 Auto-refresh: Enabled (30 second interval)');
+console.log('📊 Real-time updates: Enabled (Firestore listener)');
