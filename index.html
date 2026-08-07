@@ -374,26 +374,86 @@
   </div>
 
   <!-- HISTORY SCREEN -->
-  <div id="historyScreen" class="screen">
-    <div class="glass-card header-modern">
-      <div class="top-bar">
-        <div>
-          <small>Records</small>
-          <h2>Transaction History</h2>
-        </div>
-        <div class="profile-avatar">📜</div>
+<!-- HISTORY SCREEN (Replace the existing historyScreen section) -->
+<div id="historyScreen" class="screen">
+  <!-- Header -->
+  <div class="glass-card header-modern" style="margin-bottom: 0; border-radius: 0 0 2rem 2rem;">
+    <div class="top-bar">
+      <div>
+        <small>Records</small>
+        <h2>Transaction History</h2>
       </div>
-      <div class="greeting">
-        <h1>Payment Log</h1>
-        <p>All your contributions</p>
-      </div>
+      <div class="profile-avatar">📜</div>
     </div>
-    <div class="glass-card" style="padding:22px; margin-top:20px;">
-      <div class="history-list" id="historyList">
-        <div class="skeleton"></div>
+    <div class="greeting">
+      <h1>Payment Log</h1>
+      <p>Track all your contributions</p>
+    </div>
+  </div>
+
+  <!-- Month Status Section -->
+  <div class="glass-card" style="padding: 20px; margin-top: 20px;">
+    <div class="history-section-header">
+      <h3 style="margin: 0;">Payment Status by Month</h3>
+      <small style="color: var(--text-muted);">Last 12 months</small>
+    </div>
+    <div id="monthStatusGrid" class="month-status-grid">
+      <div class="skeleton"></div>
+    </div>
+    
+    <!-- Legend -->
+    <div class="month-legend">
+      <div class="legend-item">
+        <span class="legend-icon paid">✓</span>
+        <span>Paid</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-icon pending">⏳</span>
+        <span>Pending</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-icon available">◯</span>
+        <span>Unpaid</span>
       </div>
     </div>
   </div>
+
+  <!-- Filters Section -->
+  <div class="glass-card" style="padding: 20px; margin-top: 20px;">
+    <div class="history-section-header">
+      <h3 style="margin: 0;">Filter Payments</h3>
+    </div>
+    
+    <div class="history-filter-buttons">
+      <button class="history-filter-btn active" data-filter="all">
+        <i class="fas fa-list"></i>
+        <span>All</span>
+      </button>
+      <button class="history-filter-btn" data-filter="approved">
+        <i class="fas fa-check-circle"></i>
+        <span>Approved</span>
+      </button>
+      <button class="history-filter-btn" data-filter="pending">
+        <i class="fas fa-hourglass-half"></i>
+        <span>Pending</span>
+      </button>
+      <button class="history-filter-btn" data-filter="rejected">
+        <i class="fas fa-times-circle"></i>
+        <span>Rejected</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Payment History List -->
+  <div class="glass-card" style="padding: 22px; margin-top: 20px; margin-bottom: 80px;">
+    <div class="history-section-header">
+      <h3 style="margin: 0;">Payment Records</h3>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="skeleton"></div>
+    </div>
+  </div>
+</div>
 
   <!-- MESSAGES SCREEN -->
   <div id="messagesScreen" class="screen">
